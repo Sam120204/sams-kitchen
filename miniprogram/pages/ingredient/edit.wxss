@@ -1,0 +1,38 @@
+.container {
+  padding: 24rpx;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.label {
+  width: 220rpx;
+  color: #666;
+}
+
+.input {
+  flex: 1;
+}
+
+.picker {
+  flex: 1;
+  color: #333;
+}
+
+.save-btn {
+  margin-top: 24rpx;
+  background: #07c160;
+  color: #fff;
+}
+
+.delete-btn {
+  margin-top: 16rpx;
+  background: #fff;
+  color: #d73a4a;
+}

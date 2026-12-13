@@ -15,7 +15,7 @@
 | 集合 | 说明 |
 |---|---|
 | `members` | 成员白名单，文档 `_id` 建议用 openid，字段 `active: true` |
-| `ingredients` | 共享食材库存 |
+| `ingredients` | 共享食材库存：`name`、`quantity`、`suggestedEatDate`（建议食用日期）、`packageDate`（包装日期，单独记录）、`createdAt`、`updatedAt` |
 | `recipes` | 我的菜谱 |
 | `menu` | 今晚吃什么（今日菜单） |
 | `wishlist` | 心愿清单（二期） |
