@@ -89,9 +89,8 @@ function shareDinner(date, items) {
     const recipe = builtins.get(item.recipeId);
     return recipe ? recipe.key : ':' + item.title.slice(0, 32);
   });
-  const title = items.map((r) => r.title).join('、') + '，配米饭';
   return {
-    title: '今晚一起吃 ' + title,
+    title: '今晚一起吃饭吧 🍚',
     path: '/pages/menu/index?day=' + date + '&dishes=' + encodeURIComponent(JSON.stringify(keys))
   };
 }

@@ -1,6 +1,7 @@
 const { recipeCards, categories, filters } = require('../../utils/recipeList');
 const { cachedRecipes, refreshRecipes } = require('../../utils/customRecipes');
 const { writeCache } = require('../../utils/cache');
+const { DEFAULT_COVER, renderCover } = require('../../utils/shareCover');
 const { todayStr } = require('../../utils/date');
 const {
   recommend, asItem, cachedDinner, fetchDinner, saveDinner, shareDinner, sharedItems
@@ -42,7 +43,16 @@ Page({
     if (wx.onNetworkStatusChange) wx.onNetworkStatusChange(this.reconnect);
   },
 
+  onReady() {
+    this.createSelectorQuery().select('#shareCover').node((result) => {
+      this.coverCanvas = result && result.node;
+      this.prepareCover();
+    }).exec();
+  },
+
   onUnload() {
+    clearTimeout(this.coverTimer);
+    this.coverCanvas = null;
     if (wx.offNetworkStatusChange) wx.offNetworkStatusChange(this.reconnect);
   },
 
@@ -72,6 +82,7 @@ Page({
       date: plan.date, dateLabel: dateLabel(plan.date), suggested: !!plan.suggested,
       menuItems: dishes(plan.items, this.catalog), offline: false
     });
+    this.prepareCover();
   },
 
   async loadAll() {
@@ -87,6 +98,7 @@ Page({
       if (this.request !== request) return;
       this.catalog = recipeCards(rows);
       this.setData({ error: '', menuItems: dishes(this.plan.items, this.catalog) });
+      this.prepareCover();
       if (this.data.picking) this.updatePicker();
     }).catch(() => {
       if (this.request === request) this.setData({ error: '自写菜谱暂未同步' });
@@ -182,7 +194,47 @@ Page({
     return this.choose(items);
   },
 
-  onShareAppMessage() { return shareDinner(this.data.date, this.data.menuItems); },
+  // Generate once per visible pairing, never on the critical startup path.
+  // Invalidate immediately so fast swaps cannot share the previous plates.
+  prepareCover() {
+    if (!this.coverCanvas) return;
+    const items = this.data.menuItems;
+    const key = JSON.stringify([items.length, items.slice(0, 2).map((item) => [item.title, item.image])]);
+    if (this.cover && this.cover.key === key) return;
+    clearTimeout(this.coverTimer);
+    const cover = this.cover = { key };
+    this.coverTimer = setTimeout(() => this.exportCover(cover, items), 180);
+  },
+
+  exportCover(cover, items) {
+    if (!cover.task) {
+      // Serialize exports so two renders cannot paint the same canvas at once.
+      const previous = this.coverTask || Promise.resolve();
+      cover.task = previous.then(() => {
+        if (cover !== this.cover || !this.coverCanvas) return DEFAULT_COVER;
+        return renderCover(this.coverCanvas, items);
+      }).catch(() => DEFAULT_COVER).then((url) => {
+        cover.url = url;
+        return url;
+      });
+      this.coverTask = cover.task;
+    }
+    return cover.task;
+  },
+
+  onShareAppMessage(event) {
+    if (!event || event.from !== 'button') {
+      return { title: 'Sam 的厨房 · 今晚吃什么？', path: '/pages/menu/index', imageUrl: DEFAULT_COVER };
+    }
+    const { date, menuItems } = this.data;
+    const message = { ...shareDinner(date, menuItems), imageUrl: DEFAULT_COVER };
+    const cover = this.cover;
+    if (!cover) return message;
+    if (cover.url) return { ...message, imageUrl: cover.url };
+    clearTimeout(this.coverTimer);
+    const promise = this.exportCover(cover, menuItems).then((imageUrl) => ({ ...message, imageUrl }));
+    return { ...message, promise };
+  },
 
   acceptInvite() {
     const items = this.data.invite;

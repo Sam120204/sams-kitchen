@@ -1,4 +1,5 @@
 <import src="../../ui/common.wxml" />
+<canvas id="shareCover" type="2d" class="share-cover" aria-hidden="true"></canvas>
 <view class="screen dinner">
   <view class="between heading">
     <view>
@@ -85,12 +86,15 @@
 <block wx:if="{{invite.length}}">
   <view class="scrim" bindtap="dismissInvite" catchtouchmove="hold"></view>
   <view class="sheet invitation">
-    <text class="sheet-title">今晚一起吃</text>
+    <view class="row invite-head">
+      <image class="invite-pot" src="/assets/food/pan.png" />
+      <view><view class="sheet-title">今晚一起吃饭吧</view><text class="detail">{{dateLabel}} · 晚餐邀请</text></view>
+    </view>
     <scroll-view scroll-y class="invited">
       <view class="row" wx:for="{{invite}}" wx:key="recipeId">
         <image class="food" src="{{item.image}}" /><text class="name grow">{{item.title}}</text>
       </view>
-      <view class="row"><image class="food" src="/assets/food/rice.png" /><text class="name">白米饭</text></view>
+      <view class="row"><image class="food" src="/assets/food/rice.png" /><text class="name grow">白米饭</text><text class="hint">每人一碗</text></view>
     </scroll-view>
     <view class="actions">
       <button class="btn soft" bindtap="dismissInvite">保留原菜单</button>

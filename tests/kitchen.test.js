@@ -312,3 +312,68 @@ test('initDb separates duplicate collections from connection failures', async ()
   delete errors.members;
   assert.equal((await context.exports.main()).ok, true);
 });
+
+test('generic forwarding keeps the dinner private, and a button share has a short invitation', async () => {
+  const menu = page('menu/index');
+  await menu.onShow();
+  const generic = menu.onShareAppMessage({ from: 'menu' });
+  assert.equal(generic.path, '/pages/menu/index');
+  assert.equal(generic.title, 'Sam 的厨房 · 今晚吃什么？');
+  const png = fs.readFileSync(path.join(__dirname, '../miniprogram', generic.imageUrl));
+  assert.equal(png.readUInt32BE(16) * 4, png.readUInt32BE(20) * 5);
+  const invite = menu.onShareAppMessage({ from: 'button' });
+  assert.equal(invite.title, '今晚一起吃饭吧 🍚');
+  assert.match(invite.path, /dishes=/);
+  assert.equal(invite.imageUrl, generic.imageUrl);
+});
+
+test('a quick swap exports the current stickers at 5:4 and never reuses a stale cover', async () => {
+  const menu = page('menu/index');
+  await menu.onShow();
+  const drawn = [];
+  const text = [];
+  const ctx = new Proxy({
+    drawImage: (image) => drawn.push(image.src),
+    measureText(value) {
+      const size = parseInt(this.font.split(' ')[1], 10);
+      return { width: Array.from(value).reduce((w, c) => w + (c.charCodeAt(0) < 256 ? 0.5 : 1) * size, 0) };
+    },
+    fillText: (value) => text.push(value)
+  }, { get: (target, key) => target[key] || (() => {}) });
+  menu.coverCanvas = {
+    createImage() {
+      return { set src(value) { this.path = value; this.onload(); }, get src() { return this.path; } };
+    },
+    getContext: () => ctx
+  };
+  const share = () => menu.onShareAppMessage({ from: 'button' });
+  const dishes = (keys) => keys.map((key) => ({
+    title: cookbook.find((r) => r.key === key).title,
+    image: '/assets/dishes/' + key + '.png', recipeId: 'builtin-' + key
+  }));
+  wx.canvasToTempFilePath = ({ success, destWidth, destHeight }) => {
+    assert.equal(destWidth, 750);
+    assert.equal(destHeight, 600);
+    success({ tempFilePath: 'wxfile://new.png' });
+  };
+  try {
+    menu.data.menuItems = dishes(['ribs']);
+    menu.prepareCover();
+    const old = share();
+    menu.data.menuItems = dishes(['cola', 'lettuce', 'taro']);
+    menu.prepareCover();
+    const fresh = share();
+    assert.equal((await old.promise).imageUrl, '/assets/kitchen-share.png');
+    assert.equal((await fresh.promise).imageUrl, 'wxfile://new.png');
+    assert.equal(share().imageUrl, 'wxfile://new.png');
+    assert.deepEqual(drawn.filter((s) => s.includes('/dishes/')), ['/assets/dishes/cola.png', '/assets/dishes/lettuce.png']);
+    assert.ok(text.includes('可乐鸡腿') && text.includes('豆豉油麦菜') && text.includes('共 3 道菜 · 配白米饭'));
+    wx.canvasToTempFilePath = ({ fail }) => fail(Error('unavailable'));
+    menu.data.menuItems = dishes(['ribs']);
+    menu.prepareCover();
+    assert.equal((await share().promise).imageUrl, '/assets/kitchen-share.png');
+  } finally {
+    menu.onUnload();
+    delete wx.canvasToTempFilePath;
+  }
+});

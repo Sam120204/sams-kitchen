@@ -12,7 +12,7 @@ function recipeCards(custom) {
   return [...cookbook, ...custom].map((r) => {
     const names = (r.ingredients || []).map((i) => i.name).filter(Boolean);
     const image = r.image || mealImage(r.title, names[0]);
-    const summary = r.key ? r.method + ' · ' + r.time.split(' · ')[0] : names.join('、');
+    const summary = r.key ? r.method + ' · ' + (r.cardTime || r.time.split(' · ')[0]) : names.join('、');
     const search = [r.title, r.keyword, names.join(' '), (r.tags || []).join(' ')].join(' ').toLowerCase();
     return {
       _id: r._id, title: r.title, image, summary, search,

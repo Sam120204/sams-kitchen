@@ -274,7 +274,7 @@ const dishes = [
     ]
   },
   {
-    key: 'wings', title: '可乐鸡翅', category: '鸡肉', method: '空气炸锅',
+    key: 'wings', title: '可乐鸡翅', category: '鸡肉', method: '空气炸锅', cardTime: '共 30 分钟',
     keyword: '可乐鸡翅 空气炸锅', prep: 10, time: '360°F 24 分钟 · 390°F 6 分钟',
     ingredients: [
       { name: '鸡翅', quantity: '8只' },
@@ -292,7 +292,7 @@ const dishes = [
     sources: ['https://www.wellplated.com/air-fryer-chicken-wings/']
   },
   {
-    key: 'cola', title: '可乐鸡腿', category: '鸡肉', method: '空气炸锅',
+    key: 'cola', title: '可乐鸡腿', category: '鸡肉', method: '空气炸锅', cardTime: '约 18 分钟',
     keyword: '可乐鸡腿 空气炸锅 琵琶腿', prep: 10, time: '400°F 约 18 分钟 · 静置 5 分钟',
     ingredients: [
       { name: '鸡腿', quantity: '4只' },
