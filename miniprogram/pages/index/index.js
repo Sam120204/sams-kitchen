@@ -1,4 +1,4 @@
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, readAll, COLLECTIONS } = require('../../utils/db');
 const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 const { sticker } = require('../../utils/stickers');
 
@@ -13,7 +13,7 @@ function describeFood(item, today) {
   }
   return {
     ...item,
-    sticker: sticker(item.name),
+    sticker: item.stickerKey || sticker(item.name),
     label,
     urgent: days <= 1,
     countdown: label ? countdownLabel(item.suggestedEatDate) : ''
@@ -42,11 +42,11 @@ Page({
   async loadIngredients() {
     this.setData({ loading: true, error: '' });
     try {
-      const res = await db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc').get();
+      const rows = await readAll(() => db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc'));
       const today = todayStr();
       const weekAgo = new Date();
       weekAgo.setDate(weekAgo.getDate() - 7);
-      const ingredients = res.data.map((item) => describeFood(item, today));
+      const ingredients = rows.map((item) => describeFood(item, today));
       this.groups = [
         ingredients,
         ingredients.filter((item) => item.urgent),

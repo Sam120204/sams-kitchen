@@ -1,6 +1,6 @@
-# 双人厨房（sams-kitchen）
+# Sam 的厨房（sams-kitchen）
 
-两个人一起用的微信小程序：共享食材库存、今晚吃什么、我的菜谱与试做笔记。
+微信小程序，提供食材库存、储存提醒、今晚菜单和家常菜谱。
 
 ## 开发环境
 
@@ -10,8 +10,8 @@
 ## 运行小程序
 
 1. 微信开发者工具导入项目根目录（`project.config.json` 所在目录）
-2. 按 [docs/cloudbase-setup.md](docs/cloudbase-setup.md) 创建云开发环境，把环境 ID 填入 `miniprogram/config.js`
-3. 编译运行，首页为共享食材库存列表
+2. 按 [docs/cloudbase-setup.md](docs/cloudbase-setup.md) 核对已有环境与 `miniprogram/config.js` 中的环境 ID
+3. 使用正式小程序 AppID 编译运行，首页为冰箱
 
 ## 安装 Skills
 
@@ -28,7 +28,7 @@ npx skills add anthropics/skills -y -s frontend-design  # 前端界面设计 ski
 
 ## CloudBase（微信云开发）配置
 
-完整步骤见 [docs/cloudbase-setup.md](docs/cloudbase-setup.md)：创建环境与集合、配置「仅成员可读写」安全规则、验收两个成员共享同一份测试库存而非成员无法访问。
+连接与权限说明见 [云开发配置](docs/cloudbase-setup.md)。当前使用个人私有数据，双人共享还需服务端成员校验。
 
 ## CloudBase MCP
 

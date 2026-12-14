@@ -1,45 +1,30 @@
-# CloudBase 环境与数据库初始化
+# 微信小程序与云开发
 
-对应 Issue：初始化项目与数据库（两个成员共享同一份测试库存，非成员无法访问）。
+## 当前连接方式
 
-## 1. 创建云开发环境
+小程序在 `miniprogram/app.js` 中用 `wx.cloud.init` 指定 `miniprogram/config.js` 的环境 ID。当前环境使用 PostgreSQL 的文档插件 pgdoc，由[腾讯云控制台](https://tcb.cloud.tencent.com/dev)管理。微信开发者工具的云开发面板可能显示空列表或提示购买新环境，仍可通过 `wx.cloud.database()` 直接读写现有集合。详见[腾讯云的小程序 PG 环境说明](https://docs.cloudbase.net/quick-start/pg-in-miniprogram)。
 
-1. 登录[云开发控制台](https://tcb.cloud.tencent.com/)（国内站），新建环境，开通「文档数据库」
-2. 记下环境 ID，填入 `miniprogram/config.js` 的 `cloudbaseEnv`
-3. 微信开发者工具打开本项目，确认「云开发」面板能看到该环境
+1. 在微信开发者工具中导入项目，使用本地配置中的正式小程序 AppID。仓库里的游客配置无法验证云端。
+2. 核对[腾讯云账号中心](https://console.cloud.tencent.com/developer)的微信公众平台登录方式与小程序关联，确认使用的是创建环境的腾讯云账号。
+3. 在腾讯云「文档型数据库 → 集合管理」检查下表。已有完整集合时无需再次初始化。
+4. 重新编译，添加一条测试食材，返回冰箱核对数量。重新进入并修改存放位置，验证回读和提醒日，再清理该测试项。做饭页应显示今晚菜单和缺料信息。
 
-## 2. 创建集合
+## 集合与权限
 
-推荐：在微信开发者工具中右键 `cloudfunctions/initDb` → 上传部署，然后在云函数面板里「本地调试/云端测试」调用一次，即可幂等创建以下全部集合（已存在的会跳过）。也可以在云开发控制台 → 数据库中手动创建：
+| 集合 | 用途 | 当前客户端权限 |
+| --- | --- | --- |
+| members | 成员白名单 | 无权限，仅管理员维护 |
+| ingredients | 食材库存 | 仅创建者可读写 |
+| recipes | 自写菜谱 | 仅创建者可读写 |
+| menu | 当天菜单 | 仅创建者可读写 |
+| wishlist | 心愿单 | 仅创建者可读写 |
+| calorie_logs | 饮食记录 | 仅创建者可读写 |
+| shopping_list | 购物清单 | 仅创建者可读写 |
 
-| 集合 | 说明 |
-|---|---|
-| `members` | 成员白名单，文档 `_id` 建议用 openid，字段 `active: true` |
-| `ingredients` | 共享食材库存：`name`、`quantity`、`suggestedEatDate`（建议食用日期）、`packageDate`（包装日期，单独记录）、`createdAt`、`updatedAt` |
-| `recipes` | 我的菜谱 |
-| `menu` | 今晚吃什么（今日菜单） |
-| `wishlist` | 心愿清单（二期） |
-| `calorie_logs` | 热量记录（二期） |
-| `shopping_list` | 购物清单 |
+当前配置隔离不同账号的数据。pgdoc 仅支持集合级基础权限，创建 members 集合不会自动开启共享。实现两人共享时需在服务端校验可信微信身份和 members 的 active 状态，按家庭隔离数据并让客户端通过受控接口读写。不要将集合开放给所有用户。
 
-## 3. 安全规则：仅成员可读写
+## 云函数
 
-`members` 集合本身设为「仅创建者可读写」（控制台默认即可，或仅管理员可写）。
-其余业务集合统一使用自定义安全规则（控制台 → 数据库 → 集合 → 权限）：
-
-```json
-{
-  "read": "auth.openid != null && get('db.collection(\"members\").where({ openid: auth.openid, active: true }).get()).data.length > 0",
-  "write": "auth.openid != null && get('db.collection(\"members\").where({ openid: auth.openid, active: true }).get()).data.length > 0"
-}
-```
-
-两个成员的 openid 由云函数或控制台写入 `members` 集合后，即可读写同一份数据；非成员 `auth.openid` 不在白名单中，读写都会被拒绝。
-
-> 注意：新版环境中文档库由 PostgreSQL + pgdoc 插件承载（控制台「文档型数据库」页面会提示「由 PostgreSQL 及 pgdoc 插件支持」）。官方 CloudBase Skills 说明，pgdoc 模式下**自定义安全规则不生效**，只能使用四种基础权限（仅创建者可读写 / 所有用户可读 / 仅创建者可读写且所有人可读等）或在云函数中做校验。如果控制台里自定义规则保存后仍不生效，改用方案：业务集合设为「仅创建者可读写」，小程序端所有读写通过云函数代理并校验 `members` 白名单。
-
-## 4. 验收
-
-- 微信开发者工具中能正常编译运行小程序首页
-- 两个成员账号各自在首页读到同一份 `ingredients` 测试数据，并能写入
-- 非成员（未加入 `members` 白名单）读写均失败
+- `initDb` 用于初始化新环境。它会分别报告各集合创建结果。遇到连接错误或权限不足时 `ok` 为 `false`。建完后仍需在控制台检查集合权限。不要向普通客户端开放初始化函数。
+- PG 环境的云函数使用[支持 PG 的微信服务端 SDK](https://docs.cloudbase.net/error-code/SDK_UPGRADE_REQUIRED)，本项目固定为 `5.0.1-beta.2`。在云端使用运行时提供的环境变量。请用支持依赖要求的 Node.js 版本，建议 22 或更新版本。
+- 拍照识别另需云存储及部署 `recognizeIngredients`，并配置模型与调用权限。数据库连通不代表这些能力已开通。

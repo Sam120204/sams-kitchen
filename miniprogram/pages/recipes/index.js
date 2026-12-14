@@ -1,11 +1,11 @@
-const { sticker } = require('../../utils/stickers');
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, COLLECTIONS, readAll } = require('../../utils/db');
+const { recipeCards, categories, filters } = require('../../utils/recipeList');
 
 Page({
+  ...filters,
   data: {
-    recipes: [],
-    loading: true,
-    error: ''
+    recipes: [], categories, category: '全部', query: '',
+    loading: true, error: ''
   },
 
   retry() {
@@ -17,35 +17,21 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadRecipes().then(() => wx.stopPullDownRefresh());
+    this.loadRecipes().finally(() => wx.stopPullDownRefresh());
   },
 
   async loadRecipes() {
     this.setData({ loading: true, error: '' });
+    this.cards = recipeCards([]);
+    this.filter();
     try {
-      const res = await db
-        .collection(COLLECTIONS.recipes)
-        .orderBy('updatedAt', 'desc')
-        .get();
-      const recipes = res.data.map((recipe) => {
-        const names = (recipe.ingredients || []).map((item) => item.name).filter(Boolean);
-        return { ...recipe, sticker: sticker(names[0] || recipe.title), summary: names.join('、') };
-      });
-      this.setData({ recipes, loading: false });
+      const custom = await readAll(() => db.collection(COLLECTIONS.recipes).orderBy('updatedAt', 'desc'));
+      this.cards = recipeCards(custom);
+      this.filter();
     } catch (err) {
-      this.setData({
-        loading: false,
-        error: '菜谱加载失败'
-      });
+      this.setData({ error: '自写菜谱暂未同步' });
+    } finally {
+      this.setData({ loading: false });
     }
-  },
-
-  goAdd() {
-    wx.navigateTo({ url: '/pages/recipes/edit' });
-  },
-
-  goEdit(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/recipes/edit?id=${id}` });
   }
 });

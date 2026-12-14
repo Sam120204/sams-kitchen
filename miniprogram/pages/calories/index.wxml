@@ -6,7 +6,7 @@
       <picker mode="date" disabled="{{saving}}" value="{{date}}" bindchange="onDateChange">
         <view class="row day"><image class="small-icon" src="/assets/calendar-days.png" />{{date}}<image class="small-icon" src="/assets/chevron-down.png" /></view>
       </picker>
-      <view><text class="number">{{loading || error ? '—' : total}}</text> kcal</view>
+      <view><text class="number">{{loading || error ? '—' : total}}</text> 千卡</view>
     </view>
     <view class="panel">
       <view class="meals row">
@@ -22,7 +22,7 @@
           <input class="input" value="{{amount}}" placeholder="1 碗" bindinput="onAmountInput" />
         </view>
         <view class="grow">
-          <text class="label">热量（kcal）</text>
+          <text class="label">热量（千卡）</text>
           <input class="input" type="number" value="{{calories}}" placeholder="估算热量" bindinput="onCaloriesInput" />
         </view>
       </view>
@@ -36,11 +36,11 @@
       data="{{loading, error, icon: 'salad', empty: '这一天还没有饮食记录'}}" />
     <view wx:else class="panel list">
       <view wx:for="{{logs}}" wx:key="_id" class="entry">
-        <image class="food" src="/assets/food/{{item.sticker}}.png" />
+        <image class="food" src="{{item.image}}" />
         <view class="grow" data-item="{{item}}" bindtap="onEdit" hover-class="pressed">
           <text class="name">{{item.food}}</text>
           <view class="detail">{{item.meal}}　{{item.amount}}</view>
-          <text class="energy">{{item.calories}} kcal</text>
+          <text class="energy">{{item.calories}} 千卡</text>
         </view>
         <button class="remove" aria-label="删除记录" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
       </view>

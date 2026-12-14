@@ -1,26 +1,25 @@
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen">
-    <template is="cover" data="{{title: '我的菜谱', subtitle: '做法和试做心得', art: 'book'}}" />
+    <template is="cover" data="{{title: '我的菜谱', subtitle: '点开一道菜，看看怎么做', art: 'book'}}" />
+    <template is="recipeFilters" data="{{categories, category, query, error, loading}}" />
     <view class="section">
-      <text>全部菜谱</text>
-      <button class="btn small" bindtap="goAdd"><image class="small-icon" src="/assets/add.png" />添加菜谱</button>
+      <text>共 {{recipes.length}} 道</text>
+      <navigator class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
     </view>
-    <template wx:if="{{loading || error || !recipes.length}}" is="status"
-      data="{{loading, error, icon: 'notebook-pen', empty: '还没有菜谱', hint: '先记下你们最拿手的一道菜吧'}}" />
-    <view wx:else class="panel list">
-      <view wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" data-id="{{item._id}}" bindtap="goEdit">
-        <image class="food" src="/assets/food/{{item.sticker}}.png" />
+    <view wx:if="{{recipes.length}}" class="panel list">
+      <navigator wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" url="{{item.url}}">
+        <image class="food" src="{{item.image}}" />
         <view class="grow">
           <text class="name">{{item.title}}</text>
-          <view wx:if="{{item.tags && item.tags.length}}" class="tags">
+          <view wx:if="{{item.tags.length}}" class="tags">
             <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
           </view>
           <text wx:if="{{item.summary}}" class="detail">{{item.summary}}</text>
-          <text wx:if="{{item.refLink}}" class="detail reference">{{item.refLink}}</text>
         </view>
         <image class="small-icon" src="/assets/chevron-right.png" />
-      </view>
+      </navigator>
     </view>
+    <button wx:else class="btn soft" bindtap="clearFilter">没有匹配的菜，查看全部</button>
   </view>
 </view>

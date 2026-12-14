@@ -1,6 +1,6 @@
 const cloud = require('wx-server-sdk');
 
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+cloud.init({ env: process.env.TCB_ENV || process.env.SCF_NAMESPACE || cloud.DYNAMIC_CURRENT_ENV });
 
 const PROMPT = '请识别图片中的食材（买菜小票、包装或摊位照片均可），只返回 JSON 数组，每项为 {"name": 食材名称, "quantity": 数量或分量}，不要返回任何其他文字。';
 

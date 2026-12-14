@@ -9,9 +9,13 @@ for (const category of categories) {
 }
 
 // More specific names such as 番茄酱 should win over 番茄.
+const exact = new Map();
 const matches = [];
 for (const food of foods) {
-  for (const term of food.terms) matches.push({ term, key: food.key });
+  for (const term of food.terms) {
+    exact.set(term, food.key);
+    matches.push({ term, key: food.key });
+  }
 }
 matches.sort((a, b) => b.term.length - a.term.length);
 
@@ -19,6 +23,12 @@ function sticker(name) {
   const text = String(name || '').trim().toLowerCase();
   const match = matches.find(({ term }) => text.includes(term));
   return match ? match.key : 'jar';
+}
+
+// Only explicit aliases are suitable for inventory and storage decisions.
+function foodKey(name) {
+  const text = String(name || '').trim().toLowerCase();
+  return exact.get(text) || '';
 }
 
 function searchFoods(category, query) {
@@ -29,4 +39,4 @@ function searchFoods(category, query) {
   }).map(({ key, name }) => ({ key, name }));
 }
 
-module.exports = { sticker, categories, searchFoods };
+module.exports = { sticker, foodKey, categories, searchFoods };

@@ -1,5 +1,8 @@
 function todayStr() {
-  const d = new Date();
+  return localDate(new Date());
+}
+
+function localDate(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
@@ -19,4 +22,4 @@ function countdownLabel(suggestedEatDate) {
   return `建议 ${diff} 天内吃完`;
 }
 
-module.exports = { todayStr, diffDays, countdownLabel };
+module.exports = { localDate, todayStr, diffDays, countdownLabel };

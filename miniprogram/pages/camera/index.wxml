@@ -16,17 +16,24 @@
     <block wx:if="{{items.length && !recognizing}}">
       <view class="section">核对食材</view>
       <view class="panel">
-        <view wx:for="{{items}}" wx:key="rowId" class="row pair">
-          <image class="icon" src="/assets/food/{{item.sticker}}.png" />
-          <input class="input" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
-          <input class="input" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
-          <button class="remove" aria-label="移除食材" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>
+        <view wx:for="{{items}}" wx:key="rowId" class="field">
+          <view class="row pair">
+            <image class="icon" src="/assets/food/{{item.sticker}}.png" />
+            <input class="input" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
+            <input class="input" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
+            <button class="remove" aria-label="移除食材" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>
+          </view>
+          <picker mode="date" start="{{today}}" data-index="{{index}}" value="{{item.custom || suggestedEatDate || item.date || today}}" bindchange="setItemDate">
+            <view class="choice">{{item.location}} · {{item.custom || suggestedEatDate ? '自选' : '估算'}} {{item.custom || suggestedEatDate || item.date || '请手选日期'}}<image class="small-icon" src="/assets/calendar-days.png" /></view>
+          </picker>
         </view>
         <view class="date">
-          <text class="label">统一建议食用日期</text>
-          <picker mode="date" value="{{suggestedEatDate}}" bindchange="onDateChange">
-            <view class="choice">{{suggestedEatDate}}<image class="icon" src="/assets/calendar-days.png" /></view>
+          <text class="label">批量设置提醒日期（选填）</text>
+          <picker mode="date" start="{{today}}" value="{{suggestedEatDate || today}}" bindchange="onDateChange">
+            <view class="choice">{{suggestedEatDate || '分别估算'}}<image class="icon" src="/assets/calendar-days.png" /></view>
           </picker>
+          <button class="btn small soft" bindtap="resetDates">恢复逐项估算</button>
+          <text class="detail">参考美国农业部对同类食材的储存建议，从今天起估算。仅作提醒，请优先遵循包装说明。</text>
         </view>
       </view>
       <view class="actions">

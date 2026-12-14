@@ -1,18 +1,19 @@
 const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 
-function defaultEatDate() {
-  const d = new Date();
-  d.setDate(d.getDate() + 3);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+const { todayStr } = require('../../utils/date');
+const { estimate, defaultLocation } = require('../../utils/storage');
+
+function describe(item) {
+  const location = defaultLocation(item.name);
+  const purchaseDate = todayStr();
+  return { ...item, quantity: String(item.quantity || ''), location, purchaseDate,
+    sticker: sticker(item.name), date: estimate(item.name, location, purchaseDate) };
 }
 
 Page({
   data: {
-    suggestedEatDate: defaultEatDate(),
+    suggestedEatDate: '', today: todayStr(),
     photo: '',
     items: [],
     recognizing: false,
@@ -46,8 +47,8 @@ Page({
         wx.showToast({ title: '没识别出食材，可手动添加', icon: 'none' });
       }
       this.setData({
-        photo: path,
-        items: items.map((item, index) => ({ ...item, rowId: index, sticker: sticker(item.name) }))
+        photo: path, suggestedEatDate: '',
+        items: items.map((item, index) => describe({ ...item, rowId: index }))
       });
     } catch (err) {
       wx.showToast({ title: '识别失败', icon: 'none' });
@@ -59,7 +60,7 @@ Page({
   onNameInput(e) {
     const index = Number(e.currentTarget.dataset.index);
     const items = this.data.items.slice();
-    items[index] = { ...items[index], name: e.detail.value, sticker: sticker(e.detail.value) };
+    items[index] = describe({ ...items[index], name: e.detail.value });
     this.setData({ items });
   },
 
@@ -77,8 +78,18 @@ Page({
     this.setData({ items });
   },
 
+  setItemDate(e) {
+    const items = this.data.items.slice();
+    items[e.currentTarget.dataset.index].custom = e.detail.value;
+    this.setData({ items });
+  },
+
+  resetDates() {
+    this.setData({ suggestedEatDate: '', items: this.data.items.map((item) => ({ ...item, custom: '' })) });
+  },
+
   onDateChange(e) {
-    this.setData({ suggestedEatDate: e.detail.value });
+    this.setData({ suggestedEatDate: e.detail.value, items: this.data.items.map((item) => ({ ...item, custom: '' })) });
   },
 
   async onConfirm() {
@@ -86,6 +97,9 @@ Page({
     if (items.length === 0) {
       wx.showToast({ title: '没有可确认的食材', icon: 'none' });
       return;
+    }
+    if (items.some((i) => !(i.custom || this.data.suggestedEatDate || i.date))) {
+      return wx.showToast({ title: '请补充缺少的提醒日期', icon: 'none' });
     }
     this.setData({ confirming: true });
     try {
@@ -95,7 +109,9 @@ Page({
             data: {
               name: i.name.trim(),
               quantity: i.quantity.trim(),
-              suggestedEatDate: this.data.suggestedEatDate,
+              suggestedEatDate: i.custom || this.data.suggestedEatDate || i.date,
+              automatic: !(i.custom || this.data.suggestedEatDate),
+              purchaseDate: i.purchaseDate, location: i.location,
               packageDate: null,
               createdAt: db.serverDate(),
               updatedAt: db.serverDate()

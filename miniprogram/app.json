@@ -9,10 +9,11 @@
     "pages/recipes/edit",
     "pages/camera/index",
     "pages/shopping/index",
-    "pages/ingredient/pick"
+    "pages/ingredient/pick",
+    "pages/recipes/detail"
   ],
   "window": {
-    "navigationBarTitleText": "双人厨房",
+    "navigationBarTitleText": "Sam 的厨房",
     "navigationBarBackgroundColor": "#F8F2E6",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F8F2E6",

@@ -1,0 +1,43 @@
+<view class="wash">
+  <view wx:if="{{recipe}}" class="screen">
+    <view class="dish">
+      <image class="plate" src="{{recipe.image}}" />
+      <view class="headline">{{recipe.title}}</view>
+      <view class="detail">{{recipe.category}} · {{recipe.method}} · 备料约 {{recipe.prep}} 分钟</view>
+      <view class="timing">{{recipe.time}}</view>
+    </view>
+    <view class="section">食材与分量<text class="hint">1 勺约 15 毫升 · 1 小勺约 5 毫升</text></view>
+    <view class="panel ingredients">
+      <view class="row portion" wx:for="{{foods}}" wx:key="name">
+        <image class="food" src="/assets/food/{{item.sticker}}.png" />
+        <view class="grow">{{item.name}}<text class="detail">{{item.quantity}}</text></view>
+      </view>
+    </view>
+    <view class="section">开始做饭</view>
+    <view class="panel">
+      <view wx:if="{{recipe.method === '高压锅'}}" class="tip">按电压力锅高压档计时，另留升压时间。遵循说明书的最低液量和最高水位，豆类和易起泡食物不超过半锅。等浮阀完全落下再开盖。</view>
+      <view wx:for="{{recipe.steps}}" wx:key="*this" class="instruction">
+        <text class="number">{{index + 1}}</text><text class="grow">{{item}}</text>
+      </view>
+      <view wx:if="{{recipe.category === '鸡肉'}}" class="tip end">鸡肉在最厚处避开骨头测温，中心至少达到 165°F（74°C）。时间随大小和设备而变。</view>
+    </view>
+    <view class="section">做法参考</view>
+    <view class="panel">
+      <button class="btn" data-link="{{recipe.searchLink}}" bindtap="copy">复制小红书搜索链接</button>
+      <text class="detail">复制后在浏览器打开，或在小红书搜「{{recipe.keyword}}」。</text>
+      <button wx:if="{{note}}" class="btn soft saved" data-link="{{note}}" bindtap="copy">复制我的笔记链接</button>
+      <button class="edit" bindtap="editNote">{{editing ? '取消' : (note ? '修改笔记链接' : '添加自己的笔记链接')}}</button>
+      <view wx:if="{{editing}}">
+        <textarea class="textarea" value="{{draft}}" bindinput="onDraft" maxlength="4096" placeholder="粘贴小红书分享文字或链接，清空可移除" />
+        <button class="btn soft saved" bindtap="saveNote">保存到本机</button>
+      </view>
+      <block wx:if="{{sources.length}}">
+        <text class="detail">时间按下列食谱调整，配料和收汁做法有改动。</text>
+        <button class="source between" wx:for="{{sources}}" wx:key="url" data-link="{{item.url}}" bindtap="copy">
+          <text class="grow">{{item.site}}</text><text>复制来源</text>
+        </button>
+      </block>
+    </view>
+  </view>
+  <view wx:else class="state">找不到这道菜</view>
+</view>

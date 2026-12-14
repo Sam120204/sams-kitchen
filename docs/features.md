@@ -1,52 +1,38 @@
-# 双人厨房 — 全量功能与 UI 设计
+# Sam 的厨房
 
-## 1. 信息架构（tabBar 五个入口）
+## 入口
 
-| tab | 页面 | 说明 |
-|---|---|---|
-| 库存 | `pages/index/index` | 共享食材库存 + 食用倒计时（已完成 #3） |
-| 菜谱 | `pages/recipes/index` | 我的菜谱列表 + 试做笔记（#6） |
-| 今晚吃什么 | `pages/menu/index` | 按库存匹配菜谱、两人选菜同步（#4） |
-| 心愿单 | `pages/wishlist/index` | 想吃/想学的菜，与今晚菜单分开（二期） |
-| 记录 | `pages/calories/index` | 按餐热量记录（二期） |
+底部保留「冰箱」和「做饭」。冰箱支持贴纸层架与列表两种视图，点食材进入编辑页。可以手动添加、拍照识别，或进入购物清单。做饭页可以选今晚菜单、看菜谱本，也保留了心愿单与饮食记录。
 
-食材编辑页 `pages/ingredient/edit`、菜谱编辑页 `pages/recipes/edit`、拍照识别页 `pages/camera/index` 为二级页。
+## 食材和提醒
 
-## 2. 功能清单
+- `miniprogram/utils/foods.js` 记录 161 种食材的贴纸、名称与别名。贴纸可模糊匹配，库存与储存建议只认明确名称和别名。换贴纸不影响匹配。
+- `miniprogram/utils/storage.js` 参考 [USDA FoodKeeper 数据目录](https://catalog.data.gov/dataset/fsis-foodkeeper-data) 和 [2021 年工作簿副本](https://github.com/BrandonChenze/FoodKeeperResearch/blob/7d850ded066bed3e791f77e27963db9229c31773/datasets/FoodKeeper-Data.xls)。通常取推荐范围下限，每月折算 30 天。部分中式食材按同类食材近似，部分切块和熟饭采用更早的检查日。
+- 按购买日和存放位置计算本地日历日期。以新购、未开封、持续妥善储存为前提。干豆按未泡发计算。冷藏不高于 4°C，冷冻不高于 −18°C。冷冻期限主要反映品质。估算只用于提醒，不能保证食用安全。优先遵循包装及开封说明。无合适估算时手选日期。
+- 旧记录缺少购买日时用创建日预填，保留原有提醒日。切换到建议模式后再重算。拍照添加可逐项调整或统一选日。
+- 数量可以保留原有文字。使用加减和总价时请填数字加单位，例如「2 盒」。价格按输入的数量单位计算，金额用 $ 显示，不做汇率换算。
 
-### 第一版（已规划 Issue #2–#6）
-- 初始化项目与数据库（#2，PR #7）
-- 共享库存与食用倒计时（#3，PR #8）
-- 菜谱与试做笔记（#6）
-- 根据库存选今晚的菜（#4）
-- 拍照识别食材（#5）
+## 菜谱和菜单
 
-### 二期（心愿清单 / 热量记录，项目文档原定二期）
-- 共享心愿清单：随时添加想吃/想学的菜，与今晚菜单分开管理
-- 热量记录：按餐记录吃了什么、吃多少、估算热量
+- `miniprogram/utils/cookbook.js` 内置 34 道中文菜谱，使用稳定的 `builtin-` 前缀 ID，随小程序发布。无需重新运行初始化函数。云端不可用时仍可浏览内置菜谱，此时不判断缺料，也不写菜单。
+- 高压锅和空气炸锅的时间参考链接随菜谱保存。啤酒红烧猪肘、韩式猪脊骨汤、走地鸡汤、烧牛筋、豆汤及可乐风味做法均有改编。高压时间不含升压或泄压时间。空气炸锅按华氏度显示，鸡肉中心需达到 165°F（74°C）。
+- 小红书入口复制各菜的搜索链接。在详情页可粘贴并保存个人笔记链接，按菜谱 ID 保存在当前设备，清空后保存可移除。自写菜谱原有的参考链接仍随菜谱共享。
+- 做饭页按名称匹配库存，不核算剩余分量。点缺料提示可以展开。购物清单从当天菜单汇总缺少的食材，并按别名去重。
 
-### 新增的有用功能（建议三期）
-- **购物清单**：从今晚菜单/心愿单的缺失食材一键生成；买完勾掉，可关联拍照录入
-- **库存统计**：本周新增/消耗/浪费（过期未吃）统计，简单图表
-- **过期提醒**：超过建议日期的食材首页置顶 + 微信订阅消息提醒
-- **菜谱标签**：分类（汤/炒/主食/快手…）、难度、耗时，便于筛选
-- **今晚菜单分享**：生成分享卡片，或订阅消息通知对方今晚吃什么
+## 云开发数据
 
-## 3. 数据模型（CloudBase 文档数据库）
+单人模式使用私有集合。双人共享需要服务端校验成员，详见 [云开发配置](cloudbase-setup.md)。
 
-- `members`：成员白名单（`openid`、`active`）
-- `ingredients`：`name`、`quantity`、`suggestedEatDate`、`packageDate`、`createdAt`、`updatedAt`
-- `recipes`：`title`、`tags[]`、`ingredients[] {name, quantity}`、`seasonings`、`steps`、`notes`（试做心得）、`refLink`（小红书链接）、`createdAt`、`updatedAt`
-- `menu`：`date`、`items[] {recipeId, title, pickedBy[]}`，两人选菜结果同步
-- `wishlist`：`title`、`refLink`、`note`、`createdBy`、`createdAt`
-- `calorie_logs`：`date`、`meal`（早/午/晚/加餐）、`food`、`amount`、`calories`、`createdBy`
-- `shopping_list`：`name`、`quantity`、`checked`、`createdAt`
+| 集合 | 字段 |
+| --- | --- |
+| members | openid、active |
+| ingredients | name、quantity、suggestedEatDate、packageDate、createdAt、updatedAt，新增可选的 purchaseDate、location、automatic、stickerKey、unitPrice |
+| recipes | title、tags、ingredients（name 和 quantity）、seasonings、steps、notes、refLink、createdAt、updatedAt |
+| menu | date、items（recipeId 和 title）、updatedAt |
+| wishlist | title、refLink、note、createdBy、createdAt |
+| calorie_logs | date、meal、food、amount、calories、createdBy |
+| shopping_list | name、quantity、checked、createdAt |
 
-安全规则：除 `members` 外所有集合统一「仅成员可读写」（见 docs/cloudbase-setup.md）。
+## 检查
 
-## 4. UI 设计规范
-
-- 风格：克制的灰阶 + 单一主色 — 页面底 `#f7f7f5`、卡片白底圆角 16rpx、主文字 `#1f2329`、次文字 `#86909c`、唯一强调色绿 `#07c160`（主按钮/tab 选中/「现在能做」）；其余徽标一律中性灰 `#f2f3f5`/`#4e5969`，「用掉优先食材」用深色 chip `#1f2329`，不使用多色
-- tabBar：纯文字五个 tab（库存/菜谱/今晚吃什么/心愿单/记录），选中态主色绿
-- 卡片：库存卡片显示名称+数量+倒计时文字+包装日期；菜谱卡片显示标题+标签+「现在能做/还缺 N 样」徽标
-- 交互：列表下拉刷新、编辑页保存/删除按钮、删除二次确认弹窗
+在项目根目录执行 `node --test tests/kitchen.test.js`。测试使用模拟数据库，不读写云端。

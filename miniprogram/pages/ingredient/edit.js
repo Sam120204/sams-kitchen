@@ -1,30 +1,37 @@
 const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
-const { todayStr } = require('../../utils/date');
+const { todayStr, localDate, diffDays } = require('../../utils/date');
+const { locations, defaultLocation, estimate } = require('../../utils/storage');
+
+function parts(quantity) {
+  return String(quantity).trim().match(/^(\d+(?:\.\d+)?)\s*([^\d]*)$/);
+}
+
+function priceInfo(quantity, price) {
+  const match = parts(quantity);
+  const valid = /^\d{1,7}(?:\.\d{1,2})?$/.test(price);
+  const total = valid && match ? (Math.round(Number(price) * 100) * Number(match[1]) / 100).toFixed(2) : '';
+  return { total, unit: match && match[2] || '份' };
+}
 
 Page({
   data: {
-    id: '',
-    loading: false,
-    error: '',
-    name: '',
-    sticker: 'jar',
-    quantity: '',
-    suggestedEatDate: todayStr(),
-    packageDate: '',
-    saving: false
+    id: '', loading: false, error: '', saving: false,
+    name: '', sticker: 'jar', stickerKey: '', renaming: false,
+    quantity: '1', unitPrice: '', unit: '份', total: '',
+    locations, location: '冷藏', today: '', purchaseDate: '', packageDate: '',
+    automatic: true, suggestedEatDate: '', manualDate: '', estimateDate: ''
   },
 
   onLoad(options) {
+    this.setData({ today: todayStr() });
+    wx.setNavigationBarTitle({ title: options.id ? '编辑食材' : '添加食材' });
     if (options.id) {
       this.setData({ id: options.id });
-      wx.setNavigationBarTitle({ title: '编辑食材' });
-      this.loadIngredient(options.id);
-    } else {
-      const name = decodeURIComponent(options.name || '');
-      this.setData({ name, sticker: sticker(name) });
-      wx.setNavigationBarTitle({ title: '添加食材' });
+      return this.loadIngredient(options.id);
     }
+    const name = decodeURIComponent(options.name || '');
+    this.refresh({ name, location: defaultLocation(name), purchaseDate: todayStr(), renaming: !name });
   },
 
   retry() {
@@ -36,15 +43,18 @@ Page({
     try {
       const res = await db.collection(COLLECTIONS.ingredients).doc(id).get();
       const item = Array.isArray(res.data) ? res.data[0] : res.data;
-      if (!item) {
-        this.setData({ error: '找不到这条记录' });
-        return;
-      }
-      this.setData({
-        name: item.name || '',
-        sticker: sticker(item.name),
-        quantity: item.quantity || '',
-        suggestedEatDate: item.suggestedEatDate || todayStr(),
+      if (!item) return this.setData({ error: '找不到这条记录' });
+      const created = new Date(item.createdAt);
+      const purchaseDate = item.purchaseDate || (Number.isFinite(created.getTime()) ? localDate(created) : todayStr());
+      this.locationChosen = true;
+      this.originalDate = item.suggestedEatDate;
+      this.originalPurchase = purchaseDate;
+      this.refresh({
+        name: item.name || '', stickerKey: item.stickerKey || '',
+        location: item.location || defaultLocation(item.name),
+        quantity: String(item.quantity || ''), purchaseDate,
+        unitPrice: item.unitPrice == null ? '' : String(item.unitPrice),
+        manualDate: item.automatic === true ? '' : item.suggestedEatDate || '', automatic: item.automatic === true,
         packageDate: item.packageDate || ''
       });
     } catch (err) {
@@ -54,39 +64,75 @@ Page({
     }
   },
 
+  refresh(change) {
+    const state = { ...this.data, ...change };
+    const { name, location, purchaseDate, automatic, manualDate, quantity, unitPrice } = state;
+    const estimateDate = estimate(name, location, purchaseDate);
+    const suggestedEatDate = automatic ? estimateDate : manualDate;
+    const days = suggestedEatDate ? diffDays(todayStr(), suggestedEatDate) : null;
+    const duration = suggestedEatDate ? diffDays(purchaseDate, suggestedEatDate) : 0;
+    const remaining = days === null ? '请选择提醒日期' : days < 0 ? '已过提醒日 ' + -days + ' 天' :
+      days === 0 ? '今天提醒' : '距提醒日还有 ' + days + ' 天';
+    const progress = duration > 0 ? Math.max(0, Math.min(100, Math.round(days / duration * 100))) : 0;
+    this.setData({
+      ...change, sticker: state.stickerKey || sticker(name), estimateDate,
+      suggestedEatDate, remaining, progress, ...priceInfo(quantity, unitPrice)
+    });
+  },
+
+  rename() { this.setData({ renaming: true }); },
+  finishRename() { this.setData({ renaming: !this.data.name.trim() }); },
+  cancel() { wx.navigateBack(); },
+
+  changeSticker() {
+    wx.navigateTo({
+      url: '/pages/ingredient/pick?mode=sticker',
+      events: { selected: (stickerKey) => this.refresh({ stickerKey }) }
+    });
+  },
+
   onNameInput(e) {
-    this.setData({ name: e.detail.value, sticker: sticker(e.detail.value) });
+    const name = e.detail.value;
+    this.refresh(this.locationChosen ? { name } : { name, location: defaultLocation(name) });
   },
 
-  onQuantityInput(e) {
-    this.setData({ quantity: e.detail.value });
+  chooseLocation(e) {
+    this.locationChosen = true;
+    this.refresh({ location: e.currentTarget.dataset.location });
   },
 
-  onSuggestedDateChange(e) {
-    this.setData({ suggestedEatDate: e.detail.value });
+  onQuantityInput(e) { this.refresh({ quantity: e.detail.value }); },
+  onPriceInput(e) { this.refresh({ unitPrice: e.detail.value }); },
+
+  changeAmount(e) {
+    const match = parts(this.data.quantity || '0');
+    if (!match) return wx.showToast({ title: '请用数字加单位，如 3 个', icon: 'none' });
+    const amount = Math.round((Number(match[1]) + Number(e.currentTarget.dataset.delta)) * 1000) / 1000;
+    if (amount > 0) this.refresh({ quantity: String(amount) + (match[2] ? ' ' + match[2] : '') });
   },
 
-  onPackageDateChange(e) {
-    this.setData({ packageDate: e.detail.value });
-  },
+  onPurchase(e) { this.refresh({ purchaseDate: e.detail.value }); },
+  useEstimate() { this.refresh({ automatic: true }); },
+  onSuggestedDateChange(e) { this.refresh({ manualDate: e.detail.value, automatic: false }); },
+  onPackageDateChange(e) { this.setData({ packageDate: e.detail.value }); },
+  clearPackage() { this.setData({ packageDate: '' }); },
 
   async onSave() {
-    const { id, name, quantity, suggestedEatDate, packageDate } = this.data;
-    if (!name.trim()) {
-      wx.showToast({ title: '请填写食材名称', icon: 'none' });
-      return;
-    }
-    if (!suggestedEatDate) {
-      wx.showToast({ title: '请选择建议食用日期', icon: 'none' });
-      return;
-    }
+    const { id, name, stickerKey, quantity, unitPrice, purchaseDate, location,
+      automatic, suggestedEatDate, packageDate, saving } = this.data;
+    if (saving) return;
+    const reject = (title) => wx.showToast({ title, icon: 'none' });
+    if (!name.trim()) return reject('请填写食材名称');
+    if (!suggestedEatDate) return reject('请选择提醒日期');
+    const unchanged = purchaseDate === this.originalPurchase && suggestedEatDate === this.originalDate;
+    if (suggestedEatDate < purchaseDate && !unchanged) return reject('提醒日不能早于购买日');
+    if (/^\s*-/.test(quantity) || (parts(quantity) && !Number(parts(quantity)[1]))) return reject('数量应大于零');
+    if (unitPrice && !this.data.total) return reject('请检查数量与单价，单价最多两位小数');
     this.setData({ saving: true });
     const data = {
-      name: name.trim(),
-      quantity: quantity.trim(),
-      suggestedEatDate,
-      packageDate: packageDate || null,
-      updatedAt: db.serverDate()
+      name: name.trim(), quantity: quantity.trim(), stickerKey, purchaseDate, location,
+      unitPrice: unitPrice ? Number(unitPrice) : null, automatic, suggestedEatDate,
+      packageDate: packageDate || null, updatedAt: db.serverDate()
     };
     try {
       if (id) {

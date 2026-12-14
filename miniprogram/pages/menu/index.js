@@ -1,10 +1,12 @@
-const { sticker } = require('../../utils/stickers');
-const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
+const { recipeCards, categories, filters } = require('../../utils/recipeList');
+const { db, readAll, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { matchStock, usesUrgentIngredient } = require('../../utils/match');
 
 Page({
+  ...filters,
   data: {
+    categories, category: '全部', query: '',
     date: todayStr(),
     recipes: [],
     menuItems: [],
@@ -28,47 +30,40 @@ Page({
 
   async loadAll() {
     this.setData({ loading: true, error: '' });
+    this.cards = recipeCards([]);
+    this.filter();
     try {
-      const [recipeRes, stockRes, menuItems] = await Promise.all([
-        db.collection(COLLECTIONS.recipes).orderBy('updatedAt', 'desc').get(),
-        db.collection(COLLECTIONS.ingredients).get(),
+      const [custom, stock, menuItems] = await Promise.all([
+        readAll(() => db.collection(COLLECTIONS.recipes).orderBy('updatedAt', 'desc')),
+        readAll(() => db.collection(COLLECTIONS.ingredients)),
         getMenuItems(this.data.date)
       ]);
-      const stock = stockRes.data;
       const selectedIds = new Set(menuItems.map((i) => i.recipeId));
-      const recipes = recipeRes.data.map((r) => {
+      this.cards = recipeCards(custom).map((r) => {
         const missing = matchStock(r, stock);
         return {
-          ...r,
-          ingredients: (r.ingredients || []).map((item, position) => ({
-            ...item,
-            position,
-            sticker: sticker(item.name),
-            missing: missing.includes(item.name)
-          })),
-          missingText: missing.join('、'),
-          canMake: missing.length === 0,
-          urgent: usesUrgentIngredient(r, stock),
-          selected: selectedIds.has(r._id)
+          ...r, canMake: missing.length === 0, missingText: missing.join('、'),
+          preview: missing.length > 2 ? missing[0] + '等 ' + missing.length + ' 样' : '',
+          urgent: usesUrgentIngredient(r, stock), selected: selectedIds.has(r._id)
         };
       });
-      this.setData({
-        recipes,
-        menuItems,
-        loading: false
-      });
+      this.filter();
+      this.setData({ menuItems, loading: false });
     } catch (err) {
-      this.setData({
-        loading: false,
-        error: '菜单加载失败'
-      });
+      this.setData({ loading: false, error: '库存与菜单暂未同步' });
     }
+  },
+
+  expandMissing(e) {
+    const index = e.currentTarget.dataset.index;
+    const recipe = this.data.recipes[index];
+    this.setData({ ['recipes[' + index + '].expanded']: !recipe.expanded });
   },
 
   async onToggle(e) {
     const id = e.currentTarget.dataset.id;
     const recipe = this.data.recipes.find((r) => r._id === id);
-    if (!recipe || this.data.updating) return;
+    if (!recipe || this.data.updating || this.data.loading || this.data.error) return;
     this.setData({ updating: true });
     const items = this.data.menuItems.filter((i) => i.recipeId !== id);
     if (!recipe.selected) {
@@ -82,16 +77,13 @@ Page({
           updatedAt: db.serverDate()
         }
       });
-      await this.loadAll();
+      this.cards = this.cards.map((r) => r._id === id ? { ...r, selected: !r.selected } : r);
+      this.setData({ menuItems: items });
+      this.filter();
     } catch (err) {
       wx.showToast({ title: '操作失败', icon: 'none' });
     } finally {
       this.setData({ updating: false });
     }
-  },
-
-  goRecipe(e) {
-    const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/recipes/edit?id=${id}` });
   }
 });

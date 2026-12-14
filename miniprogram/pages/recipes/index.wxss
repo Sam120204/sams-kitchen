@@ -1,6 +1,2 @@
-.reference {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--cocoa);
-}
+.entry .food { width: 136rpx; height: 136rpx; }
+.entry { padding: 20rpx 0; }

@@ -1,4 +1,4 @@
-const { sticker } = require('../../utils/stickers');
+const { mealImage } = require('../../utils/recipeList');
 const { db, COLLECTIONS } = require('../../utils/db');
 
 Page({
@@ -32,7 +32,7 @@ Page({
         .collection(COLLECTIONS.wishlist)
         .orderBy('createdAt', 'desc')
         .get();
-      const items = res.data.map((item) => ({ ...item, sticker: sticker(item.title) }));
+      const items = res.data.map((item) => ({ ...item, image: mealImage(item.title) }));
       this.setData({ items, loading: false });
     } catch (err) {
       this.setData({ loading: false, error: '心愿单加载失败' });

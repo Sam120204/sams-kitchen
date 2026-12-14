@@ -11,19 +11,19 @@
       </scroll-view>
     </view>
     <view wx:if="{{foods.length}}" class="food-grid">
-      <button wx:for="{{foods}}" wx:key="key" class="option" data-name="{{item.name}}" bindtap="chooseFood">
+      <button wx:for="{{foods}}" wx:key="key" class="option" data-name="{{item.name}}" data-key="{{item.key}}" bindtap="chooseFood">
         <image class="sample" src="/assets/food/{{item.key}}.png" />{{item.name}}
       </button>
     </view>
     <view wx:if="{{!foods.length}}" class="state">
       <image class="sample" src="/assets/food/jar.png" />
       <text class="state-title">没有匹配的贴纸</text>
-      <text class="hint">可以直接用这个名字添加食材</text>
+      <text wx:if="{{!choosing}}" class="hint">可以直接用这个名字添加食材</text>
     </view>
     <view class="custom">
       <button class="btn" bindtap="chooseFood">
-        <image class="small-icon" src="/assets/add.png" />
-        <text class="custom-label">{{query ? '添加「' + query + '」' : '自己填写食材'}}</text>
+        <image wx:if="{{!choosing}}" class="small-icon" src="/assets/add.png" />
+        <text class="custom-label">{{choosing ? '恢复按名称匹配' : (query ? '添加「' + query + '」' : '自己填写食材')}}</text>
       </button>
     </view>
   </view>

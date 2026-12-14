@@ -12,7 +12,8 @@ page {
     linear-gradient(90deg, #c7896a24 1px, transparent 1px);
   background-size: 80rpx 80rpx;
   color: var(--ink);
-  font-family: "Hiragino Maru Gothic ProN", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 28rpx;
   line-height: 1.5;
 }
@@ -23,11 +24,18 @@ textarea,
 navigator {
   box-sizing: border-box;
 }
+button, input, textarea, picker, navigator {
+  font-family: inherit;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
 button {
   margin: 0;
+  white-space: normal;
   padding: 0;
   background: transparent;
-  line-height: 1.4;
+  line-height: 1.5;
   color: inherit;
 }
 button::after {
@@ -84,7 +92,7 @@ button.btn[disabled] {
 .headline {
   display: block;
   font-size: 54rpx;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: 1rpx;
 }
@@ -113,7 +121,6 @@ button.btn[disabled] {
   height: 36rpx;
 }
 .number {
-  font-family: "Avenir Next", "DIN Alternate", sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -320,3 +327,23 @@ button.btn[disabled] {
     padding: 16rpx 20rpx;
   }
 }
+
+.search-dish {
+  border-radius: 48rpx;
+  border: 2rpx solid var(--line);
+  background: white;
+  padding: 0 28rpx;
+}
+.search-dish input { height: 88rpx; }
+.cuisines { white-space: nowrap; margin-top: 20rpx; }
+.cuisine {
+  display: inline-block;
+  padding: 18rpx 28rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  border-radius: 44rpx;
+  margin-right: 12rpx;
+  background: var(--oat);
+}
+.cuisine.current { background: var(--cocoa); color: white; }
+.sync { margin-top: 20rpx; gap: 12rpx; }

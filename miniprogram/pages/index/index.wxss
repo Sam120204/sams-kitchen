@@ -5,9 +5,9 @@
   padding: 32rpx 0;
 }
 .mascot {
-  width: 84rpx;
+  width: 97rpx;
   height: 84rpx;
-  transform: rotate(12deg);
+  transform: rotate(-8deg);
   margin-left: 8rpx;
 }
 .paper-button,
@@ -45,7 +45,8 @@
 .fridge {
   padding: 16rpx;
   border-radius: 52rpx;
-  background: #fffefa;
+  background: #fff9e9;
+  border: 3rpx solid #d6b986;
   box-shadow:
     0 12rpx 28rpx #71583722,
     inset 0 -6rpx 6rpx #d5cbb955;
@@ -58,15 +59,15 @@
   min-height: calc(3 * var(--height));
   background: repeating-linear-gradient(
     to bottom,
-    #d9e1e1 0,
-    #eef2f0 30rpx,
-    #e6ebeb calc(var(--height) - 20rpx),
+    #d1e3db 0,
+    #eff6ed 30rpx,
+    #e2eee8 calc(var(--height) - 20rpx),
     #fdfefc calc(var(--height) - 16rpx),
     #fff calc(var(--height) - 6rpx),
-    #c2cbc9 var(--height)
+    #90aea1 var(--height)
   );
   box-shadow: inset 0 3rpx 24rpx #60726f40;
-  border-radius: 36rpx;
+  border-radius: 30rpx;
   overflow: hidden;
 }
 .magnet {
@@ -193,3 +194,10 @@
     padding: 16rpx;
   }
 }
+
+.ledge { color: #71604c; font-size: 24rpx; font-weight: 600; padding: 4rpx 22rpx 16rpx; letter-spacing: 3rpx; }
+.lamp { width: 15rpx; height: 15rpx; border-radius: 50%; background: #6c9a65; margin-right: 14rpx; }
+.lamp.off { background: #d08346; }
+.vent { width: 38rpx; height: 8rpx; background: #d7c4a3; box-shadow: inset 0 3rpx #bba684; margin-left: 8rpx; border-radius: 8rpx; }
+.drawer { padding: 14rpx 0 6rpx; }
+.handle { margin: auto; width: 150rpx; height: 12rpx; border-radius: 12rpx; background: #e5d5b8; box-shadow: inset 0 4rpx #c9b58e; }

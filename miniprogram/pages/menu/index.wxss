@@ -35,26 +35,9 @@
   padding: 16rpx 24rpx;
   gap: 8rpx;
 }
-.foods {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 16rpx 0;
-}
-.food-label {
-  width: 25%;
-  text-align: center;
-  padding: 8rpx;
-  font-size: 24rpx;
-  word-break: break-all;
-}
-.missing {
-  opacity: 0.5;
-}
-.needs {
-  color: var(--chili);
-  margin: 0;
-}
-.pick {
-  margin-top: 24rpx;
-  gap: 16rpx;
-}
+.results { margin-top: 24rpx; }
+.dish .food { display: block; width: 126rpx; height: 126rpx; }
+.dish .row { gap: 16rpx; }
+.dish .btn { padding: 16rpx 20rpx; }
+.needs { text-align: left; color: #944432; padding: 6rpx 0; }
+.dish .name { word-break: normal; overflow-wrap: anywhere; }

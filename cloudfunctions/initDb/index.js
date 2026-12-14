@@ -1,6 +1,6 @@
 const cloud = require('wx-server-sdk');
 
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+cloud.init({ env: process.env.TCB_ENV || process.env.SCF_NAMESPACE || cloud.DYNAMIC_CURRENT_ENV });
 
 const COLLECTIONS = [
   'members',
@@ -15,17 +15,22 @@ const COLLECTIONS = [
 exports.main = async () => {
   const db = cloud.database();
   const results = {};
+  let ok = true;
   for (const name of COLLECTIONS) {
     try {
       await db.createCollection(name);
       results[name] = 'created';
     } catch (e) {
-      if (e && e.errCode === -1 || (e && /exist/i.test(e.errMsg || ''))) {
+      // Generic -1 also covers permission and environment errors.
+      const message = e && (e.errMsg || e.message) || '';
+      if (/already exists?\b|DATABASE_COLLECTION_EXIST\b|集合已存在/i.test(message)) {
         results[name] = 'exists';
       } else {
-        results[name] = `error: ${(e && e.errMsg) || e}`;
+        ok = false;
+        const code = e && (e.errCode || e.code);
+        results[name] = 'error: ' + (code || 'CREATE_COLLECTION_FAILED');
       }
     }
   }
-  return { ok: true, results };
+  return { ok, results };
 };

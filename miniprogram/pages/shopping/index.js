@@ -1,7 +1,8 @@
+const cookbook = require('../../utils/cookbook');
 const { sticker } = require('../../utils/stickers');
-const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
+const { db, readAll, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
-const { matchStock } = require('../../utils/match');
+const { matchStock, stockKey } = require('../../utils/match');
 
 Page({
   data: {
@@ -29,12 +30,9 @@ Page({
   async loadItems() {
     this.setData({ loading: true, error: '' });
     try {
-      const res = await db
-        .collection(COLLECTIONS.shoppingList)
-        .orderBy('createdAt', 'desc')
-        .get();
-      const bought = res.data.filter((item) => item.checked).length;
-      const items = res.data.map((item) => ({ ...item, sticker: sticker(item.name) }));
+      const rows = await readAll(() => db.collection(COLLECTIONS.shoppingList).orderBy('createdAt', 'desc'));
+      const bought = rows.filter((item) => item.checked).length;
+      const items = rows.map((item) => ({ ...item, sticker: sticker(item.name) }));
       this.setData({ items, bought, loading: false });
     } catch (err) {
       this.setData({ loading: false, error: '购物清单加载失败' });
@@ -84,18 +82,20 @@ Page({
       const date = todayStr();
       const [menuItems, recipeRes, stockRes, listRes] = await Promise.all([
         getMenuItems(date),
-        db.collection(COLLECTIONS.recipes).get(),
-        db.collection(COLLECTIONS.ingredients).get(),
-        db.collection(COLLECTIONS.shoppingList).get()
+        readAll(() => db.collection(COLLECTIONS.recipes)),
+        readAll(() => db.collection(COLLECTIONS.ingredients)),
+        readAll(() => db.collection(COLLECTIONS.shoppingList))
       ]);
-      const stock = stockRes.data;
-      const existing = new Set(listRes.data.map((i) => i.name.trim().toLowerCase()));
+      const stock = stockRes;
+      const recipes = recipeRes.concat(cookbook);
+      const existing = new Set(listRes.filter((i) => !i.checked).map((i) => stockKey(i.name)));
       const missing = new Set();
       for (const m of menuItems) {
-        const recipe = recipeRes.data.find((r) => r._id === m.recipeId);
+        const recipe = recipes.find((r) => r._id === m.recipeId);
         if (!recipe) continue;
         for (const name of matchStock(recipe, stock)) {
-          if (!existing.has(name.trim().toLowerCase())) missing.add(name);
+          if (!existing.has(stockKey(name))) missing.add(name);
+          existing.add(stockKey(name));
         }
       }
       if (missing.size === 0) {
@@ -121,7 +121,7 @@ Page({
   onDelete(e) {
     const id = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '删除清单项',
+      title: '移除食材',
       content: '确定删除吗？',
       success: async (res) => {
         if (!res.confirm) return;

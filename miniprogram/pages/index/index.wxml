@@ -2,8 +2,8 @@
   <view class="between mast">
     <view>
       <view class="row">
-        <text class="headline">我们的冰箱</text>
-        <image class="mascot" src="/assets/food/tomato.png" aria-hidden="true" />
+        <text class="headline">Sam 的厨房</text>
+        <image class="mascot" src="/assets/food/pan.png" aria-hidden="true" />
       </view>
       <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{counts[1]}} 样建议优先吃</text>
     </view>
@@ -28,6 +28,7 @@
         <view wx:if="{{item.countdown}}" class="tags">
           <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
         </view>
+        <text wx:if="{{item.location}}" class="detail">{{item.location}}</text>
         <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
       </view>
       <image class="small-icon" src="/assets/chevron-right.png" />
@@ -35,6 +36,10 @@
   </view>
 
   <view wx:else class="fridge">
+    <view class="between ledge">
+      <view class="row"><view class="lamp {{error ? 'off' : ''}}"></view>我的冰箱</view>
+      <view class="row"><view class="vent"></view><view class="vent"></view><view class="vent"></view></view>
+    </view>
     <view class="shelves">
       <block wx:if="{{!loading && !error && visible.length}}">
         <button wx:for="{{visible}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
@@ -42,7 +47,7 @@
           <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
           <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
           <view class="caption">{{item.name}}</view>
-          <view class="amount">{{item.quantity}}</view>
+          <view class="amount">{{item.location}}{{item.location && item.quantity ? ' · ' : ''}}{{item.quantity}}</view>
         </button>
       </block>
       <view wx:else class="placeholder">
@@ -70,6 +75,7 @@
         </view>
       </view>
     </view>
+    <view class="drawer"><view class="handle"></view></view>
   </view>
 
   <view class="row dock">

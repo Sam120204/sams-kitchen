@@ -28,3 +28,19 @@
     <text wx:if="{{hint}}" class="hint">{{hint}}</text>
   </view>
 </template>
+
+<template name="recipeFilters">
+  <view class="row search-dish">
+    <input class="grow" placeholder="搜菜名、食材或做法" value="{{query}}" confirm-type="search" bindinput="onSearch" />
+    <button wx:if="{{query}}" class="hint" bindtap="clearFilter">清空</button>
+  </view>
+  <scroll-view class="cuisines" scroll-x enhanced show-scrollbar="{{false}}">
+    <button wx:for="{{categories}}" wx:key="*this" class="cuisine {{category === item ? 'current' : ''}}"
+      data-category="{{item}}" bindtap="selectCategory">{{item}}</button>
+  </scroll-view>
+  <view wx:if="{{error}}" class="between sync">
+    <text class="hint grow">{{error}}，可看内置菜谱</text>
+    <button class="btn soft small" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{loading}}" class="detail">正在同步云端数据…</view>
+</template>

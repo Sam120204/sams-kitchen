@@ -23,33 +23,33 @@
     <text>对照冰箱选菜</text>
     <navigator class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
   </view>
-  <template wx:if="{{loading || error || !recipes.length}}" is="status"
-    data="{{loading, error, icon: 'utensils', empty: '还没有菜谱', hint: '先写下一道菜，就能看到还缺哪些食材'}}" />
-  <block wx:else>
-    <view wx:for="{{recipes}}" wx:key="_id" class="panel">
-      <view data-id="{{item._id}}" bindtap="goRecipe" hover-class="pressed">
-        <view class="between">
-          <text class="name grow">{{item.title}}</text>
-          <image class="small-icon" src="/assets/chevron-right.png" />
-        </view>
-        <view wx:if="{{item.ingredients.length}}" class="foods">
-          <view wx:for="{{item.ingredients}}" wx:for-item="food" wx:key="position" class="food-label">
-            <image class="food {{food.missing ? 'missing' : ''}}" src="/assets/food/{{food.sticker}}.png" />
-            <view>{{food.name}}</view>
-          </view>
-        </view>
-        <text wx:if="{{item.urgent}}" class="detail">可以用掉临期食材</text>
-      </view>
-      <view class="row pick">
+  <template is="recipeFilters" data="{{categories, category, query, loading, error}}" />
+  <view class="panel list results" wx:if="{{recipes.length}}">
+    <view wx:for="{{recipes}}" wx:key="_id" class="entry dish">
+      <view class="row grow">
+        <navigator url="{{item.url}}" hover-class="pressed">
+          <image class="food" src="{{item.image}}" />
+        </navigator>
         <view class="grow">
-          <text wx:if="{{!item.ingredients.length}}" class="hint">菜谱未填写食材</text>
-          <text wx:elif="{{item.canMake}}" class="tag">食材齐全</text>
-          <text wx:else class="detail needs">还需要{{item.missingText}}</text>
+          <navigator url="{{item.url}}" hover-class="pressed">
+            <view class="name">{{item.title}}</view>
+            <text wx:if="{{item.summary}}" class="detail">{{item.summary}}</text>
+          </navigator>
+          <block wx:if="{{!loading && !error && item.ingredients.length}}">
+            <text wx:if="{{item.urgent}}" class="detail">可以用掉临期食材</text>
+            <text wx:if="{{item.canMake}}" class="detail">食材齐全</text>
+            <button wx:elif="{{item.preview}}" data-index="{{index}}" bindtap="expandMissing" class="detail needs">
+              {{item.expanded ? '还需要' + item.missingText + ' · 收起' : '缺' + item.preview + ' ›'}}
+            </button>
+            <text wx:else class="detail needs">还需要{{item.missingText}}</text>
+          </block>
         </view>
-        <button class="btn small {{item.selected ? 'soft' : ''}}" disabled="{{updating}}" data-id="{{item._id}}" bindtap="onToggle">
-          {{item.selected ? '取消选择' : '选这道'}}
-        </button>
       </view>
+      <button wx:if="{{!loading && !error}}" class="btn small {{item.selected ? 'soft' : ''}}" disabled="{{updating}}" data-id="{{item._id}}" bindtap="onToggle">
+        {{item.selected ? '取消' : '选这道'}}
+      </button>
+      <image wx:else class="small-icon" src="/assets/chevron-right.png" />
     </view>
-  </block>
+  </view>
+  <button wx:else class="btn soft results" bindtap="clearFilter">没有匹配的菜，查看全部</button>
 </view>

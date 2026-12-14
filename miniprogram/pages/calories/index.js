@@ -1,4 +1,4 @@
-const { sticker } = require('../../utils/stickers');
+const { mealImage } = require('../../utils/recipeList');
 const { db, COLLECTIONS } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 
@@ -43,7 +43,7 @@ Page({
         .get();
       if (date !== this.data.date) return;
       const total = res.data.reduce((sum, item) => sum + (Number(item.calories) || 0), 0);
-      const logs = res.data.map((item) => ({ ...item, sticker: sticker(item.food) }));
+      const logs = res.data.map((item) => ({ ...item, image: mealImage(item.food) }));
       this.setData({ logs, total, loading: false });
     } catch (err) {
       if (date !== this.data.date) return;
