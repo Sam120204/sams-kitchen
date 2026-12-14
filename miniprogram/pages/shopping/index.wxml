@@ -1,0 +1,19 @@
+<view class="container">
+  <view class="card form">
+    <input class="input" value="{{name}}" placeholder="手动添加食材" bindinput="onNameInput" />
+    <view class="form-actions">
+      <button class="mini-btn ghost" bindtap="onGenerateFromMenu">从今晚菜单缺失食材生成</button>
+      <button class="mini-btn primary" loading="{{saving}}" bindtap="onAdd">添加</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{items.length === 0}}" class="tip">清单是空的</view>
+  <view wx:else>
+    <view wx:for="{{items}}" wx:key="_id" class="card item" data-item="{{item}}" bindtap="onToggle">
+      <text class="check {{item.checked ? 'on' : ''}}">{{item.checked ? '✓' : ''}}</text>
+      <text class="name {{item.checked ? 'done' : ''}}">{{item.name}}</text>
+      <text class="del" data-id="{{item._id}}" catchtap="onDelete">删除</text>
+    </view>
+  </view>
+</view>

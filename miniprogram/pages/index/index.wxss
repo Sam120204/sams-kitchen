@@ -1,6 +1,6 @@
 .container {
   padding: 24rpx;
-  padding-bottom: 140rpx;
+  padding-bottom: 280rpx;
 }
 
 .tip {
@@ -61,8 +61,18 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 40rpx;
+  bottom: 140rpx;
   background: #fff;
   color: #07c160;
   border: 1rpx solid #07c160;
+}
+
+.list-btn {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 40rpx;
+  background: #fff;
+  color: #e6a23c;
+  border: 1rpx solid #e6a23c;
 }
