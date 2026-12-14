@@ -21,6 +21,33 @@
   margin-bottom: 16rpx;
 }
 
+.stats {
+  display: flex;
+  justify-content: space-around;
+  padding: 20rpx 24rpx;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.stat-num.em {
+  color: #07c160;
+}
+
+.stat-label {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #86909c;
+}
+
 .card-main {
   display: flex;
   justify-content: space-between;

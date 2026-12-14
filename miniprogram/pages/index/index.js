@@ -1,11 +1,12 @@
 const { db, COLLECTIONS } = require('../../utils/db');
-const { countdownLabel } = require('../../utils/date');
+const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 
 Page({
   data: {
     ingredients: [],
     loading: true,
-    error: ''
+    error: '',
+    stats: { added7d: 0, inStock: 0, urgent: 0 }
   },
 
   onShow() {
@@ -27,7 +28,20 @@ Page({
         ...item,
         countdown: item.suggestedEatDate ? countdownLabel(item.suggestedEatDate) : ''
       }));
-      this.setData({ ingredients, loading: false });
+      const today = todayStr();
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      const stats = {
+        added7d: res.data.filter((item) => {
+          const created = item.createdAt ? new Date(item.createdAt) : null;
+          return created && created >= sevenDaysAgo;
+        }).length,
+        inStock: res.data.length,
+        urgent: res.data.filter(
+          (item) => item.suggestedEatDate && diffDays(today, item.suggestedEatDate) <= 1
+        ).length
+      };
+      this.setData({ ingredients, stats, loading: false });
     } catch (err) {
       this.setData({
         loading: false,
