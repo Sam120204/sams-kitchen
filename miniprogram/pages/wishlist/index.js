@@ -1,8 +1,9 @@
+const { kitchenPage } = require('../../utils/access');
 const { loadCachedRows } = require('../../utils/cache');
 const { mealImage } = require('../../utils/recipeList');
-const { db, readAll, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 
-Page({
+kitchenPage({
   data: {
     title: '',
     refLink: '',
@@ -19,7 +20,7 @@ Page({
   },
 
   onShow() {
-    this.loadItems();
+    return this.loadItems();
   },
 
   onPullDownRefresh() {
@@ -28,7 +29,7 @@ Page({
 
   loadItems() {
     return loadCachedRows(this, 'wishlist',
-      () => readAll(() => db.collection(COLLECTIONS.wishlist).orderBy('createdAt', 'desc')),
+      () => db.list('wishlist'),
       (rows) => ({ items: rows.map((item) => ({ ...item, image: mealImage(item.title) })) }),
       '心愿单加载失败');
   },
@@ -46,6 +47,7 @@ Page({
   },
 
   async onSave() {
+    if (!this.data.member) return;
     const { editingId, title, refLink, note } = this.data;
     if (!title.trim()) {
       wx.showToast({ title: '请填写菜名', icon: 'none' });
@@ -55,16 +57,13 @@ Page({
     const data = {
       title: title.trim(),
       refLink: refLink.trim(),
-      note: note.trim(),
-      updatedAt: db.serverDate()
+      note: note.trim()
     };
     try {
       if (editingId) {
-        await db.collection(COLLECTIONS.wishlist).doc(editingId).update({ data });
+        await db.update('wishlist', editingId, data);
       } else {
-        await db.collection(COLLECTIONS.wishlist).add({
-          data: { ...data, createdAt: db.serverDate() }
-        });
+        await db.add('wishlist', data);
       }
       this.setData({ title: '', refLink: '', note: '', editingId: '' });
       await this.loadItems();
@@ -76,6 +75,7 @@ Page({
   },
 
   onEdit(e) {
+    if (!this.data.member) return;
     const item = e.currentTarget.dataset.item;
     this.setData({
       editingId: item._id,
@@ -91,6 +91,7 @@ Page({
   },
 
   onDelete(e) {
+    if (!this.data.member) return;
     const id = e.currentTarget.dataset.id;
     wx.showModal({
       title: '删除心愿单条目',
@@ -98,7 +99,7 @@ Page({
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          await db.collection(COLLECTIONS.wishlist).doc(id).remove();
+          await db.remove('wishlist', id);
           if (this.data.editingId === id) this.onCancelEdit();
           await this.loadItems();
         } catch (err) {

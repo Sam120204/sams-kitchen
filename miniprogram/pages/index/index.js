@@ -1,5 +1,6 @@
+const { kitchenPage } = require('../../utils/access');
 const { loadCachedRows } = require('../../utils/cache');
-const { db, readAll, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 const { sticker } = require('../../utils/stickers');
 
@@ -37,7 +38,7 @@ function describeFood(item, today) {
   };
 }
 
-Page({
+kitchenPage({
   data: {
     total: 0,
     listItems: [],
@@ -51,7 +52,7 @@ Page({
   },
 
   onShow() {
-    this.loadIngredients();
+    return this.loadIngredients();
   },
 
   onPullDownRefresh() {
@@ -60,7 +61,7 @@ Page({
 
   loadIngredients() {
     return loadCachedRows(this, 'ingredients',
-      () => readAll(() => db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc')),
+      () => db.list('ingredients'),
       (rows) => {
         const today = todayStr();
         const weekAgo = new Date();
@@ -104,6 +105,7 @@ Page({
   },
 
   goEdit(e) {
+    if (!this.data.member) return;
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/ingredient/edit?id=${id}` });
   }

@@ -1,3 +1,5 @@
+<block wx:if="{{!locked}}">
+<view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
 <view class="wash">
   <view wx:if="{{recipe}}" class="screen">
     <view class="dish">
@@ -25,11 +27,12 @@
     <view class="panel">
       <button class="btn" data-link="{{recipe.searchLink}}" bindtap="copy">复制小红书搜索链接</button>
       <text class="detail">复制后在浏览器打开，或在小红书搜「{{recipe.keyword}}」。</text>
-      <button wx:if="{{note}}" class="btn soft saved" data-link="{{note}}" bindtap="copy">复制我的笔记链接</button>
-      <button class="edit" bindtap="editNote">{{editing ? '取消' : (note ? '修改笔记链接' : '添加自己的笔记链接')}}</button>
-      <view wx:if="{{editing}}">
+      <view wx:if="{{member && noteError}}" class="detail">共享笔记暂时无法同步</view>
+      <button wx:if="{{member && note}}" class="btn soft saved" data-link="{{note}}" bindtap="copy">复制共享笔记链接</button>
+      <button wx:if="{{member}}" class="edit" bindtap="editNote">{{editing ? '取消' : (note ? '修改笔记链接' : '添加共享笔记链接')}}</button>
+      <view wx:if="{{member && editing}}">
         <textarea class="textarea" value="{{draft}}" bindinput="onDraft" maxlength="4096" placeholder="粘贴小红书分享文字或链接，清空可移除" />
-        <button class="btn soft saved" bindtap="saveNote">保存到本机</button>
+        <button class="btn soft saved" bindtap="saveNote">保存到双人厨房</button>
       </view>
       <block wx:if="{{sources.length}}">
         <text class="detail">时间按下列食谱调整，配料和收汁做法有改动。</text>
@@ -41,3 +44,4 @@
   </view>
   <view wx:else class="state">找不到这道菜</view>
 </view>
+</block>

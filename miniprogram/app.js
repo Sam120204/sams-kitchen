@@ -1,16 +1,14 @@
 const config = require('./config');
+const access = require('./utils/access');
 
 App({
-  onShow(options) {
-    // A warm tab is shown again without another Page.onLoad.
-    this.dinnerInvite = options && options.path === 'pages/menu/index' && options.query && options.query.dishes
-      ? options.query : null;
-  },
-
   onLaunch() {
-    wx.cloud.init({
-      env: config.cloudbaseEnv,
-      traceUser: true
-    });
+    wx.cloud.init({ env: config.cloudbaseEnv, traceUser: true });
+  },
+  onShow() {
+    access.resume();
+  },
+  onHide() {
+    access.suspend();
   }
 });

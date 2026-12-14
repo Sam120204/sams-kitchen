@@ -1,8 +1,10 @@
+<block wx:if="{{!locked}}">
+<view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen">
     <template is="cover" data="{{title: '心愿单', subtitle: '下一道想吃的菜', art: 'toast'}}" />
-    <view class="panel">
+    <view wx:if="{{member}}" class="panel">
       <view class="field">
         <text class="label">{{editingId ? '修改心愿' : '想吃什么？'}}</text>
         <input class="input" value="{{title}}" placeholder="写下菜名" bindinput="onTitleInput" />
@@ -30,8 +32,9 @@
           <text wx:if="{{item.note}}" class="detail">{{item.note}}</text>
           <text wx:if="{{item.refLink}}" class="detail link">{{item.refLink}}</text>
         </view>
-        <button class="remove" aria-label="删除心愿" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
+        <button wx:if="{{member}}" class="remove" aria-label="删除心愿" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
       </view>
     </view>
   </view>
 </view>
+</block>

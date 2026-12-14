@@ -1,5 +1,6 @@
+const { kitchenPage } = require('../../utils/access');
 const { sticker } = require('../../utils/stickers');
-const { db, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { parseReceipt } = require('../../utils/receipt');
 const { available, scanReceipt } = require('../../utils/receiptOcr');
@@ -12,7 +13,7 @@ function describe(item) {
     locationIndex: locations.indexOf(location), sticker: sticker(item.name), date: estimate(item.name, location, purchaseDate) };
 }
 
-Page({
+kitchenPage({
   data: {
     suggestedEatDate: '', today: '', purchaseDate: '', locations,
     photo: '', receiptText: '', message: '', items: [],
@@ -179,14 +180,11 @@ Page({
       const batch = items.slice(start, start + batchSize);
       const results = await Promise.all(batch.map(async (item) => {
         try {
-          await db.collection(COLLECTIONS.ingredients).add({
-            data: {
-              name: item.name.trim(), quantity: item.quantity.trim(),
-              suggestedEatDate: item.custom || suggestedEatDate || item.date,
-              automatic: !(item.custom || suggestedEatDate),
-              purchaseDate: item.purchaseDate, location: item.location,
-              packageDate: null, createdAt: db.serverDate(), updatedAt: db.serverDate()
-            }
+          await db.add('ingredients', {
+            name: item.name.trim(), quantity: item.quantity.trim(),
+            suggestedEatDate: item.custom || suggestedEatDate || item.date,
+            automatic: !(item.custom || suggestedEatDate),
+            purchaseDate: item.purchaseDate, location: item.location, packageDate: null
           });
           return null;
         } catch (err) {
@@ -204,4 +202,4 @@ Page({
     this.setData({ receiptText: '', photo: '' });
     wx.switchTab({ url: '/pages/index/index', fail: () => this.setData({ confirming: false, items: [] }) });
   }
-});
+}, true);

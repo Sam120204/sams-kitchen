@@ -1,3 +1,5 @@
+<block wx:if="{{!locked}}">
+<view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen">
@@ -5,7 +7,7 @@
     <template is="recipeFilters" data="{{categories, category, query, error}}" />
     <view class="section">
       <text>共 {{recipes.length}} 道</text>
-      <navigator wx:if="{{category === '自写'}}" class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
+      <navigator wx:if="{{member && category === '自写'}}" class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
     </view>
     <view wx:if="{{recipes.length}}" class="panel list">
       <navigator wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" url="{{item.url}}">
@@ -23,3 +25,4 @@
     <button wx:else class="btn soft" bindtap="clearFilter">没有匹配的菜，查看全部</button>
   </view>
 </view>
+</block>

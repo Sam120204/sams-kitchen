@@ -1,5 +1,6 @@
+const { kitchenPage } = require('../../utils/access');
 const { sticker } = require('../../utils/stickers');
-const { db, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 const { todayStr, localDate, diffDays } = require('../../utils/date');
 const { locations, defaultLocation, estimate } = require('../../utils/storage');
 
@@ -14,7 +15,7 @@ function priceInfo(quantity, price) {
   return { total, unit: match && match[2] || '份' };
 }
 
-Page({
+kitchenPage({
   data: {
     id: '', loading: false, error: '', saving: false,
     name: '', sticker: 'jar', stickerKey: '', renaming: false,
@@ -41,8 +42,7 @@ Page({
   async loadIngredient(id) {
     this.setData({ loading: true, error: '' });
     try {
-      const res = await db.collection(COLLECTIONS.ingredients).doc(id).get();
-      const item = Array.isArray(res.data) ? res.data[0] : res.data;
+      const item = await db.get('ingredients', id);
       if (!item) return this.setData({ error: '找不到这条记录' });
       const created = new Date(item.createdAt);
       const purchaseDate = item.purchaseDate || (Number.isFinite(created.getTime()) ? localDate(created) : todayStr());
@@ -142,15 +142,13 @@ Page({
     const data = {
       name: name.trim(), quantity: quantity.trim(), stickerKey, purchaseDate, location,
       unitPrice: unitPrice ? Number(unitPrice) : null, automatic, suggestedEatDate,
-      packageDate: packageDate || null, updatedAt: db.serverDate()
+      packageDate: packageDate || null
     };
     try {
       if (id) {
-        await db.collection(COLLECTIONS.ingredients).doc(id).update({ data });
+        await db.update('ingredients', id, data);
       } else {
-        await db.collection(COLLECTIONS.ingredients).add({
-          data: { ...data, createdAt: db.serverDate() }
-        });
+        await db.add('ingredients', data);
       }
       wx.navigateBack();
     } catch (err) {
@@ -169,7 +167,7 @@ Page({
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          await db.collection(COLLECTIONS.ingredients).doc(id).remove();
+          await db.remove('ingredients', id);
           wx.navigateBack();
         } catch (err) {
           wx.showToast({ title: '删除失败', icon: 'none' });
@@ -177,4 +175,4 @@ Page({
       }
     });
   }
-});
+}, true);

@@ -28,7 +28,7 @@ const filters = {
     const { query, category } = this.data;
     const keyword = query.trim().toLowerCase();
     const alias = foodKey(keyword);
-    const recipes = this.cards.filter((r) => {
+    const recipes = (this.cards || this.data.recipes).filter((r) => {
       if (category !== '全部' && r.category !== category) return false;
       return r.search.includes(keyword) || (alias && r.ingredients.some((i) => foodKey(i.name) === alias));
     });

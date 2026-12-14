@@ -1,3 +1,5 @@
+<block wx:if="{{!locked}}">
+<view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
 <view class="screen pantry">
   <view class="between mast">
     <view>
@@ -32,13 +34,13 @@
         <text wx:if="{{item.location}}" class="detail">{{item.location}}</text>
         <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
       </view>
-      <image class="small-icon" src="/assets/chevron-right.png" />
+      <image wx:if="{{member}}" class="small-icon" src="/assets/chevron-right.png" />
     </view>
   </view>
 
   <view wx:else class="fridge">
     <view class="between ledge">
-      <view class="row"><view class="lamp {{error ? 'off' : ''}}"></view>我的冰箱</view>
+      <view class="row"><view class="lamp {{error ? 'off' : ''}}"></view>{{member ? '我的冰箱' : '示例冰箱'}}</view>
       <view wx:if="{{!loading && !error && shelfPages.length > 1}}" class="row pager">
         <button class="turn prev" aria-label="上一页" disabled="{{shelfIndex === 0}}" data-step="-1" bindtap="turnShelf">
           <image class="turn-icon" src="/assets/chevron-right.png" />
@@ -55,7 +57,7 @@
         current="{{shelfIndex}}" duration="260" disable-touch="{{shelfPages.length === 1}}" bindchange="onShelfChange">
         <swiper-item wx:for="{{shelfPages}}" wx:for-item="shelf" wx:key="index">
           <view class="shelf-grid">
-            <button wx:for="{{shelf.items}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
+            <button disabled="{{!member}}" wx:for="{{shelf.items}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
               aria-label="{{item.name}} {{item.quantity}} {{item.countdown}}">
               <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
               <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
@@ -93,7 +95,7 @@
     <view class="drawer"><view class="handle"></view></view>
   </view>
 
-  <view class="row dock">
+  <view wx:if="{{member}}" class="row dock">
     <navigator class="btn" url="/pages/ingredient/pick">
       <image class="icon" src="/assets/add.png" />添加食材
     </navigator>
@@ -102,3 +104,4 @@
     </navigator>
   </view>
 </view>
+</block>

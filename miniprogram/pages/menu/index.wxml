@@ -1,5 +1,6 @@
 <import src="../../ui/common.wxml" />
 <canvas id="shareCover" type="2d" class="share-cover" aria-hidden="true"></canvas>
+<block wx:if="{{!locked}}">
 <view class="screen dinner">
   <view class="between heading">
     <view>
@@ -9,11 +10,19 @@
     <image class="sam" src="/assets/sam.png" aria-hidden="true" />
   </view>
 
+  <view wx:if="{{!checking && !member}}" class="between visitor">
+    <text>{{unavailable ? '暂未连接厨房 · 只读示例' : '访客模式 · 只读示例'}}</text>
+    <button class="access-btn" bindtap="showAccess">成员入口</button>
+  </view>
+  <view wx:if="{{member && enrollment}}" class="between visitor">
+    <text>{{enrollment === 'waiting' ? '等待对方验证' : '两个人，共用一个厨房'}}</text>
+    <button class="access-btn" bindtap="bindPartner">{{enrollment === 'waiting' ? '查看进度' : '绑定另一半'}}</button>
+  </view>
   <view class="panel supper">
     <view class="tape"></view>
     <view class="between">
       <view class="row heading-label"><view class="dot"></view>{{suggested ? '今日推荐' : '今晚菜单'}}</view>
-      <button class="row shuffle" bindtap="shuffle"><image class="small-icon" src="/assets/shuffle.png" />换一桌</button>
+      <button wx:if="{{member}}" class="row shuffle" bindtap="shuffle"><image class="small-icon" src="/assets/shuffle.png" />换一桌</button>
     </view>
     <view class="plates">
       <view wx:for="{{menuItems}}" wx:key="recipeId" class="dish">
@@ -27,7 +36,7 @@
           <view class="name">{{item.title}}</view>
           <text class="detail">{{item.summary}}</text>
         </view>
-        <button class="swap" data-id="{{item.recipeId}}" bindtap="openPicker" aria-label="替换{{item.title}}">换一道</button>
+        <button wx:if="{{member}}" class="swap" data-id="{{item.recipeId}}" bindtap="openPicker" aria-label="替换{{item.title}}">换一道</button>
       </view>
     </view>
     <view class="row rice">
@@ -36,8 +45,8 @@
       <text class="hint">每人一碗</text>
     </view>
     <view class="actions">
-      <button class="btn soft" bindtap="openPicker"><image class="small-icon" src="/assets/plus.png" />自己选菜</button>
-      <button class="btn" open-type="share">分享晚餐</button>
+      <button wx:if="{{member}}" class="btn soft" bindtap="openPicker"><image class="small-icon" src="/assets/plus.png" />自己选菜</button>
+      <button class="btn" open-type="share">{{member ? '分享晚餐' : '分享小厨房'}}</button>
     </view>
     <view class="checks"></view>
   </view>
@@ -54,8 +63,8 @@
   </view>
 </view>
 
-<view wx:if="{{picking}}" class="scrim" bindtap="closePicker" catchtouchmove="hold"></view>
-<view wx:if="{{picking}}" class="sheet">
+<view wx:if="{{member && picking}}" class="scrim" bindtap="closePicker" catchtouchmove="hold"></view>
+<view wx:if="{{member && picking}}" class="sheet">
   <view class="between top">
     <text class="sheet-title">{{replacing ? '换一道菜' : '自己选菜'}}</text>
     <button class="cancel" bindtap="closePicker">取消</button>
@@ -82,23 +91,4 @@
     <button class="btn" disabled="{{!draft.length}}" bindtap="finishPicker">{{draft.length ? '选好了 · ' + draft.length + ' 道菜配紫米饭' : '选一道喜欢的菜'}}</button>
   </view>
 </view>
-
-<block wx:if="{{invite.length}}">
-  <view class="scrim" bindtap="dismissInvite" catchtouchmove="hold"></view>
-  <view class="sheet invitation">
-    <view class="row invite-head">
-      <image class="invite-sam" src="/assets/sam.png" />
-      <view><view class="sheet-title">今晚一起吃饭吧</view><text class="detail">{{dateLabel}} · 晚餐邀请</text></view>
-    </view>
-    <scroll-view scroll-y class="invited">
-      <view class="row" wx:for="{{invite}}" wx:key="recipeId">
-        <image class="food" src="{{item.image}}" /><text class="name grow">{{item.title}}</text>
-      </view>
-      <view class="row"><image class="food" src="/assets/food/purple-rice.png" /><text class="name grow">紫米饭</text><text class="hint">每人一碗</text></view>
-    </scroll-view>
-    <view class="actions">
-      <button class="btn soft" bindtap="dismissInvite">保留原菜单</button>
-      <button class="btn" bindtap="acceptInvite">就吃这桌</button>
-    </view>
-  </view>
 </block>

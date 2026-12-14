@@ -228,3 +228,4 @@
 .vent { width: 38rpx; height: 8rpx; background: #d7c4a3; box-shadow: inset 0 3rpx #bba684; margin-left: 8rpx; border-radius: 8rpx; }
 .drawer { padding: 14rpx 0 6rpx; }
 .handle { margin: auto; width: 150rpx; height: 12rpx; border-radius: 12rpx; background: #e5d5b8; box-shadow: inset 0 4rpx #c9b58e; }
+.magnet[disabled] { color: var(--ink); background: transparent; opacity: 1; }

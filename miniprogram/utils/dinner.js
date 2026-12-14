@@ -1,7 +1,6 @@
 const cookbook = require('./cookbook');
-const { db, COLLECTIONS } = require('./db');
+const db = require('./db');
 const { readCache } = require('./cache');
-const { todayStr } = require('./date');
 
 const builtins = new Map(cookbook.map((r) => [r._id, r]));
 const quick = ['strips', 'wings', 'pepper', 'prawn', 'garlic', 'cola', 'shrimp', 'curry', 'spicy', 'drum'];
@@ -51,15 +50,8 @@ function cachedDinner(date) {
   return { date, items: recommend(date), suggested: true };
 }
 
-// A date is not a unique document ID across private accounts. Generated IDs
-// let both diners save their own choices. Legacy date-keyed rows also have date.
-async function findMenu(date) {
-  const { data } = await db.collection(COLLECTIONS.menu).where({ date }).orderBy('updatedAt', 'desc').limit(1).get();
-  return data[0];
-}
-
 async function fetchDinner(date) {
-  const row = await findMenu(date);
+  const [row] = await db.list('menu', date);
   if (row && row.items && row.items.length) return { date, items: normalize(row.items) };
   return { date, items: recommend(date), suggested: true };
 }
@@ -70,47 +62,8 @@ async function getMenuItems(date) {
   return (await fetchDinner(date)).items;
 }
 
-async function saveDinner(date, items) {
-  const row = await findMenu(date);
-  const collection = db.collection(COLLECTIONS.menu);
-  const record = { date, items, updatedAt: db.serverDate() };
-  if (row) {
-    const result = await collection.doc(row._id).update({ data: record });
-    if (result && result.stats && result.stats.updated === 0) throw Error('Menu not updated');
-  } else {
-    await collection.add({ data: record });
-  }
+function saveDinner(date, items) {
+  return db.saveMenu({ date, items });
 }
 
-// Only dish keys or display names travel in a share. Never transfer a private
-// document ID, ingredients, notes or links through a mini-program path.
-function shareDinner(date, items) {
-  const keys = items.map((item) => {
-    const recipe = builtins.get(item.recipeId);
-    return recipe ? recipe.key : ':' + item.title.slice(0, 32);
-  });
-  return {
-    title: '今晚一起吃饭吧 🍚',
-    path: '/pages/menu/index?day=' + date + '&dishes=' + encodeURIComponent(JSON.stringify(keys))
-  };
-}
-
-function sharedItems(query) {
-  if (!query || query.day !== todayStr() || !query.dishes) return [];
-  try {
-    const keys = JSON.parse(query.dishes[0] === '[' ? query.dishes : decodeURIComponent(query.dishes));
-    if (!Array.isArray(keys) || !keys.length || keys.length > 34) return [];
-    const items = [];
-    for (const key of new Set(keys)) {
-      if (typeof key !== 'string') return [];
-      const dish = builtins.get('builtin-' + key);
-      if (dish) items.push(asItem(dish));
-      else if (/^:[^\x00-\x1f]{1,32}$/.test(key)) {
-        items.push({ recipeId: 'shared-' + items.length, title: key.slice(1) });
-      } else return [];
-    }
-    return items;
-  } catch (err) { return []; }
-}
-
-module.exports = { recommend, asItem, cachedDinner, fetchDinner, getMenuItems, saveDinner, shareDinner, sharedItems };
+module.exports = { recommend, asItem, cachedDinner, fetchDinner, getMenuItems, saveDinner };

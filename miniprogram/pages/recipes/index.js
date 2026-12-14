@@ -1,15 +1,19 @@
+const { kitchenPage } = require('../../utils/access');
 const { cachedRecipes, refreshRecipes } = require('../../utils/customRecipes');
 const { recipeCards, categories, filters } = require('../../utils/recipeList');
 
-Page({
+kitchenPage({
   ...filters,
   data: {
-    recipes: recipeCards(cachedRecipes()), categories, category: '全部', query: '', error: ''
+    recipes: recipeCards([]), categories: categories.filter((item) => item !== '自写'), category: '全部', query: '', error: ''
   },
 
   retry() { return this.loadRecipes(); },
 
-  onShow() { return this.loadRecipes(); },
+  onShow() {
+    this.setData({ categories: this.data.member ? categories : categories.filter((item) => item !== '自写') });
+    return this.loadRecipes();
+  },
 
   onPullDownRefresh() {
     this.loadRecipes().finally(() => wx.stopPullDownRefresh());

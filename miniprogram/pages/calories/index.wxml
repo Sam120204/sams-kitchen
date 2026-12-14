@@ -1,10 +1,12 @@
+<block wx:if="{{!locked}}">
+<view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen">
     <view class="between log-head">
       <view>
         <text class="headline">热量记录</text>
-        <text class="detail">一日三餐和加餐</text>
+        <text class="detail">{{member ? '共享厨房 · 合计热量' : '一日三餐和加餐'}}</text>
       </view>
       <image src="/assets/food/purple-rice.png" class="log-art" />
     </view>
@@ -67,7 +69,7 @@
       </picker>
       <view><text class="number">{{loading || error ? '—' : total}}</text> 千卡</view>
     </view>
-    <view class="panel" id="logForm">
+    <view wx:if="{{member}}" class="panel" id="logForm">
       <view class="meals row">
         <button wx:for="{{meals}}" wx:key="*this" class="meal {{mealIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onMealChange">{{item}}</button>
       </view>
@@ -101,8 +103,9 @@
           <view class="detail">{{item.meal}}　{{item.amount}}</view>
           <text class="energy">{{item.calories ? item.calories + ' 千卡' : '未填热量'}}</text>
         </view>
-        <button class="remove" aria-label="删除记录" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
+        <button wx:if="{{member}}" class="remove" aria-label="删除记录" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
       </view>
     </view>
   </view>
 </view>
+</block>

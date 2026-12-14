@@ -348,3 +348,12 @@ button.btn[disabled] {
 .cuisine.current { background: var(--cocoa); color: white; }
 .sync { margin-top: 20rpx; gap: 12rpx; }
 .cached { margin-bottom: 20rpx; }
+.demo-label, .visitor {
+  background: #e7efdb;
+  color: #405833;
+  font-weight: 600;
+  font-size: 25rpx;
+}
+.demo-label { text-align: center; padding: 14rpx; }
+.visitor { padding: 0 24rpx; border-radius: 26rpx; margin: -8rpx 0 38rpx; }
+.access-btn { padding: 20rpx 0 20rpx 20rpx; }

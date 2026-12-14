@@ -1,6 +1,7 @@
+const { kitchenPage } = require('../../utils/access');
 const { categories, searchFoods } = require('../../utils/stickers');
 
-Page({
+kitchenPage({
   data: {
     categories,
     category: categories[0],
@@ -36,4 +37,4 @@ Page({
     const name = e.currentTarget.dataset.name || this.data.query.trim();
     wx.redirectTo({ url: `/pages/ingredient/edit?name=${encodeURIComponent(name)}` });
   }
-});
+}, true);

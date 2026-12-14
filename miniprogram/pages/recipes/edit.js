@@ -1,4 +1,5 @@
-const { db, COLLECTIONS } = require('../../utils/db');
+const { kitchenPage } = require('../../utils/access');
+const db = require('../../utils/db');
 
 let nextRowId = 0;
 
@@ -6,7 +7,7 @@ function ingredientRow(item = {}) {
   return { name: item.name || '', quantity: item.quantity || '', rowId: nextRowId++ };
 }
 
-Page({
+kitchenPage({
   data: {
     id: '',
     loading: false,
@@ -25,7 +26,7 @@ Page({
     if (options.id) {
       this.setData({ id: options.id });
       wx.setNavigationBarTitle({ title: '编辑菜谱' });
-      this.loadRecipe(options.id);
+      return this.loadRecipe(options.id);
     } else {
       wx.setNavigationBarTitle({ title: '添加菜谱' });
     }
@@ -38,8 +39,7 @@ Page({
   async loadRecipe(id) {
     this.setData({ loading: true, error: '' });
     try {
-      const res = await db.collection(COLLECTIONS.recipes).doc(id).get();
-      const item = Array.isArray(res.data) ? res.data[0] : res.data;
+      const item = await db.get('recipes', id);
       if (!item) {
         this.setData({ error: '找不到这条记录' });
         return;
@@ -128,16 +128,13 @@ Page({
       seasonings: seasonings.trim(),
       steps: steps.trim(),
       notes: notes.trim(),
-      refLink: refLink.trim(),
-      updatedAt: db.serverDate()
+      refLink: refLink.trim()
     };
     try {
       if (id) {
-        await db.collection(COLLECTIONS.recipes).doc(id).update({ data });
+        await db.update('recipes', id, data);
       } else {
-        await db.collection(COLLECTIONS.recipes).add({
-          data: { ...data, createdAt: db.serverDate() }
-        });
+        await db.add('recipes', data);
       }
       wx.navigateBack();
     } catch (err) {
@@ -156,7 +153,7 @@ Page({
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          await db.collection(COLLECTIONS.recipes).doc(id).remove();
+          await db.remove('recipes', id);
           wx.navigateBack();
         } catch (err) {
           wx.showToast({ title: '删除失败', icon: 'none' });
@@ -164,4 +161,4 @@ Page({
       }
     });
   }
-});
+}, true);

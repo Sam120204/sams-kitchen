@@ -1,10 +1,11 @@
+const { kitchenPage, refresh, request } = require('../../utils/access');
 const { recipeCards, categories, filters } = require('../../utils/recipeList');
 const { cachedRecipes, refreshRecipes } = require('../../utils/customRecipes');
 const { writeCache } = require('../../utils/cache');
-const { copyBrandCover, renderBrandCover, renderCover } = require('../../utils/shareCover');
+const { copyBrandCover, renderBrandCover } = require('../../utils/shareCover');
 const { todayStr } = require('../../utils/date');
 const {
-  recommend, asItem, cachedDinner, fetchDinner, saveDinner, shareDinner, sharedItems
+  recommend, asItem, cachedDinner, fetchDinner, saveDinner
 } = require('../../utils/dinner');
 
 function dateLabel(date) {
@@ -21,26 +22,77 @@ function dishes(items, cards) {
 }
 
 function initialState() {
-  const plan = cachedDinner(todayStr());
+  const date = todayStr();
+  const plan = { date, items: recommend(date), suggested: true };
   return {
     date: plan.date, dateLabel: dateLabel(plan.date), suggested: !!plan.suggested,
-    menuItems: dishes(plan.items, recipeCards(cachedRecipes())), offline: false
+    menuItems: dishes(plan.items, recipeCards([])), offline: false
   };
 }
 
-Page({
+kitchenPage({
   ...filters,
   data: {
     ...initialState(), categories, category: '全部', query: '', recipes: [],
-    picking: false, replacing: '', draft: [], invite: [], error: ''
+    picking: false, replacing: '', draft: [], error: ''
   },
 
-  onLoad(options) {
-    this.inviteQuery = options;
+  onLoad() {
     this.reconnect = (status) => {
       if (status.isConnected && this.data.offline) this.loadAll();
     };
     if (wx.onNetworkStatusChange) wx.onNetworkStatusChange(this.reconnect);
+  },
+
+  showAccess() {
+    wx.showActionSheet({
+      itemList: ['重新验证成员身份', '复制我的成员标识'],
+      success: ({ tapIndex }) => tapIndex === 0 ? this.checkAccess() : this.copyBinding()
+    });
+  },
+
+  bindPartner() {
+    if (!this.data.member || !this.data.enrollment) return;
+    if (this.data.enrollment === 'waiting') {
+      return wx.showModal({
+        title: '等待对方验证',
+        content: '请对方在「成员入口」重新验证身份。若选错了人，可以撤回这次确认。',
+        confirmText: '撤回确认',
+        cancelText: '继续等待',
+        success: ({ confirm }) => { if (confirm) this.approvePartner(''); }
+      });
+    }
+    wx.showModal({
+      title: '绑定另一半',
+      editable: true,
+      placeholderText: '粘贴对方从「成员入口」复制的标识',
+      confirmText: '下一步',
+      success: ({ confirm, content }) => {
+        if (!confirm) return;
+        const id = (content || '').trim();
+        if (!/^[0-9a-f]{24}$/.test(id)) {
+          return wx.showToast({ title: '请粘贴完整的成员标识', icon: 'none' });
+        }
+        wx.showModal({
+          title: '确认共享厨房？',
+          content: '请核对标识尾号「' + id.slice(-6) + '」。双方都能查看和修改所有记录，包括热量。绑定后只能由云端管理员更换成员。',
+          confirmText: '确认共享',
+          success: ({ confirm }) => { if (confirm) this.approvePartner(id); }
+        });
+      }
+    });
+  },
+
+  async approvePartner(id) {
+    try {
+      await request({ action: 'approve', id });
+      this.setData({ enrollment: id ? 'waiting' : 'open' });
+      wx.showToast({ title: id ? '请对方重新验证身份' : '已撤回确认', icon: 'none' });
+    } catch (err) {
+      await refresh();
+      await this.onShow();
+      wx.showToast({ title: '请检查标识和绑定状态', icon: 'none' });
+    }
   },
 
   onReady() {
@@ -51,30 +103,15 @@ Page({
         this.brandUrl = url;
         return url;
       });
-      this.coverTask = this.brandTask;
-      this.prepareCover();
     }).exec();
   },
 
   onUnload() {
-    clearTimeout(this.coverTimer);
     this.coverCanvas = null;
     if (wx.offNetworkStatusChange) wx.offNetworkStatusChange(this.reconnect);
   },
 
-  onShow() {
-    const app = getApp();
-    const query = app.dinnerInvite || this.inviteQuery;
-    this.inviteQuery = null;
-    app.dinnerInvite = null;
-    const loading = this.loadAll();
-    if (query && query.dishes) {
-      const invite = sharedItems(query);
-      if (invite.length) this.setData({ invite: dishes(invite, recipeCards([])), picking: false });
-      else wx.showToast({ title: '这份菜单已过期或无效', icon: 'none' });
-    }
-    return loading;
-  },
+  onShow() { return this.loadAll(); },
 
   onPullDownRefresh() {
     this.loadAll().finally(() => wx.stopPullDownRefresh());
@@ -88,13 +125,12 @@ Page({
       date: plan.date, dateLabel: dateLabel(plan.date), suggested: !!plan.suggested,
       menuItems: dishes(plan.items, this.catalog), offline: false
     });
-    this.prepareCover();
   },
 
   async loadAll() {
     const date = todayStr();
     if (this.data.date !== date) {
-      this.setData({ picking: false, invite: [], draft: [] });
+      this.setData({ picking: false, draft: [] });
       this.plan = null;
     }
     const request = this.request = (this.request || 0) + 1;
@@ -104,7 +140,6 @@ Page({
       if (this.request !== request) return;
       this.catalog = recipeCards(rows);
       this.setData({ error: '', menuItems: dishes(this.plan.items, this.catalog) });
-      this.prepareCover();
       if (this.data.picking) this.updatePicker();
     }).catch(() => {
       if (this.request === request) this.setData({ error: '自写菜谱暂未同步' });
@@ -149,6 +184,7 @@ Page({
   },
 
   choose(items) {
+    if (!this.data.member) return;
     if (this.data.date !== todayStr()) return this.loadAll();
     const clean = items.map(({ recipeId, title }) => ({ recipeId, title }));
     const plan = { date: this.data.date, items: clean, pending: true };
@@ -160,6 +196,7 @@ Page({
   shuffle() { return this.choose(recommend(this.data.date, this.data.menuItems)); },
 
   openPicker(e) {
+    if (!this.data.member) return;
     const replacing = e.currentTarget.dataset.id || '';
     this.setData({
       picking: true, replacing, draft: this.data.menuItems.slice(), category: '全部', query: ''
@@ -200,60 +237,12 @@ Page({
     return this.choose(items);
   },
 
-  // Generate once per visible pairing, never on the critical startup path.
-  // Invalidate immediately so fast swaps cannot share the previous plates.
-  prepareCover() {
-    if (!this.coverCanvas) return;
-    const items = this.data.menuItems;
-    const key = JSON.stringify([items.length, items.slice(0, 2).map((item) => [item.title, item.image])]);
-    if (this.cover && this.cover.key === key) return;
-    clearTimeout(this.coverTimer);
-    const cover = this.cover = { key };
-    this.coverTimer = setTimeout(() => this.exportCover(cover, items), 180);
-  },
-
-  exportCover(cover, items) {
-    if (!cover.task) {
-      // Serialize exports so two renders cannot paint the same canvas at once.
-      const previous = this.coverTask || Promise.resolve();
-      cover.task = previous.then(() => {
-        if (cover !== this.cover || !this.coverCanvas) return this.brandUrl;
-        return renderCover(this.coverCanvas, items);
-      }).catch(() => this.brandUrl).then((url) => {
-        cover.url = url;
-        return url;
-      });
-      this.coverTask = cover.task;
-    }
-    return cover.task;
-  },
-
+  // Sharing opens the kitchen. Only a verified member can load today's real meal.
   onShareAppMessage(event) {
-    const dinner = event && event.from === 'button';
-    const { date, menuItems } = this.data;
-    const message = dinner ? shareDinner(date, menuItems) :
-      { title: 'Sam 小厨房 · 今晚吃什么？', path: '/pages/menu/index' };
-    const cover = dinner && this.cover;
-    const url = (cover && cover.url) || this.brandUrl;
-    if (url) message.imageUrl = url;
-    if (cover && cover.url) return message;
-    if (cover) clearTimeout(this.coverTimer);
-    const task = cover ? this.exportCover(cover, menuItems) : this.brandTask;
-    if (!task) {
-      const fallback = copyBrandCover();
-      if (fallback) message.imageUrl = fallback;
-    } else if (cover || !url) {
-      const promise = task.then((imageUrl) => imageUrl ? { ...message, imageUrl } : message);
-      return { ...message, promise };
-    }
-    return message;
-  },
-
-  acceptInvite() {
-    const items = this.data.invite;
-    this.dismissInvite();
-    if (items.length) return this.choose(items);
-  },
-
-  dismissInvite() { this.setData({ invite: [] }); }
+    const title = event && event.from === 'button' ? '今晚一起吃饭吧 🍚' : 'Sam 小厨房 · 今晚吃什么？';
+    const message = { title, path: '/pages/menu/index',
+      imageUrl: this.brandUrl || copyBrandCover() || '/assets/kitchen-share.png' };
+    if (this.brandUrl || !this.brandTask) return message;
+    return { ...message, promise: this.brandTask.then((imageUrl) => ({ ...message, imageUrl: imageUrl || message.imageUrl })) };
+  }
 });

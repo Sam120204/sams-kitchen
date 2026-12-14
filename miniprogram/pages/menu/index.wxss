@@ -72,7 +72,7 @@
 .sheet-title { font-size: 40rpx; font-weight: 700; }
 .cancel { color: var(--muted); padding: 20rpx; }
 .choices { flex: 1; min-height: 0; height: 0; margin-top: 16rpx; }
-.choices .row, .invited .row { gap: 16rpx; }
+.choices .row { gap: 16rpx; }
 .entry { padding: 16rpx 0; border-color: #e9ddcc; }
 .entry .name { font-size: 30rpx; }
 .pick { background: var(--cocoa); color: white; }
@@ -82,8 +82,6 @@
 .selected { white-space: nowrap; margin-bottom: 16rpx; }
 .chip { display: inline-block; background: #ffedb6; margin-right: 12rpx; }
 .write { margin-top: 20rpx; }
-.invitation { height: auto; padding-top: 44rpx; }
-.invited { max-height: 55vh; margin-top: 24rpx; }
 @media (max-width: 350px) {
   .supper { padding: 22rpx 22rpx 60rpx; }
   .actions .btn { padding: 20rpx 12rpx; }
@@ -102,9 +100,3 @@
 }
 
 .share-cover { position: fixed; left: -1000px; top: 0; width: 375px; height: 300px; pointer-events: none; }
-.invite-head { gap: 20rpx; }
-.invite-sam { width: 120rpx; height: 120rpx; }
-.invited .row { padding: 10rpx 20rpx; background: #fffdf6; }
-.invited .row + .row { border-top: 2rpx dashed #ebdcc4; }
-.invited .row:first-child { border-radius: 28rpx 28rpx 0 0; }
-.invited .row:last-child { border-radius: 0 0 28rpx 28rpx; }

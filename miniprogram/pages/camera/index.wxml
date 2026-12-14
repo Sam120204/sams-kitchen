@@ -1,3 +1,9 @@
+<view wx:if="{{!checking && !member}}" class="state">
+  <image class="art" src="/assets/basket.png" mode="aspectFit" />
+  <text class="state-title">访客可以浏览示例厨房</text>
+  <navigator class="btn" open-type="switchTab" url="/pages/menu/index">去看今日推荐</navigator>
+</view>
+<block wx:if="{{member && !locked}}">
 <view class="screen">
   <block wx:if="{{!items.length}}">
     <view class="between heading">
@@ -101,3 +107,4 @@
     <button class="btn confirm" loading="{{confirming}}" disabled="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
   </block>
 </view>
+</block>

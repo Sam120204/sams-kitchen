@@ -4,6 +4,7 @@ cloud.init({ env: process.env.TCB_ENV || process.env.SCF_NAMESPACE || cloud.DYNA
 
 const COLLECTIONS = [
   'members',
+  'recipe_notes',
   'ingredients',
   'recipes',
   'menu',

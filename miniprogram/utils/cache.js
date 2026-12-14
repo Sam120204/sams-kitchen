@@ -1,19 +1,22 @@
 // WeChat isolates local storage by account and app. Keep each collection in
 // its own bounded slot, and never make a cloud operation depend on disk space.
 const { cloudbaseEnv } = require('../config');
-const prefix = 'kitchen.v1.' + cloudbaseEnv + '.';
+const access = require('./access');
+const prefix = () => 'kitchen.v2.' + cloudbaseEnv + '.' + access.scope() + '.';
 
 function readCache(key) {
-  try { return wx.getStorageSync(prefix + key) || null; }
+  if (!access.scope()) return null;
+  try { return wx.getStorageSync(prefix() + key) || null; }
   catch (err) { return null; }
 }
 
 function writeCache(key, value) {
+  if (!access.scope()) return false;
   try {
-    wx.setStorageSync(prefix + key, value);
+    wx.setStorageSync(prefix() + key, value);
     return true;
   } catch (err) {
-    try { wx.removeStorageSync(prefix + key); } catch (ignored) {}
+    try { wx.removeStorageSync(prefix() + key); } catch (ignored) {}
     return false;
   }
 }
@@ -21,6 +24,7 @@ function writeCache(key, value) {
 // Render the last successful read immediately, then refresh in place. A slow
 // request for a previous tab visit or log date must never paint over a new one.
 async function loadCachedRows(page, key, fetchRows, present, error, date = '') {
+  const caller = access.scope();
   const request = page.cacheRequest = (page.cacheRequest || 0) + 1;
   const saved = readCache(key);
   const available = saved && saved.date === date && Array.isArray(saved.rows);
@@ -31,11 +35,11 @@ async function loadCachedRows(page, key, fetchRows, present, error, date = '') {
   }
   try {
     const rows = await fetchRows();
-    if (request !== page.cacheRequest) return;
+    if (caller !== access.scope() || request !== page.cacheRequest) return;
     writeCache(key, { date, rows });
     page.setData({ ...present(rows), loading: false, error: '', stale: false });
   } catch (err) {
-    if (request !== page.cacheRequest) return;
+    if (caller !== access.scope() || request !== page.cacheRequest) return;
     page.setData({ loading: false, stale: !!available, error: available ? '' : error });
   }
 }

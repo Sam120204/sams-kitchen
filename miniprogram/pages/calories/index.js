@@ -1,13 +1,14 @@
+const { kitchenPage } = require('../../utils/access');
 const { loadCachedRows } = require('../../utils/cache');
 const { mealImage } = require('../../utils/recipeList');
-const { db, readAll, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 
 const { ranges, moveDate, periodFor, summarize } = require('../../utils/calorieTrend');
 
 const MEALS = ['早餐', '午餐', '晚餐', '加餐'];
 
-Page({
+kitchenPage({
   data: {
     date: todayStr(), today: todayStr(), ranges, rangeIndex: 0, period: periodFor(todayStr(), 0),
     trend: null, expanded: false,
@@ -29,7 +30,7 @@ Page({
   },
 
   onShow() {
-    this.loadLogs();
+    return this.loadLogs();
   },
 
   onPullDownRefresh() {
@@ -49,9 +50,7 @@ Page({
     const { start, end } = period;
     this.setData({ period, today: todayStr(), canNext: end < todayStr() });
     return loadCachedRows(this, 'calories',
-      () => readAll(() => db.collection(COLLECTIONS.calorieLogs)
-        .where({ date: db.command.gte(start).and(db.command.lte(end)) })
-        .orderBy('date', 'asc').orderBy('_id', 'asc')),
+      () => db.list('calorie_logs', start, end),
       (rows) => {
         this.rows = rows;
         const selected = this.data.date;
@@ -112,6 +111,7 @@ Page({
   },
 
   async onSave() {
+    if (!this.data.member) return;
     const { editingId, date, meals, mealIndex, food, amount, calories } = this.data;
     if (!food.trim()) {
       wx.showToast({ title: '请填写食物', icon: 'none' });
@@ -127,16 +127,13 @@ Page({
       meal: meals[mealIndex],
       food: food.trim(),
       amount: amount.trim(),
-      calories: Number(calories) || 0,
-      updatedAt: db.serverDate()
+      calories: Number(calories) || 0
     };
     try {
       if (editingId) {
-        await db.collection(COLLECTIONS.calorieLogs).doc(editingId).update({ data });
+        await db.update('calorie_logs', editingId, data);
       } else {
-        await db.collection(COLLECTIONS.calorieLogs).add({
-          data: { ...data, createdAt: db.serverDate() }
-        });
+        await db.add('calorie_logs', data);
       }
       this.setData({ food: '', amount: '', calories: '', editingId: '' });
       await this.loadLogs();
@@ -148,6 +145,7 @@ Page({
   },
 
   onEdit(e) {
+    if (!this.data.member) return;
     const item = e.currentTarget.dataset.item;
     const mealIndex = MEALS.indexOf(item.meal);
     this.setData({
@@ -165,6 +163,7 @@ Page({
   },
 
   onDelete(e) {
+    if (!this.data.member) return;
     const id = e.currentTarget.dataset.id;
     wx.showModal({
       title: '删除记录',
@@ -172,7 +171,7 @@ Page({
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          await db.collection(COLLECTIONS.calorieLogs).doc(id).remove();
+          await db.remove('calorie_logs', id);
           if (this.data.editingId === id) this.onCancelEdit();
           await this.loadLogs();
         } catch (err) {

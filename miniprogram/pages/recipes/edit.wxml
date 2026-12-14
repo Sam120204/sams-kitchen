@@ -1,3 +1,9 @@
+<view wx:if="{{!checking && !member}}" class="state">
+  <image class="art" src="/assets/basket.png" mode="aspectFit" />
+  <text class="state-title">访客可以浏览示例厨房</text>
+  <navigator class="btn" open-type="switchTab" url="/pages/menu/index">去看今日推荐</navigator>
+</view>
+<block wx:if="{{member && !locked}}">
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen form-page">
@@ -50,3 +56,4 @@
     </block>
   </view>
 </view>
+</block>

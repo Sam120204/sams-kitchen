@@ -1,12 +1,13 @@
+const { kitchenPage } = require('../../utils/access');
 const { loadCachedRows } = require('../../utils/cache');
 const cookbook = require('../../utils/cookbook');
 const { sticker } = require('../../utils/stickers');
-const { db, readAll, COLLECTIONS } = require('../../utils/db');
+const db = require('../../utils/db');
 const { getMenuItems } = require('../../utils/dinner');
 const { todayStr } = require('../../utils/date');
 const { matchStock, stockKey } = require('../../utils/match');
 
-Page({
+kitchenPage({
   data: {
     name: '',
     items: [],
@@ -22,7 +23,7 @@ Page({
   },
 
   onShow() {
-    this.loadItems();
+    return this.loadItems();
   },
 
   onPullDownRefresh() {
@@ -31,7 +32,7 @@ Page({
 
   loadItems() {
     return loadCachedRows(this, 'shopping',
-      () => readAll(() => db.collection(COLLECTIONS.shoppingList).orderBy('createdAt', 'desc')),
+      () => db.list('shopping_list'),
       (rows) => ({
         bought: rows.filter((item) => item.checked).length,
         items: rows.map((item) => ({ ...item, sticker: sticker(item.name) }))
@@ -43,6 +44,7 @@ Page({
   },
 
   async onAdd() {
+    if (!this.data.member) return;
     const name = this.data.name.trim();
     if (!name) {
       wx.showToast({ title: '请填写食材名称', icon: 'none' });
@@ -50,9 +52,7 @@ Page({
     }
     this.setData({ saving: true });
     try {
-      await db.collection(COLLECTIONS.shoppingList).add({
-        data: { name, quantity: '', checked: false, createdAt: db.serverDate() }
-      });
+      await db.add('shopping_list', { name, quantity: '', checked: false });
       this.setData({ name: '' });
       await this.loadItems();
     } catch (err) {
@@ -63,11 +63,10 @@ Page({
   },
 
   async onToggle(e) {
+    if (!this.data.member) return;
     const item = e.currentTarget.dataset.item;
     try {
-      await db.collection(COLLECTIONS.shoppingList).doc(item._id).update({
-        data: { checked: !item.checked }
-      });
+      await db.update('shopping_list', item._id, { checked: !item.checked });
       await this.loadItems();
     } catch (err) {
       wx.showToast({ title: '操作失败', icon: 'none' });
@@ -75,15 +74,16 @@ Page({
   },
 
   async onGenerateFromMenu() {
+    if (!this.data.member) return;
     if (this.data.generating) return;
     this.setData({ generating: true });
     try {
       const date = todayStr();
       const [menuItems, recipeRes, stockRes, listRes] = await Promise.all([
         getMenuItems(date),
-        readAll(() => db.collection(COLLECTIONS.recipes)),
-        readAll(() => db.collection(COLLECTIONS.ingredients)),
-        readAll(() => db.collection(COLLECTIONS.shoppingList))
+        db.list('recipes'),
+        db.list('ingredients'),
+        db.list('shopping_list')
       ]);
       const stock = stockRes;
       const recipes = recipeRes.concat(cookbook);
@@ -103,9 +103,7 @@ Page({
       }
       await Promise.all(
         [...missing].map((name) =>
-          db.collection(COLLECTIONS.shoppingList).add({
-            data: { name, quantity: '', checked: false, createdAt: db.serverDate() }
-          })
+          db.add('shopping_list', { name, quantity: '', checked: false })
         )
       );
       wx.showToast({ title: `已生成 ${missing.size} 项`, icon: 'success' });
@@ -118,6 +116,7 @@ Page({
   },
 
   onDelete(e) {
+    if (!this.data.member) return;
     const id = e.currentTarget.dataset.id;
     wx.showModal({
       title: '移除食材',
@@ -125,7 +124,7 @@ Page({
       success: async (res) => {
         if (!res.confirm) return;
         try {
-          await db.collection(COLLECTIONS.shoppingList).doc(id).remove();
+          await db.remove('shopping_list', id);
           await this.loadItems();
         } catch (err) {
           wx.showToast({ title: '删除失败', icon: 'none' });
