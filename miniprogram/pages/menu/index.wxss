@@ -1,5 +1,95 @@
+.container {
+  padding: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.today-title {
+  font-weight: 500;
+}
+
+.today-empty {
+  margin-top: 8rpx;
+  color: #999;
+  font-size: 26rpx;
+}
+
+.today-item {
+  display: inline-block;
+  margin: 8rpx 12rpx 0 0;
+  background: #e8f9f0;
+  color: #07c160;
+  border-radius: 8rpx;
+  padding: 6rpx 16rpx;
+  font-size: 26rpx;
+}
+
 .tip {
-  margin-top: 120rpx;
+  margin-top: 80rpx;
   text-align: center;
   color: #999;
+}
+
+.tip.error {
+  color: #d73a4a;
+}
+
+.recipe-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-weight: 500;
+  font-size: 30rpx;
+}
+
+.badges {
+  display: flex;
+  gap: 8rpx;
+}
+
+.badge {
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  font-size: 22rpx;
+}
+
+.badge.ok {
+  background: #e8f9f0;
+  color: #07c160;
+}
+
+.badge.miss {
+  background: #fdf3e3;
+  color: #e6a23c;
+}
+
+.badge.urgent {
+  background: #fdeaea;
+  color: #d73a4a;
+}
+
+.missing {
+  margin-top: 8rpx;
+  color: #e6a23c;
+  font-size: 24rpx;
+}
+
+.pick-btn {
+  margin-top: 16rpx;
+  background: #07c160;
+  color: #fff;
+  font-size: 26rpx;
+}
+
+.pick-btn.picked {
+  background: #f0f0f0;
+  color: #666;
 }
