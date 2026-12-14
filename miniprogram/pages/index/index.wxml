@@ -14,5 +14,6 @@
       </view>
     </view>
   </view>
-  <button class="add-btn" bindtap="goAdd">添加食材</button>
+  <button class="add-btn" bindtap="goAdd">手动添加食材</button>
+  <button class="camera-btn" bindtap="goCamera">拍照识别录入</button>
 </view>

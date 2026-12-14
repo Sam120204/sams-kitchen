@@ -52,7 +52,17 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 40rpx;
+  bottom: 140rpx;
   background: #07c160;
   color: #fff;
+}
+
+.camera-btn {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 40rpx;
+  background: #fff;
+  color: #07c160;
+  border: 1rpx solid #07c160;
 }

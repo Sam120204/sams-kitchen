@@ -1,0 +1,54 @@
+.container {
+  padding: 24rpx;
+}
+
+.pick-btn {
+  background: #07c160;
+  color: #fff;
+  margin-bottom: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.label {
+  color: #666;
+}
+
+.picker {
+  color: #333;
+}
+
+.ing-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.ing-row .half {
+  flex: 1;
+  background: #f6f6f6;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+}
+
+.remove {
+  color: #d73a4a;
+  padding: 8rpx;
+}
+
+.save-btn {
+  margin-top: 16rpx;
+  background: #07c160;
+  color: #fff;
+}
