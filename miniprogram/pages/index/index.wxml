@@ -1,4 +1,18 @@
 <view class="container">
+  <view class="stats card">
+    <view class="stat">
+      <text class="stat-num">{{stats.added7d}}</text>
+      <text class="stat-label">近 7 天新增</text>
+    </view>
+    <view class="stat">
+      <text class="stat-num">{{stats.inStock}}</text>
+      <text class="stat-label">当前在库</text>
+    </view>
+    <view class="stat">
+      <text class="stat-num {{stats.urgent > 0 ? 'em' : ''}}">{{stats.urgent}}</text>
+      <text class="stat-label">临期/已过期</text>
+    </view>
+  </view>
   <view wx:if="{{loading}}" class="tip">加载中…</view>
   <view wx:elif="{{error}}" class="tip error">{{error}}</view>
   <view wx:elif="{{ingredients.length === 0}}" class="tip">还没有食材，点击下方按钮添加第一条</view>
