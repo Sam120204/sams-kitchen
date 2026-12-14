@@ -566,28 +566,113 @@ test('pasted receipt stays local, with editable dates and only confirmed invento
   assert.doesNotMatch(JSON.stringify(rows.ingredients), /EGGS|RIBS|VISA|source|receiptText/);
 });
 
-test('photo results use Chinese stickers and request temporary image cleanup even on failure', async (t) => {
-  const receipt = page('camera/index');
-  const deleted = [];
-  const original = wx.cloud;
-  t.after(() => { wx.cloud = original; });
-  wx.cloud = {
-    ...original,
-    uploadFile: async () => ({ fileID: 'temp-image' }),
-    callFunction: async () => ({ result: { items: [{ name: 'CHKN THIGHS', quantity: '1 kg' }] } }),
-    deleteFile: async ({ fileList }) => {
-      deleted.push(...fileList);
-      return { fileList: [{ status: 0 }] };
-    }
+function mockVision(t, anchors, code = 0) {
+  const saved = global.wx;
+  const calls = [];
+  const image = {
+    width: 3024, height: 4032,
+    set src(value) { calls.push(value); this.onload(); }
   };
-  await receipt.recognize('test.jpg');
-  assert.equal(receipt.data.items[0].name, '鸡腿肉');
-  assert.equal(receipt.data.items[0].sticker, 'thigh');
-  receipt.backToInput();
-  wx.cloud.callFunction = async () => { throw Error('offline'); };
-  await receipt.recognize('test.jpg');
-  assert.match(receipt.data.message, /粘贴/);
-  assert.deepEqual(deleted, ['temp-image', 'temp-image']);
+  const session = {
+    on(name, fn) { calls.push(name); this.handler = fn; },
+    start(fn) { fn(code); },
+    runOCR(frame) {
+      calls.push(frame);
+      if (anchors) this.handler(anchors);
+    },
+    stop() { calls.push('stop'); },
+    destroy() { calls.push('destroy'); }
+  };
+  global.wx = {
+    ...saved,
+    cloud: { database: () => db, uploadFile: () => calls.push('upload'), callFunction: () => calls.push('cloud') },
+    createOffscreenCanvas() {
+      return {
+        createImage: () => image,
+        getContext: () => ({
+          drawImage() {},
+          getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(4 * w * h) })
+        })
+      };
+    },
+    createVKSession(options) { calls.push(options.track); return session; }
+  };
+  t.after(() => { global.wx = saved; });
+  return { calls, session };
+}
+
+test('WeChat static OCR reads a bounded RGBA frame, reviews food and releases the session locally', async (t) => {
+  const { calls } = mockVision(t, [{ text: 'CHKNTHIGHS0.86KG\nLG EGGS12CT\nAPPLE PAY\nHST 1.45' }]);
+  const receipt = page('camera/index');
+  receipt.onLoad();
+  assert.equal(receipt.data.canScan, true);
+  await receipt.recognize('local.jpg');
+  assert.deepEqual(calls.slice(0, 3), ['local.jpg', { OCR: { mode: 2 } }, 'updateAnchors']);
+  const frame = calls[3];
+  assert.ok(frame.width * frame.height <= 3000000);
+  assert.equal(frame.frameBuffer.byteLength, frame.width * frame.height * 4);
+  assert.ok(Math.abs(frame.width / frame.height - 0.75) < 0.001);
+  assert.deepEqual(calls.slice(4), ['stop', 'destroy']);
+  assert.equal(receipt.data.photo, 'local.jpg');
+  assert.deepEqual(receipt.data.items.map((i) => [i.name, i.sticker, i.quantity]),
+    [['鸡腿肉', 'thigh', '0.86 千克'], ['鸡蛋', 'eggs', '12 个']]);
+  assert.equal(receipt.data.recognizing, false);
+  receipt.addRow();
+  assert.equal(receipt.data.items[0].name, '');
+  receipt.onNameInput({ ...event({ index: 0 }), detail: { value: '水晶梨' } });
+  assert.equal(receipt.data.items[0].sticker, 'crystal-pear');
+  assert.equal(receipt.data.items[1].name, '鸡腿肉');
+});
+
+test('OCR keeps repeated purchases, groups positioned columns and avoids duplicate full text', () => {
+  const { textFromAnchors } = require('../miniprogram/utils/receiptOcr');
+  const box = (subtext, x, y) => ({
+    subtext, text: 'EGGS 12 CT\nPORK RIBS',
+    box: [{ x, y }, { x: x + 10, y }, { x: x + 10, y: y + 8 }, { x, y: y + 8 }]
+  });
+  assert.equal(textFromAnchors([box('PORK RIBS', 2, 21), box('12 CT', 50, 5), box('EGGS', 1, 6)]),
+    'EGGS 12 CT\nPORK RIBS');
+  assert.equal(textFromAnchors([{ text: 'MILK' }, { text: 'MILK' }]), 'MILK\nMILK');
+  assert.equal(textFromAnchors([{ text: 'A\nB' }, { text: 'A\nB' }]), 'A\nB');
+  assert.equal(textFromAnchors([]), '');
+});
+
+test('unsupported devices, denied permission and blank scans leave paste or manual entry available', async (t) => {
+  const fallback = page('camera/index');
+  fallback.onLoad();
+  assert.equal(fallback.data.canScan, false);
+  assert.equal(fallback.data.textOpen, true);
+  const { calls, session } = mockVision(t, [], 112);
+  const receipt = page('camera/index');
+  await receipt.recognize('blocked.jpg');
+  assert.match(receipt.data.message, /隐私/);
+  assert.equal(receipt.data.textOpen, true);
+  assert.equal(calls.at(-1), 'destroy');
+  session.start = (fn) => fn(0);
+  await receipt.recognize('blank.jpg');
+  assert.match(receipt.data.message, /没有读到文字/);
+  assert.equal(receipt.data.recognizing, false);
+  assert.deepEqual(calls.slice(-2), ['stop', 'destroy']);
+  session.runOCR = () => session.handler([{ text: 'MYSTERY ITEM' }]);
+  await receipt.recognize('unknown.jpg');
+  assert.equal(receipt.data.receiptText, 'MYSTERY ITEM');
+  assert.equal(receipt.data.textOpen, true);
+  assert.equal(receipt.data.items.length, 0);
+});
+
+test('cancelling or leaving OCR discards late native callbacks and releases each session once', async (t) => {
+  const { calls, session } = mockVision(t, null);
+  const receipt = page('camera/index');
+  const attempt = receipt.recognize('first.jpg');
+  receipt.cancelScan();
+  await attempt;
+  assert.equal(receipt.data.recognizing, false);
+  const next = receipt.recognize('second.jpg');
+  receipt.onUnload();
+  session.handler([{ text: 'EGGS' }]);
+  await next;
+  assert.equal(receipt.data.items.length, 0);
+  assert.equal(calls.filter((c) => c === 'destroy').length, 2);
 });
 
 test('editor offers manual dates when unavailable and recovers the estimated date on request', () => {
@@ -605,4 +690,23 @@ test('editor offers manual dates when unavailable and recovers the estimated dat
   editor.onPriceInput({ detail: { value: '3.49' } });
   editor.toggleExtras();
   assert.equal(editor.data.total, '3.49');
+});
+
+test('both image sources use the WeChat picker and never fall back to a paid upload', async (t) => {
+  const { calls } = mockVision(t, [{ text: 'EGGS 12 CT' }]);
+  const receipt = page('camera/index');
+  receipt.onLoad();
+  for (const source of ['album', 'camera']) {
+    wx.chooseMedia = (options) => {
+      assert.deepEqual(options.sourceType, [source]);
+      assert.deepEqual(options.mediaType, ['image']);
+      options.success({ tempFiles: [{ tempFilePath: source + '.jpg' }] });
+    };
+    receipt.onPick(event({ source }));
+    await receipt.scan.result;
+    assert.equal(receipt.data.items[0].name, '鸡蛋');
+    assert.equal(receipt.data.photo, source + '.jpg');
+    receipt.backToInput();
+  }
+  assert.ok(!calls.includes('upload') && !calls.includes('cloud'));
 });

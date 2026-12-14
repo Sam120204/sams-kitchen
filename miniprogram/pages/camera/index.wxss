@@ -18,15 +18,49 @@
 }
 .local { color: #405833; background: #eaf0df; }
 .textarea { box-sizing: border-box; display: block; margin-top: 24rpx; height: 208rpx; background: #fff; }
-.receipt .btn, .capture .btn { margin-top: 24rpx; width: 100%; }
-.capture { margin-top: 32rpx; }
+.finder {
+  height: 316rpx;
+  margin: 26rpx 0 20rpx;
+  background: #f2eddf;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ticket {
+  background: #fff;
+  border-radius: 8rpx;
+  padding: 20rpx 26rpx;
+  width: 404rpx;
+  transform: rotate(-4deg);
+  box-shadow: 0 8rpx 20rpx #41372b1c;
+}
+.demo { font-family: monospace; font-size: 24rpx; font-weight: 600; }
+.sample { width: 72rpx; height: 72rpx; }
+.barcode {
+  height: 32rpx;
+  margin: 16rpx 24rpx 4rpx;
+  background: repeating-linear-gradient(90deg, #5f554a 0 4rpx, transparent 4rpx 8rpx, #5f554a 8rpx 10rpx, transparent 10rpx 18rpx, #5f554a 18rpx 26rpx, transparent 26rpx 30rpx);
+}
+.capture, .stop, .paste .btn { margin-top: 24rpx; width: 100%; }
+.capture .icon { filter: brightness(0) invert(1); }
+.fallback { padding: 0 32rpx; }
+.toggle { width: 100%; min-height: 104rpx; font-weight: 600; }
+.up { transform: rotate(180deg); }
+.paste { padding-bottom: 28rpx; }
+.review-tools { gap: 16rpx; margin-top: 22rpx; }
+.tool { background: #fffcf5; padding: 20rpx 24rpx; border-radius: 44rpx; font-size: 26rpx; font-weight: 600; }
+.add { background: #e5edd9; color: #405833; margin-left: auto; }
+.source { margin-top: 20rpx; height: 260rpx; background: #fffdf6; border-radius: 20rpx; }
+.source text { display: block; white-space: pre-wrap; word-break: break-all; padding: 16rpx 24rpx; font-size: 25rpx; }
 .manual, .reset { background: transparent; color: var(--cocoa); }
 .manual { margin-top: 12rpx; font-size: 27rpx; }
 .message, .needed { color: var(--chili); }
 .message { margin: 26rpx 8rpx 0; font-size: 26rpx; }
 .review-head { padding: 32rpx 0 16rpx; }
 .review-head .name { font-size: 38rpx; }
-.photo { width: 100%; height: 284rpx; margin-bottom: 20rpx; }
+.photo { width: 100%; height: 100%; }
 .purchase, .batch .between { min-height: 92rpx; font-weight: 600; }
 .rows { padding: 4rpx 26rpx; }
 .product { padding: 24rpx 0 8rpx; }
@@ -36,8 +70,8 @@
 .pair { gap: 12rpx; }
 .pair .input { padding: 0 14rpx; font-size: 27rpx; height: 78rpx; }
 .options { color: #486439; font-size: 26rpx; font-weight: 600; }
-.options .row, .reset { min-height: 80rpx; }
+.options .row, .batch-date, .reset { min-height: 80rpx; }
 .row { gap: 12rpx; }
-.batch { margin: 16rpx 6rpx 32rpx; }
+.batch { margin: 8rpx 6rpx 24rpx; }
 .reset { font-weight: 600; color: #486439; font-size: 26rpx; }
 .confirm { width: 100%; }

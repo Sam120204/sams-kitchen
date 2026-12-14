@@ -1,4 +1,5 @@
 const catalog = require('./foods');
+const { foodKey } = require('./stickers');
 
 // Receipt-only vocabulary. Do not turn these abbreviations into stock aliases.
 const extra = {
@@ -37,7 +38,9 @@ const generic = { pork: '猪肉', beef: '牛肉', chicken: '鸡肉', mushroom: '
 const words = [];
 for (const [key, name, ...aliases] of Object.values(catalog).flat()) {
   for (const word of aliases.concat(extra[key] || [])) {
-    if (/^[a-z ]+$/.test(word)) words.push({ word, name: generic[word] || name });
+    if (!/^[a-z ]+$/.test(word)) continue;
+    words.push({ word, name: generic[word] || name });
+    if (word.includes(' ')) words.push({ word: word.replace(/ /g, ''), name });
   }
 }
 words.sort((a, b) => b.word.length - a.word.length);
@@ -50,7 +53,8 @@ const measure = /(?:^|\s)(\d{1,4}(?:\.\d{1,3})?)\s*(kg|g|lbs?|oz|ml|l|ct|pcs?|ea
 
 function quantity(line) {
   // Only explicit amounts before a unit price. A bare PLU or total isn't a count.
-  const product = line.split(/[@$]/)[0];
+  const product = line.split(/[@$]/)[0].replace(/([a-z])(\d)/ig, '$1 $2')
+    .replace(/(\d)\s*[.,]\s*(\d)/g, '$1.$2');
   const count = product.match(/(?:^|\s)(\d{1,3})\s*[x×]\s*(?=[a-z\d$]|$)/i);
   const weight = product.replace(/(\d)[x×](?=\d)/ig, '$1 ').match(measure);
   if (weight && weight[1].includes('.') && /^(ct|pcs?|ea|pk|pack|doz)$/i.test(weight[2])) return '';
@@ -61,13 +65,16 @@ function quantity(line) {
 }
 
 function receiptName(line) {
+  const chinese = line.match(/[一-鿿]{2,}/g);
+  const local = chinese && chinese.find((term) => foodKey(term));
+  if (local) return local;
   const text = ' ' + line.toLowerCase().replace(/[^a-z]+/g, ' ').trim() + ' ';
   const match = words.find(({ word }) => text.includes(' ' + word + ' ') || text.includes(' ' + word + 's '));
   return match ? match.name : '';
 }
 
 function parseReceipt(text) {
-  const lines = text.split(/[\r\n]+/).map((line) => line.trim()).filter(Boolean);
+  const lines = text.split(/[\r\n]+/).map((line) => line.trim().replace(/\s+/g, ' ')).filter(Boolean);
   const items = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -86,4 +93,4 @@ function parseReceipt(text) {
   return items;
 }
 
-module.exports = { parseReceipt, receiptName };
+module.exports = { parseReceipt };

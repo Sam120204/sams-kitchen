@@ -3,31 +3,51 @@
     <view class="between heading">
       <view class="grow">
         <view class="headline">小票入库</view>
-        <view class="detail">英文小票也能整理成中文食材</view>
+        <view class="detail">拍下英文小票，核对中文食材</view>
       </view>
       <image class="basket" src="/assets/basket.png" mode="aspectFit" />
     </view>
-    <view class="panel receipt">
+    <view class="panel receipt" wx:if="{{canScan}}">
       <view class="tape"></view>
       <view class="between">
-        <text class="name">粘贴商品文字</text>
-        <text class="tag local">本机匹配</text>
+        <text class="name">{{recognizing ? '正在读取小票…' : '拍照或从相册选择'}}</text>
+        <text class="tag local">本机识别</text>
       </view>
-      <view class="detail">在手机相册中打开小票照片，长按复制英文商品行，粘贴到这里。每行一种食材。</view>
-      <textarea class="textarea" aria-label="英文小票商品行" maxlength="8000" value="{{receiptText}}"
-        placeholder="例如 BANANAS 1.25 KG" bindinput="onTextInput" disabled="{{recognizing}}" />
-      <button class="btn" bindtap="parseReceipt" disabled="{{recognizing}}">核对食材</button>
+      <view class="finder">
+        <image wx:if="{{photo}}" src="{{photo}}" class="photo" mode="aspectFit" bindtap="preview" />
+        <view wx:else class="ticket">
+          <view class="demo row"><image class="sample" src="/assets/food/banana.png" /><text class="grow">BANANAS</text>1.25 KG</view>
+          <view class="demo row"><image class="sample" src="/assets/food/eggs.png" /><text class="grow">LG EGGS</text>12 CT</view>
+          <view class="barcode"></view>
+        </view>
+      </view>
+      <view class="hint tip">对准商品行，尽量拍正、避开反光。长小票可以分段拍摄，分别入库。</view>
+      <view wx:if="{{!recognizing}}" class="row capture">
+        <button class="btn grow" bindtap="onPick" data-source="camera">
+          <image class="icon" src="/assets/camera.png" />拍小票
+        </button>
+        <button class="btn soft grow" bindtap="onPick" data-source="album">相册选图</button>
+      </view>
+      <button wx:else class="btn soft stop" bindtap="cancelScan">取消识别</button>
     </view>
+    <view wx:else class="hint">当前设备暂不支持微信图片识别，可更新微信或粘贴小票文字。</view>
     <view wx:if="{{message}}" class="message" aria-role="alert">{{message}}</view>
-    <view class="panel capture">
-      <text class="name">拍食材或小票</text>
-      <view class="detail">需开通云端图片识别。上传前请遮住会员号、卡号等个人信息。</view>
-      <button class="btn soft" disabled="{{recognizing}}" loading="{{recognizing}}" bindtap="onPick">
-        <image wx:if="{{!recognizing}}" class="icon" src="/assets/scan-line.png" />
-        {{recognizing ? '识别中…' : '拍照或从相册选择'}}
-      </button>
-    </view>
-    <navigator wx:if="{{!recognizing}}" class="btn manual" open-type="redirect" url="/pages/ingredient/pick">手动添加食材</navigator>
+    <block wx:if="{{!recognizing}}">
+      <view class="panel fallback">
+        <button class="between toggle" bindtap="toggleText" aria-expanded="{{textOpen}}">
+          <text>{{receiptText ? '编辑小票文字' : '粘贴小票文字'}}</text>
+          <image class="small-icon {{textOpen ? 'up' : ''}}" src="/assets/chevron-down.png" />
+        </button>
+        <view wx:if="{{textOpen}}" class="paste">
+          <view class="hint">每行一种商品，可从手机相册复制品名和数量。</view>
+          <textarea class="textarea" aria-label="小票商品行" maxlength="-1" value="{{receiptText}}"
+            placeholder="例如 BANANAS 1.25 KG" bindinput="onTextInput" />
+          <button class="btn soft" bindtap="parseReceipt">核对食材</button>
+          <button wx:if="{{receiptText}}" class="btn manual" bindtap="addRow">直接补录食材</button>
+        </view>
+      </view>
+      <navigator class="btn manual" open-type="redirect" url="/pages/ingredient/pick">手动添加食材</navigator>
+    </block>
   </block>
 
   <block wx:else>
@@ -35,8 +55,15 @@
       <text class="name">核对食材 · {{items.length}} 样</text>
       <button class="btn small soft" disabled="{{confirming}}" bindtap="backToInput">重新识别</button>
     </view>
-    <image wx:if="{{photo}}" src="{{photo}}" class="photo" mode="aspectFit" />
-    <view class="hint">{{photo ? '请核对品名和数量后再入库。' : '只列出匹配到的商品，请对照小票核对品名和数量。'}}</view>
+    <view class="hint">请核对名称和数量，漏掉的商品可以补录。</view>
+    <view class="between review-tools">
+      <button wx:if="{{photo}}" class="tool" bindtap="preview">查看照片</button>
+      <button wx:if="{{receiptText}}" class="tool" bindtap="toggleSource">{{sourceOpen ? '收起原文' : '小票原文'}}</button>
+      <button class="tool add" disabled="{{confirming}}" bindtap="addRow">＋ 补一项</button>
+    </view>
+    <scroll-view wx:if="{{sourceOpen}}" scroll-y class="source">
+      <text user-select>{{receiptText}}</text>
+    </scroll-view>
     <picker disabled="{{confirming}}" mode="date" value="{{purchaseDate}}" end="{{today}}" bindchange="changePurchase">
       <view class="between purchase">购买日期<view class="row">{{purchaseDate}}<image class="small-icon" src="/assets/calendar-days.png" /></view></view>
     </picker>
@@ -63,11 +90,13 @@
       </view>
     </view>
     <view class="batch">
-      <picker disabled="{{confirming}}" mode="date" start="{{purchaseDate}}" value="{{suggestedEatDate || today}}" bindchange="onDateChange">
-        <view class="between">统一提醒日期<view class="row">{{suggestedEatDate || '选填'}}<image class="small-icon" src="/assets/calendar-days.png" /></view></view>
-      </picker>
-      <button disabled="{{confirming}}" class="reset" bindtap="resetDates">恢复逐项估算</button>
-      <text class="detail">按购买日期和存放位置估算。仅作提醒，请优先遵循包装说明。</text>
+      <view class="between">
+        <picker disabled="{{confirming}}" mode="date" start="{{purchaseDate}}" value="{{suggestedEatDate || today}}" bindchange="onDateChange">
+          <view class="row batch-date"><image class="small-icon" src="/assets/calendar-days.png" />{{suggestedEatDate ? '统一至 ' + suggestedEatDate : '统一提醒日期'}}</view>
+        </picker>
+        <button disabled="{{confirming}}" class="reset" bindtap="resetDates">恢复逐项估算</button>
+      </view>
+      <text class="hint">日期仅作提醒，请优先遵循包装说明。</text>
     </view>
     <button class="btn confirm" loading="{{confirming}}" disabled="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
   </block>

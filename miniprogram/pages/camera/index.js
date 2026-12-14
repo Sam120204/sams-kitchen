@@ -1,7 +1,8 @@
 const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
-const { parseReceipt, receiptName } = require('../../utils/receipt');
+const { parseReceipt } = require('../../utils/receipt');
+const { available, scanReceipt } = require('../../utils/receiptOcr');
 const { estimate, defaultLocation, locations } = require('../../utils/storage');
 
 function describe(item) {
@@ -13,11 +14,28 @@ function describe(item) {
 
 Page({
   data: {
-    suggestedEatDate: '', today: todayStr(),
-    photo: '', receiptText: '', message: '', locations, purchaseDate: todayStr(),
-    items: [],
-    recognizing: false,
-    confirming: false
+    suggestedEatDate: '', today: '', purchaseDate: '', locations,
+    photo: '', receiptText: '', message: '', items: [],
+    canScan: true, textOpen: false, sourceOpen: false,
+    recognizing: false, confirming: false
+  },
+
+  onLoad() {
+    const today = todayStr();
+    const canScan = available();
+    this.setData({ today, purchaseDate: today, canScan, textOpen: !canScan });
+  },
+
+  onUnload() {
+    this.unloaded = true;
+    if (this.scan) this.scan.cancel();
+  },
+
+  toggleText() { this.setData({ textOpen: !this.data.textOpen }); },
+  toggleSource() { this.setData({ sourceOpen: !this.data.sourceOpen }); },
+
+  preview() {
+    if (this.data.photo) wx.previewImage({ urls: [this.data.photo] });
   },
 
   onTextInput(e) {
@@ -26,73 +44,66 @@ Page({
 
   parseReceipt() {
     const items = parseReceipt(this.data.receiptText);
-    if (!items.length) return this.setData({ message: '没匹配到商品，请检查英文品名，或手动添加。' });
-    this.review(items);
-  },
-
-  review(items) {
+    if (!items.length) {
+      return this.setData({ textOpen: true, message: '没匹配到食材，可修改下方文字或直接补录。' });
+    }
+    this.nextRow = items.length;
     this.setData({
-      message: '', suggestedEatDate: '',
+      message: '', suggestedEatDate: '', sourceOpen: false,
       items: items.map((item, rowId) => describe({ ...item, rowId, purchaseDate: this.data.purchaseDate }))
     });
   },
 
-  backToInput() {
-    this.setData({ items: [], photo: '', message: '' });
+  addRow() {
+    if (this.data.confirming) return;
+    const rowId = this.nextRow || 0;
+    this.nextRow = rowId + 1;
+    const item = describe({ name: '', quantity: '', rowId, purchaseDate: this.data.purchaseDate });
+    this.setData({ items: [item, ...this.data.items], message: '', sourceOpen: !!this.data.receiptText });
   },
 
-  onPick() {
+  backToInput() {
+    this.setData({ items: [], textOpen: !!this.data.receiptText, message: '', suggestedEatDate: '' });
+  },
+
+  onPick(e) {
+    if (this.data.recognizing || !this.data.canScan) return;
+    const source = e.currentTarget.dataset.source;
     wx.chooseMedia({
       count: 1,
+      sourceType: [source],
       mediaType: ['image'],
-      success: (res) => {
-        wx.showModal({
-          title: '使用云端图片识别？',
-          content: '照片将上传到云存储并交给视觉模型处理。请先遮住会员号和支付信息。也可以取消后粘贴商品文字，在本机匹配。',
-          confirmText: '上传识别',
-          success: ({ confirm }) => {
-            if (confirm) this.recognize(res.tempFiles[0].tempFilePath);
-          }
-        });
+      sizeType: ['original'],
+      success: ({ tempFiles }) => {
+        if (!this.unloaded && tempFiles.length) this.recognize(tempFiles[0].tempFilePath);
+      },
+      fail: ({ errMsg }) => {
+        if (!this.unloaded && !/cancel/i.test(errMsg)) {
+          this.setData({ message: '无法打开相机或相册，请检查微信权限，或粘贴小票文字。', textOpen: true });
+        }
       }
     });
   },
 
   async recognize(path) {
-    if (this.data.recognizing) return;
-    this.setData({ recognizing: true, message: '' });
-    let fileID;
+    if (this.scan || this.unloaded) return;
+    this.setData({ recognizing: true, photo: path, message: '' });
+    this.scan = scanReceipt(path);
     try {
-      const upload = await wx.cloud.uploadFile({
-        cloudPath: `ingredients/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`,
-        filePath: path
-      });
-      fileID = upload.fileID;
-      const res = await wx.cloud.callFunction({
-        name: 'recognizeIngredients',
-        data: { fileID: upload.fileID }
-      });
-      if (!res.result || res.result.error || !Array.isArray(res.result.items)) throw Error('recognition failed');
-      const items = res.result.items.filter((item) => item && typeof item.name === 'string' && item.name.trim());
-      if (!items.length) return this.setData({ message: '没识别到食材，请试试粘贴小票文字。' });
-      this.setData({ photo: path });
-      this.review(items.map(({ name, quantity }) => {
-        const translated = /[一-龥]/.test(name) ? '' : receiptName(name);
-        return { name: translated || name.trim(), quantity, source: translated ? name : '' };
-      }));
+      const receiptText = await this.scan.result;
+      if (this.unloaded) return;
+      this.setData({ receiptText });
+      this.parseReceipt();
     } catch (err) {
-      this.setData({ message: '云端识别暂不可用，可粘贴英文小票或手动添加。' });
+      if (!this.unloaded) this.setData({ message: err.message, photo: '', textOpen: true });
     } finally {
-      this.setData({ recognizing: false });
-      if (fileID) {
-        try {
-          const result = await wx.cloud.deleteFile({ fileList: [fileID] });
-          if (!result.fileList[0] || result.fileList[0].status !== 0) throw Error('cleanup failed');
-        } catch (err) {
-          wx.showToast({ title: '云端照片未确认删除', icon: 'none' });
-        }
-      }
+      this.scan = null;
+      if (!this.unloaded) this.setData({ recognizing: false });
     }
+  },
+
+  cancelScan() {
+    if (this.scan) this.scan.cancel();
   },
 
   changePurchase(e) {
