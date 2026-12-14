@@ -52,10 +52,7 @@
 }
 .shelves {
   --height: 240rpx;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  min-height: calc(3 * var(--height));
+  height: calc(3 * var(--height));
   background: repeating-linear-gradient(
     to bottom,
     #d1e3db 0,
@@ -68,6 +65,37 @@
   box-shadow: inset 0 3rpx 24rpx #60726f40;
   border-radius: 30rpx;
   overflow: hidden;
+}
+.shelf-swiper,
+.shelf-grid {
+  width: 100%;
+  height: 100%;
+}
+.shelf-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.pager {
+  margin: -16rpx -20rpx -16rpx 0;
+  letter-spacing: 1rpx;
+}
+.turn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 76rpx;
+}
+.turn-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+.prev .turn-icon {
+  transform: rotate(180deg);
+}
+.turn[disabled] {
+  opacity: .25;
 }
 .magnet {
   width: 33.333%;

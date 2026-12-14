@@ -100,6 +100,58 @@ function page(route) {
 }
 const event = (dataset) => ({ currentTarget: { dataset } });
 
+test('fruit and eggs are easy to pick, with separate stickers and chilled reminders', () => {
+  const picker = page('ingredient/pick');
+  const { searchFoods } = require('../miniprogram/utils/stickers');
+  const fruits = searchFoods('水果', '');
+  assert.ok(picker.data.categories.includes('水果'));
+  assert.deepEqual(fruits.slice(0, 6).map((f) => f.name), ['苹果', '葡萄', '橘子', '水晶梨', '香蕉', '西瓜']);
+  assert.equal(searchFoods('肉蛋奶', '')[0].name, '鸡蛋');
+  for (const { name } of fruits) assert.ok(estimate(name, '冷藏', '2026-12-14'), name);
+  assert.notEqual(sticker('橘子'), sticker('橙子'));
+  assert.notEqual(sticker('水晶梨'), sticker('梨'));
+  assert.equal(searchFoods('蔬菜', '车厘子')[0].name, '樱桃');
+  assert.equal(estimate('砂糖橘', '冷藏', '2026-12-24'), '2027-01-03');
+  assert.equal(estimate('水晶梨', '冷藏', '2026-12-24'), '2026-12-27');
+  assert.equal(estimate('土鸡蛋', '冷藏', '2026-12-24'), '2027-01-14');
+});
+
+test('fridge shelves swipe across cloud batches and clamp after filtering or removal', async () => {
+  storage.clear();
+  rows.ingredients = Array.from({ length: 23 }, (_, i) => ({
+    _id: String(i), name: i ? '苹果' : '鸡蛋', suggestedEatDate: i < 2 ? todayStr() : ''
+  }));
+  const fridge = page('index/index');
+  await fridge.loadIngredients();
+  const state = fridge.data;
+  assert.deepEqual(state.shelfPages.map((s) => s.items.length), [9, 9, 5]);
+  assert.deepEqual(state.shelfPages.flatMap((s) => s.items.map((r) => r._id)), rows.ingredients.map((r) => r._id));
+  fridge.onShelfChange({ detail: { source: 'touch', current: 1 } });
+  assert.equal(state.shelfIndex, 1);
+  fridge.turnShelf(event({ step: '1' }));
+  fridge.turnShelf(event({ step: '1' }));
+  assert.equal(state.shelfIndex, 2);
+  fridge.toggleView();
+  assert.equal(state.listItems.length, 23);
+  fridge.toggleView();
+  assert.equal(state.shelfIndex, 2);
+  rows.ingredients = rows.ingredients.slice(0, 18);
+  const refresh = fridge.loadIngredients();
+  assert.equal(state.shelfIndex, 2);
+  await refresh;
+  assert.equal(state.shelfIndex, 1);
+  fridge.selectGroup(event({ index: 1 }));
+  fridge.onShelfChange({ detail: { current: 1, source: '' } });
+  assert.equal(state.shelfIndex, 0);
+  assert.equal(state.shelfPages[0].items.length, 2);
+  fridge.selectGroup(event({ index: 2 }));
+  assert.deepEqual(state.shelfPages, []);
+  fridge.selectGroup(event({ index: 0 }));
+  assert.equal(state.shelfPages.length, 2);
+  rows.ingredients = [];
+  storage.clear();
+});
+
 test('legacy dates survive edits and sticker swaps, prices scale with quantity', async () => {
   const old = { _id: 'legacy', name: '排骨', quantity: '3 包', suggestedEatDate: '2026-01-06',
     createdAt: new Date(2026, 0, 1) };

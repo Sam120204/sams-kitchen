@@ -22,7 +22,14 @@ group('tofu', 7, 150); // 168
 group('bread bagel', null, 90, 14); // 195
 group('apple', 28);
 group('avocado banana strawberry blueberry peach pear', 3);
-group('green-grape grape', 7);
+group('crystal-pear plum', 3); // 266, ripe
+group('green-grape grape lychee passion-fruit', 7); // 261, 252, 265
+group('mandarin orange grapefruit pomelo lemon lime', 10); // 256, whole citrus
+group('pineapple cantaloupe', 5); // 267, 496
+group('dragon-fruit', 14); // 480
+group('cherry raspberry', 2); // 483, 482
+group('blackberry', 3); // 253
+group('pomegranate', 30); // 269
 group('greens napa perilla baby-napa water-spinach leek sprouts', 2);
 group('broccoli cauliflower spinach lettuce romaine mushroom button-mushroom enoki', 3);
 group('cabbage purple-cabbage celery scallion cilantro scapes zucchini', 7);

@@ -21,8 +21,8 @@
     </button>
   </view>
 
-  <view wx:if="{{!loading && !error && visible.length && listMode}}" class="panel list">
-    <view wx:for="{{visible}}" wx:key="_id" class="entry" data-id="{{item._id}}" bindtap="goEdit" hover-class="pressed">
+  <view wx:if="{{!loading && !error && listItems.length && listMode}}" class="panel list">
+    <view wx:for="{{listItems}}" wx:key="_id" class="entry" data-id="{{item._id}}" bindtap="goEdit" hover-class="pressed">
       <image class="food" src="/assets/food/{{item.sticker}}.png" />
       <view class="grow">
         <text class="name">{{item.name}}　{{item.quantity}}</text>
@@ -39,18 +39,32 @@
   <view wx:else class="fridge">
     <view class="between ledge">
       <view class="row"><view class="lamp {{error ? 'off' : ''}}"></view>我的冰箱</view>
-      <view class="row"><view class="vent"></view><view class="vent"></view><view class="vent"></view></view>
+      <view wx:if="{{!loading && !error && shelfPages.length > 1}}" class="row pager">
+        <button class="turn prev" aria-label="上一页" disabled="{{shelfIndex === 0}}" data-step="-1" bindtap="turnShelf">
+          <image class="turn-icon" src="/assets/chevron-right.png" />
+        </button>
+        <text>{{shelfIndex + 1}} / {{shelfPages.length}}</text>
+        <button class="turn" aria-label="下一页" disabled="{{shelfIndex === shelfPages.length - 1}}" data-step="1" bindtap="turnShelf">
+          <image class="turn-icon" src="/assets/chevron-right.png" />
+        </button>
+      </view>
+      <view wx:else class="row"><view class="vent"></view><view class="vent"></view><view class="vent"></view></view>
     </view>
     <view class="shelves">
-      <block wx:if="{{!loading && !error && visible.length}}">
-        <button wx:for="{{visible}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
-          aria-label="{{item.name}} {{item.quantity}} {{item.countdown}}">
-          <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
-          <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
-          <view class="caption">{{item.name}}</view>
-          <view class="amount">{{item.location}}{{item.location && item.quantity ? ' · ' : ''}}{{item.quantity}}</view>
-        </button>
-      </block>
+      <swiper wx:if="{{!loading && !error && shelfPages.length}}" class="shelf-swiper"
+        current="{{shelfIndex}}" duration="260" disable-touch="{{shelfPages.length === 1}}" bindchange="onShelfChange">
+        <swiper-item wx:for="{{shelfPages}}" wx:for-item="shelf" wx:key="index">
+          <view class="shelf-grid">
+            <button wx:for="{{shelf.items}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
+              aria-label="{{item.name}} {{item.quantity}} {{item.countdown}}">
+              <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
+              <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
+              <view class="caption">{{item.name}}</view>
+              <view class="amount">{{item.location}}{{item.location && item.quantity ? ' · ' : ''}}{{item.quantity}}</view>
+            </button>
+          </view>
+        </swiper-item>
+      </swiper>
       <view wx:else class="placeholder">
         <view class="memo">
           <view class="tape"></view>
