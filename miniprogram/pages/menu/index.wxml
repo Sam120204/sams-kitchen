@@ -2,7 +2,9 @@
   <view class="today card">
     <text class="today-title">今晚已选（{{date}}）</text>
     <view wx:if="{{menuItems.length === 0}}" class="today-empty">还没选，从下面挑几道菜吧</view>
-    <text wx:else wx:for="{{menuItems}}" wx:for-item="m" wx:key="recipeId" class="today-item">{{m.title}}</text>
+    <block wx:else>
+      <text wx:for="{{menuItems}}" wx:for-item="m" wx:key="recipeId" class="today-item">{{m.title}}</text>
+    </block>
   </view>
 
   <view wx:if="{{loading}}" class="tip">加载中…</view>
