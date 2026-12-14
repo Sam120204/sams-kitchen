@@ -1,0 +1,22 @@
+<view class="container">
+  <button class="pick-btn" loading="{{recognizing}}" bindtap="onPick">
+    {{recognizing ? '识别中…' : '拍照 / 选择图片识别食材'}}
+  </button>
+
+  <view wx:if="{{items.length > 0}}">
+    <view class="field card">
+      <text class="label">建议食用日期（统一应用）</text>
+      <picker mode="date" value="{{suggestedEatDate}}" bindchange="onDateChange">
+        <view class="picker">{{suggestedEatDate}}</view>
+      </picker>
+    </view>
+
+    <view wx:for="{{items}}" wx:key="index" class="card ing-row">
+      <input class="input half" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
+      <input class="input half" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
+      <text class="remove" data-index="{{index}}" catchtap="onRemove">✕</text>
+    </view>
+
+    <button class="save-btn" loading="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
+  </view>
+</view>

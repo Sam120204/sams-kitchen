@@ -6,7 +6,8 @@
     "pages/wishlist/index",
     "pages/calories/index",
     "pages/ingredient/edit",
-    "pages/recipes/edit"
+    "pages/recipes/edit",
+    "pages/camera/index"
   ],
   "window": {
     "navigationBarTitleText": "双人厨房",
