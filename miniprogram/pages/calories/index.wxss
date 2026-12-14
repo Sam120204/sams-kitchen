@@ -16,14 +16,14 @@
 }
 
 .picker {
-  background: #f6f6f6;
+  background: #f2f3f5;
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
-  color: #333;
+  color: #1f2329;
 }
 
 .input {
-  background: #f6f6f6;
+  background: #f2f3f5;
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
   margin-bottom: 16rpx;
@@ -46,19 +46,19 @@
 }
 
 .mini-btn.ghost {
-  background: #f0f0f0;
-  color: #666;
+  background: #f2f3f5;
+  color: #4e5969;
 }
 
 .total {
-  color: #e6a23c;
+  color: #1f2329;
   font-weight: 500;
 }
 
 .tip {
   margin-top: 80rpx;
   text-align: center;
-  color: #999;
+  color: #86909c;
 }
 
 .item-main {
@@ -68,8 +68,8 @@
 }
 
 .meal-tag {
-  background: #e8f9f0;
-  color: #07c160;
+  background: #f2f3f5;
+  color: #4e5969;
   border-radius: 8rpx;
   padding: 4rpx 12rpx;
   font-size: 24rpx;
@@ -81,7 +81,7 @@
 }
 
 .del {
-  color: #d73a4a;
+  color: #86909c;
   font-size: 24rpx;
 }
 
@@ -89,10 +89,10 @@
   display: flex;
   justify-content: space-between;
   margin-top: 8rpx;
-  color: #888;
+  color: #86909c;
   font-size: 24rpx;
 }
 
 .kcal {
-  color: #e6a23c;
+  color: #4e5969;
 }

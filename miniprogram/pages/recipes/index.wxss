@@ -6,11 +6,12 @@
 .tip {
   margin-top: 120rpx;
   text-align: center;
-  color: #999;
+  color: #86909c;
 }
 
 .tip.error {
-  color: #d73a4a;
+  color: #1f2329;
+  font-weight: 500;
 }
 
 .card {
@@ -31,8 +32,8 @@
 
 .tag {
   display: inline-block;
-  background: #e8f9f0;
-  color: #07c160;
+  background: #f2f3f5;
+  color: #4e5969;
   border-radius: 8rpx;
   padding: 4rpx 12rpx;
   font-size: 22rpx;
@@ -42,7 +43,7 @@
 .link {
   display: block;
   margin-top: 8rpx;
-  color: #576b95;
+  color: #86909c;
   font-size: 24rpx;
   word-break: break-all;
 }
