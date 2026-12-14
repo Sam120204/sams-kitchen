@@ -44,6 +44,10 @@ Page({
     wx.navigateTo({ url: '/pages/camera/index' });
   },
 
+  goShopping() {
+    wx.navigateTo({ url: '/pages/shopping/index' });
+  },
+
   goEdit(e) {
     const id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/ingredient/edit?id=${id}` });

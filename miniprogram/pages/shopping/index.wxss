@@ -1,0 +1,80 @@
+.container {
+  padding: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.input {
+  background: #f6f6f6;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 16rpx;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.mini-btn {
+  font-size: 24rpx;
+  margin: 0;
+}
+
+.mini-btn.primary {
+  background: #07c160;
+  color: #fff;
+}
+
+.mini-btn.ghost {
+  background: #f0f0f0;
+  color: #666;
+}
+
+.tip {
+  margin-top: 80rpx;
+  text-align: center;
+  color: #999;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.check {
+  width: 36rpx;
+  height: 36rpx;
+  border: 2rpx solid #ccc;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 36rpx;
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.check.on {
+  background: #07c160;
+  border-color: #07c160;
+}
+
+.name {
+  flex: 1;
+}
+
+.name.done {
+  color: #aaa;
+  text-decoration: line-through;
+}
+
+.del {
+  color: #d73a4a;
+  font-size: 24rpx;
+}
