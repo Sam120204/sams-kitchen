@@ -10,7 +10,7 @@
 }
 
 .input {
-  background: #f6f6f6;
+  background: #f2f3f5;
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
   margin-bottom: 16rpx;
@@ -33,14 +33,14 @@
 }
 
 .mini-btn.ghost {
-  background: #f0f0f0;
-  color: #666;
+  background: #f2f3f5;
+  color: #4e5969;
 }
 
 .tip {
   margin-top: 80rpx;
   text-align: center;
-  color: #999;
+  color: #86909c;
 }
 
 .item {
@@ -52,7 +52,7 @@
 .check {
   width: 36rpx;
   height: 36rpx;
-  border: 2rpx solid #ccc;
+  border: 2rpx solid #dcdfe3;
   border-radius: 50%;
   text-align: center;
   line-height: 36rpx;
@@ -70,11 +70,11 @@
 }
 
 .name.done {
-  color: #aaa;
+  color: #a9b0ba;
   text-decoration: line-through;
 }
 
 .del {
-  color: #d73a4a;
+  color: #86909c;
   font-size: 24rpx;
 }

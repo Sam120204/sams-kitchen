@@ -13,7 +13,7 @@
 
 .label {
   width: 220rpx;
-  color: #666;
+  color: #86909c;
 }
 
 .input {
@@ -22,7 +22,7 @@
 
 .picker {
   flex: 1;
-  color: #333;
+  color: #1f2329;
 }
 
 .save-btn {
@@ -34,5 +34,5 @@
 .delete-btn {
   margin-top: 16rpx;
   background: #fff;
-  color: #d73a4a;
+  color: #86909c;
 }

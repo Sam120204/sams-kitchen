@@ -6,11 +6,12 @@
 .tip {
   margin-top: 120rpx;
   text-align: center;
-  color: #999;
+  color: #86909c;
 }
 
 .tip.error {
-  color: #d73a4a;
+  color: #1f2329;
+  font-weight: 500;
 }
 
 .card {
@@ -30,7 +31,7 @@
 }
 
 .qty {
-  color: #888;
+  color: #86909c;
 }
 
 .card-sub {
@@ -40,11 +41,11 @@
 }
 
 .countdown {
-  color: #e6a23c;
+  color: #4e5969;
 }
 
 .package {
-  color: #aaa;
+  color: #a9b0ba;
   font-size: 24rpx;
 }
 
@@ -52,7 +53,7 @@
   position: fixed;
   left: 24rpx;
   right: 24rpx;
-  bottom: 140rpx;
+  bottom: 240rpx;
   background: #07c160;
   color: #fff;
 }
@@ -63,8 +64,8 @@
   right: 24rpx;
   bottom: 140rpx;
   background: #fff;
-  color: #07c160;
-  border: 1rpx solid #07c160;
+  color: #4e5969;
+  border: 1rpx solid #dcdfe3;
 }
 
 .list-btn {
@@ -73,6 +74,6 @@
   right: 24rpx;
   bottom: 40rpx;
   background: #fff;
-  color: #e6a23c;
-  border: 1rpx solid #e6a23c;
+  color: #4e5969;
+  border: 1rpx solid #dcdfe3;
 }

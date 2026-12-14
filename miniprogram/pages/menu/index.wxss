@@ -15,14 +15,14 @@
 
 .today-empty {
   margin-top: 8rpx;
-  color: #999;
+  color: #86909c;
   font-size: 26rpx;
 }
 
 .today-item {
   display: inline-block;
   margin: 8rpx 12rpx 0 0;
-  background: #e8f9f0;
+  background: #e8f7ef;
   color: #07c160;
   border-radius: 8rpx;
   padding: 6rpx 16rpx;
@@ -32,11 +32,12 @@
 .tip {
   margin-top: 80rpx;
   text-align: center;
-  color: #999;
+  color: #86909c;
 }
 
 .tip.error {
-  color: #d73a4a;
+  color: #1f2329;
+  font-weight: 500;
 }
 
 .recipe-main {
@@ -62,23 +63,23 @@
 }
 
 .badge.ok {
-  background: #e8f9f0;
+  background: #e8f7ef;
   color: #07c160;
 }
 
 .badge.miss {
-  background: #fdf3e3;
-  color: #e6a23c;
+  background: #f2f3f5;
+  color: #4e5969;
 }
 
 .badge.urgent {
-  background: #fdeaea;
-  color: #d73a4a;
+  background: #1f2329;
+  color: #fff;
 }
 
 .missing {
   margin-top: 8rpx;
-  color: #e6a23c;
+  color: #86909c;
   font-size: 24rpx;
 }
 
@@ -90,6 +91,6 @@
 }
 
 .pick-btn.picked {
-  background: #f0f0f0;
-  color: #666;
+  background: #f2f3f5;
+  color: #4e5969;
 }
