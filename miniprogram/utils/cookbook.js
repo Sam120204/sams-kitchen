@@ -274,12 +274,11 @@ const dishes = [
     ]
   },
   {
-    key: 'wings', title: '干辣椒可乐鸡翅', category: '鸡肉', method: '空气炸锅',
-    keyword: '干辣椒可乐鸡翅 空气炸锅 干辣椒', prep: 10, time: '360°F 24 分钟 · 390°F 6 分钟',
+    key: 'wings', title: '可乐鸡翅', category: '鸡肉', method: '空气炸锅',
+    keyword: '可乐鸡翅 空气炸锅', prep: 10, time: '360°F 24 分钟 · 390°F 6 分钟',
     ingredients: [
       { name: '鸡翅', quantity: '8只' },
       { name: '可乐', quantity: '150毫升' },
-      { name: '干辣椒', quantity: '3根' },
       { name: '生抽', quantity: '1勺' },
       { name: '食用油', quantity: '1小勺' },
       { name: '食盐', quantity: '少许' }
@@ -287,18 +286,17 @@ const dishes = [
     steps: [
       '用解冻的鸡中翅，吸干表面，薄抹油盐，单层排入炸篮。',
       '360°F 炸 12 分钟，翻面再炸 12 分钟。调到 390°F 再炸约 6 分钟，中途翻面。',
-      '另用小锅将可乐、干辣椒和生抽煮开，中火收成薄糖浆。',
+      '另用小锅将可乐和生抽煮开，中火收成薄糖浆。',
       '翅中最厚处避骨测到 165°F 后取出，趁热裹汁。含糖酱汁留到最后可避免焦黑。'
     ],
     sources: ['https://www.wellplated.com/air-fryer-chicken-wings/']
   },
   {
-    key: 'cola', title: '干辣椒可乐鸡腿', category: '鸡肉', method: '空气炸锅',
-    keyword: '干辣椒可乐鸡腿 空气炸锅 干辣椒 琵琶腿', prep: 10, time: '400°F 约 18 分钟 · 静置 5 分钟',
+    key: 'cola', title: '可乐鸡腿', category: '鸡肉', method: '空气炸锅',
+    keyword: '可乐鸡腿 空气炸锅 琵琶腿', prep: 10, time: '400°F 约 18 分钟 · 静置 5 分钟',
     ingredients: [
       { name: '鸡腿', quantity: '4只' },
       { name: '可乐', quantity: '200毫升' },
-      { name: '干辣椒', quantity: '4根' },
       { name: '生抽', quantity: '1勺' },
       { name: '食用油', quantity: '1小勺' },
       { name: '食盐', quantity: '少许' }
@@ -306,7 +304,7 @@ const dishes = [
     steps: [
       '空气炸锅预热至 400°F。鸡小腿完全解冻擦干，拌油盐，单层留空隙。',
       '400°F 炸 10 分钟，翻面再炸 8 分钟。最厚处避骨测到 165°F，未达标每次加 2 分钟再测。',
-      '另锅煮开可乐、干辣椒和生抽，收至能挂勺。鸡腿静置 5 分钟后拌汁。'
+      '另锅煮开可乐和生抽，收至能挂勺。鸡腿静置 5 分钟后拌汁。'
     ],
     sources: ['https://www.wellplated.com/air-fryer-chicken-legs/']
   },

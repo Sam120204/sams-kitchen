@@ -32,6 +32,7 @@
       </view>
     </view>
     <view class="section">当日明细</view>
+    <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
     <template wx:if="{{loading || error || !logs.length}}" is="status"
       data="{{loading, error, icon: 'salad', empty: '这一天还没有饮食记录'}}" />
     <view wx:else class="panel list">

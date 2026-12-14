@@ -1,6 +1,8 @@
+const { loadCachedRows } = require('../../utils/cache');
 const cookbook = require('../../utils/cookbook');
 const { sticker } = require('../../utils/stickers');
-const { db, readAll, COLLECTIONS, getMenuItems } = require('../../utils/db');
+const { db, readAll, COLLECTIONS } = require('../../utils/db');
+const { getMenuItems } = require('../../utils/dinner');
 const { todayStr } = require('../../utils/date');
 const { matchStock, stockKey } = require('../../utils/match');
 
@@ -27,16 +29,13 @@ Page({
     this.loadItems().then(() => wx.stopPullDownRefresh());
   },
 
-  async loadItems() {
-    this.setData({ loading: true, error: '' });
-    try {
-      const rows = await readAll(() => db.collection(COLLECTIONS.shoppingList).orderBy('createdAt', 'desc'));
-      const bought = rows.filter((item) => item.checked).length;
-      const items = rows.map((item) => ({ ...item, sticker: sticker(item.name) }));
-      this.setData({ items, bought, loading: false });
-    } catch (err) {
-      this.setData({ loading: false, error: '购物清单加载失败' });
-    }
+  loadItems() {
+    return loadCachedRows(this, 'shopping',
+      () => readAll(() => db.collection(COLLECTIONS.shoppingList).orderBy('createdAt', 'desc')),
+      (rows) => ({
+        bought: rows.filter((item) => item.checked).length,
+        items: rows.map((item) => ({ ...item, sticker: sticker(item.name) }))
+      }), '购物清单加载失败');
   },
 
   onNameInput(e) {
@@ -99,7 +98,7 @@ Page({
         }
       }
       if (missing.size === 0) {
-        wx.showToast({ title: '今晚菜单没有缺失食材', icon: 'none' });
+        wx.showToast({ title: '今晚的食材都安排好了', icon: 'none' });
         return;
       }
       await Promise.all(

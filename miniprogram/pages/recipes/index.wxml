@@ -2,10 +2,10 @@
 <view class="wash">
   <view class="screen">
     <template is="cover" data="{{title: '我的菜谱', subtitle: '点开一道菜，看看怎么做', art: 'book'}}" />
-    <template is="recipeFilters" data="{{categories, category, query, error, loading}}" />
+    <template is="recipeFilters" data="{{categories, category, query, error}}" />
     <view class="section">
       <text>共 {{recipes.length}} 道</text>
-      <navigator class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
+      <navigator wx:if="{{category === '自写'}}" class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
     </view>
     <view wx:if="{{recipes.length}}" class="panel list">
       <navigator wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" url="{{item.url}}">

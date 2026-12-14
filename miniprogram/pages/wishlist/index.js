@@ -1,5 +1,6 @@
+const { loadCachedRows } = require('../../utils/cache');
 const { mealImage } = require('../../utils/recipeList');
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, readAll, COLLECTIONS } = require('../../utils/db');
 
 Page({
   data: {
@@ -25,18 +26,11 @@ Page({
     this.loadItems().then(() => wx.stopPullDownRefresh());
   },
 
-  async loadItems() {
-    this.setData({ loading: true, error: '' });
-    try {
-      const res = await db
-        .collection(COLLECTIONS.wishlist)
-        .orderBy('createdAt', 'desc')
-        .get();
-      const items = res.data.map((item) => ({ ...item, image: mealImage(item.title) }));
-      this.setData({ items, loading: false });
-    } catch (err) {
-      this.setData({ loading: false, error: '心愿单加载失败' });
-    }
+  loadItems() {
+    return loadCachedRows(this, 'wishlist',
+      () => readAll(() => db.collection(COLLECTIONS.wishlist).orderBy('createdAt', 'desc')),
+      (rows) => ({ items: rows.map((item) => ({ ...item, image: mealImage(item.title) })) }),
+      '心愿单加载失败');
   },
 
   onTitleInput(e) {

@@ -8,13 +8,14 @@
         <button class="btn" loading="{{saving}}" disabled="{{saving || generating}}" bindtap="onAdd">添加</button>
       </view>
       <button class="btn soft" loading="{{generating}}" disabled="{{generating || saving}}" bindtap="onGenerateFromMenu">
-        <image class="icon" src="/assets/cooking-pot-on.png" />从今晚菜单补齐缺少的食材
+        <image class="icon" src="/assets/cooking-pot-on.png" />从今晚菜单生成清单
       </button>
     </view>
     <view class="section">
       <text>采购清单</text>
       <text wx:if="{{!loading && !error && items.length}}" class="hint">已买 {{bought}} / {{items.length}}</text>
     </view>
+    <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
     <template wx:if="{{loading || error || !items.length}}" is="status"
       data="{{loading, error, icon: 'shopping-bag', empty: '清单还是空的', hint: '手动添加，或从今晚菜单生成'}}" />
     <view wx:else class="panel list">

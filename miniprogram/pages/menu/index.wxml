@@ -1,55 +1,100 @@
 <import src="../../ui/common.wxml" />
-<view class="screen">
-  <template is="cover" data="{{title: '今晚吃什么', date, art: 'food/pan'}}" />
+<view class="screen dinner">
+  <view class="between heading">
+    <view>
+      <text class="headline">今晚吃什么</text>
+      <view class="subtitle"><image class="small-icon" src="/assets/calendar-days.png" />{{dateLabel}}</view>
+    </view>
+    <image class="pot" src="/assets/food/pan.png" aria-hidden="true" />
+  </view>
+
+  <view class="panel supper">
+    <view class="tape"></view>
+    <view class="between">
+      <view class="row heading-label"><view class="dot"></view>{{suggested ? '今日推荐' : '今晚菜单'}}</view>
+      <button class="row shuffle" bindtap="shuffle"><image class="small-icon" src="/assets/shuffle.png" />换一桌</button>
+    </view>
+    <view class="plates">
+      <view wx:for="{{menuItems}}" wx:key="recipeId" class="dish">
+        <navigator wx:if="{{item.url}}" class="dish-link" url="{{item.url}}" hover-class="pressed">
+          <image class="plate" src="{{item.image}}" />
+          <view class="name">{{item.title}}</view>
+          <text class="detail">{{item.summary || '点开看做法'}}</text>
+        </navigator>
+        <view wx:else class="dish-link">
+          <image class="plate" src="{{item.image}}" />
+          <view class="name">{{item.title}}</view>
+          <text class="detail">{{item.summary}}</text>
+        </view>
+        <button class="swap" data-id="{{item.recipeId}}" bindtap="openPicker" aria-label="替换{{item.title}}">换一道</button>
+      </view>
+    </view>
+    <view class="row rice">
+      <image src="/assets/food/rice.png" class="bowl" />
+      <text class="grow">白米饭</text>
+      <text class="hint">每人一碗</text>
+    </view>
+    <view class="actions">
+      <button class="btn soft" bindtap="openPicker"><image class="small-icon" src="/assets/plus.png" />自己选菜</button>
+      <button class="btn" open-type="share">分享晚餐</button>
+    </view>
+    <view class="checks"></view>
+  </view>
+
+  <view wx:if="{{offline}}" class="between sync">
+    <text class="hint">当前显示本机菜单</text>
+    <button class="hint retry" bindtap="retry">重新同步</button>
+  </view>
   <view class="row tools">
     <navigator class="tool" url="/pages/recipes/index"><image class="icon" src="/assets/book-open.png" />菜谱本</navigator>
+    <navigator class="tool" url="/pages/shopping/index"><image class="icon" src="/assets/shopping-basket.png" />买菜清单</navigator>
     <navigator class="tool" url="/pages/wishlist/index"><image class="icon" src="/assets/heart.png" />心愿单</navigator>
     <navigator class="tool" url="/pages/calories/index"><image class="icon" src="/assets/chart-pie.png" />饮食记录</navigator>
   </view>
-
-  <view wx:if="{{!loading && !error}}" class="panel supper">
-    <view class="between">
-      <text class="name">今晚菜单</text>
-      <navigator class="row shop" url="/pages/shopping/index">
-        <image class="small-icon" src="/assets/shopping-basket.png" />购物清单
-      </navigator>
-    </view>
-    <view wx:if="{{menuItems.length}}" class="tags">
-      <text wx:for="{{menuItems}}" wx:key="recipeId" class="tag">{{item.title}}</text>
-    </view>
-    <text wx:else class="detail">从下面选菜，凑一桌晚饭</text>
-  </view>
-  <view class="section">
-    <text>对照冰箱选菜</text>
-    <navigator class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
-  </view>
-  <template is="recipeFilters" data="{{categories, category, query, loading, error}}" />
-  <view class="panel list results" wx:if="{{recipes.length}}">
-    <view wx:for="{{recipes}}" wx:key="_id" class="entry dish">
-      <view class="row grow">
-        <navigator url="{{item.url}}" hover-class="pressed">
-          <image class="food" src="{{item.image}}" />
-        </navigator>
-        <view class="grow">
-          <navigator url="{{item.url}}" hover-class="pressed">
-            <view class="name">{{item.title}}</view>
-            <text wx:if="{{item.summary}}" class="detail">{{item.summary}}</text>
-          </navigator>
-          <block wx:if="{{!loading && !error && item.ingredients.length}}">
-            <text wx:if="{{item.urgent}}" class="detail">可以用掉临期食材</text>
-            <text wx:if="{{item.canMake}}" class="detail">食材齐全</text>
-            <button wx:elif="{{item.preview}}" data-index="{{index}}" bindtap="expandMissing" class="detail needs">
-              {{item.expanded ? '还需要' + item.missingText + ' · 收起' : '缺' + item.preview + ' ›'}}
-            </button>
-            <text wx:else class="detail needs">还需要{{item.missingText}}</text>
-          </block>
-        </view>
-      </view>
-      <button wx:if="{{!loading && !error}}" class="btn small {{item.selected ? 'soft' : ''}}" disabled="{{updating}}" data-id="{{item._id}}" bindtap="onToggle">
-        {{item.selected ? '取消' : '选这道'}}
-      </button>
-      <image wx:else class="small-icon" src="/assets/chevron-right.png" />
-    </view>
-  </view>
-  <button wx:else class="btn soft results" bindtap="clearFilter">没有匹配的菜，查看全部</button>
 </view>
+
+<view wx:if="{{picking}}" class="scrim" bindtap="closePicker" catchtouchmove="hold"></view>
+<view wx:if="{{picking}}" class="sheet">
+  <view class="between top">
+    <text class="sheet-title">{{replacing ? '换一道菜' : '自己选菜'}}</text>
+    <button class="cancel" bindtap="closePicker">取消</button>
+  </view>
+  <template is="recipeFilters" data="{{categories, category, query, error}}" />
+  <scroll-view class="choices" scroll-y enhanced show-scrollbar="{{false}}">
+    <navigator wx:if="{{category === '自写'}}" class="btn soft small write" url="/pages/recipes/edit">写菜谱</navigator>
+    <view wx:for="{{recipes}}" wx:key="_id" class="entry">
+      <navigator class="row grow" url="{{item.url}}" hover-class="pressed">
+        <image class="food" src="{{item.image}}" />
+        <view class="grow">
+          <view class="name">{{item.title}}</view>
+          <text class="detail">{{item.summary}}</text>
+        </view>
+      </navigator>
+      <button class="pick {{item.selected ? 'picked' : ''}}" disabled="{{replacing && item.selected}}" data-id="{{item._id}}" bindtap="onToggle">{{item.selected ? '已选' : (replacing ? '换成它' : '选这道')}}</button>
+    </view>
+    <button wx:if="{{!recipes.length && (category !== '自写' || query)}}" class="btn soft write" bindtap="clearFilter">没有匹配的菜，查看全部</button>
+  </scroll-view>
+  <view wx:if="{{!replacing}}" class="bottom">
+    <scroll-view wx:if="{{draft.length}}" scroll-x class="selected" enhanced show-scrollbar="{{false}}">
+      <button class="chip" wx:for="{{draft}}" wx:key="recipeId" data-id="{{item.recipeId}}" bindtap="onToggle" aria-label="移除{{item.title}}">{{item.title}} ×</button>
+    </scroll-view>
+    <button class="btn" disabled="{{!draft.length}}" bindtap="finishPicker">{{draft.length ? '选好了 · ' + draft.length + ' 道菜配米饭' : '选一道喜欢的菜'}}</button>
+  </view>
+</view>
+
+<block wx:if="{{invite.length}}">
+  <view class="scrim" bindtap="dismissInvite" catchtouchmove="hold"></view>
+  <view class="sheet invitation">
+    <text class="sheet-title">今晚一起吃</text>
+    <scroll-view scroll-y class="invited">
+      <view class="row" wx:for="{{invite}}" wx:key="recipeId">
+        <image class="food" src="{{item.image}}" /><text class="name grow">{{item.title}}</text>
+      </view>
+      <view class="row"><image class="food" src="/assets/food/rice.png" /><text class="name">白米饭</text></view>
+    </scroll-view>
+    <view class="actions">
+      <button class="btn soft" bindtap="dismissInvite">保留原菜单</button>
+      <button class="btn" bindtap="acceptInvite">就吃这桌</button>
+    </view>
+  </view>
+</block>

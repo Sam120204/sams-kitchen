@@ -1,7 +1,7 @@
 const cookbook = require('./cookbook');
 const { sticker, foodKey } = require('./stickers');
 
-const categories = ['全部', '自写', ...new Set(cookbook.map((r) => r.category))];
+const categories = ['全部', ...new Set(cookbook.map((r) => r.category)), '自写'];
 
 function mealImage(name, fallback) {
   const dish = cookbook.find((r) => r.title === name);
@@ -9,7 +9,7 @@ function mealImage(name, fallback) {
 }
 
 function recipeCards(custom) {
-  return [...custom, ...cookbook].map((r) => {
+  return [...cookbook, ...custom].map((r) => {
     const names = (r.ingredients || []).map((i) => i.name).filter(Boolean);
     const image = r.image || mealImage(r.title, names[0]);
     const summary = r.key ? r.method + ' · ' + r.time.split(' · ')[0] : names.join('、');

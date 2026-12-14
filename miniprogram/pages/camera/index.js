@@ -99,7 +99,7 @@ Page({
       return;
     }
     if (items.some((i) => !(i.custom || this.data.suggestedEatDate || i.date))) {
-      return wx.showToast({ title: '请补充缺少的提醒日期', icon: 'none' });
+      return wx.showToast({ title: '请为每样食材设置提醒日期', icon: 'none' });
     }
     this.setData({ confirming: true });
     try {

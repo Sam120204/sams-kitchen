@@ -12,6 +12,7 @@
     </navigator>
   </view>
 
+  <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
   <view wx:if="{{!loading && !error && total}}" class="between filters">
     <button wx:for="{{filters}}" wx:key="*this" class="filter {{selected === index ? 'selected' : ''}}"
       data-index="{{index}}" bindtap="selectGroup">{{item}} {{counts[index]}}</button>
@@ -58,7 +59,7 @@
             <image class="memo-food" src="/assets/food/broccoli.png" />
             <image class="memo-food" src="/assets/food/eggs.png" />
           </view>
-          <text wx:if="{{loading}}" class="name">正在打开冰箱…</text>
+          <text wx:if="{{loading}}" class="name">我的食材</text>
           <block wx:elif="{{error}}">
             <text class="name">{{error}}</text>
             <text class="detail">请检查云环境和访问权限</text>

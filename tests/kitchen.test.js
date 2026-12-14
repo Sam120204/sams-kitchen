@@ -66,7 +66,7 @@ const db = {
     let result = rows[name];
     return {
       orderBy() { return this; },
-      where() { return this; },
+      where(query) { result = result.filter((row) => Object.keys(query).every((key) => row[key] === query[key])); return this; },
       skip(n) { result = result.slice(n); return this; },
       limit(n) { result = result.slice(0, n); return this; },
       doc(id) { result = result.find((r) => r._id === id); return this; },
@@ -74,9 +74,8 @@ const db = {
         if (offline) throw Error('offline');
         return { data: result };
       },
-      async set({ data }) { rows[name] = [data]; },
       async update({ data }) { Object.assign(result, data); },
-      async add({ data }) { rows[name].push(data); }
+      async add({ data }) { rows[name].push({ ...data, _id: name + '-' + rows[name].length }); }
     };
   }
 };
@@ -90,7 +89,9 @@ function page(route) {
   global.Page = (config) => {
     result = { ...config, setData(data) { Object.assign(this.data, data); } };
   };
-  require('../miniprogram/pages/' + route);
+  const modulePath = require.resolve('../miniprogram/pages/' + route);
+  delete require.cache[modulePath];
+  require(modulePath);
   return result;
 }
 const event = (dataset) => ({ currentTarget: { dataset } });
@@ -115,30 +116,165 @@ test('legacy dates survive edits and sticker swaps, prices scale with quantity',
   assert.equal(editor.data.suggestedEatDate, '');
 });
 
-test('menu uses stock beyond page one, generates a deduplicated list and falls back offline', async () => {
+const { recommend, cachedDinner, getMenuItems, shareDinner, sharedItems } = require('../miniprogram/utils/dinner');
+const { categories, recipeCards } = require('../miniprogram/utils/recipeList');
+const { todayStr } = require('../miniprogram/utils/date');
+const { loadCachedRows } = require('../miniprogram/utils/cache');
+const day = todayStr();
+const app = {};
+global.getApp = () => app;
+
+test('dinner is the start page, populated instantly without a pantry comparison', async () => {
+  const config = require('../miniprogram/app.json');
+  assert.equal(config.pages[0], 'pages/menu/index');
+  assert.equal(config.tabBar.list[0].pagePath, config.pages[0]);
+  const wxml = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/menu/index.wxml'), 'utf8');
+  assert.match(wxml, /白米饭/);
+  assert.doesNotMatch(wxml, /缺|对照冰箱|还需要|正在加载|午餐/);
+  assert.equal(categories.at(-1), '自写');
+  const custom = { _id: 'x', title: '我的菜' };
+  assert.equal(recipeCards([custom]).at(-1)._id, custom._id);
+  for (const key of ['wings', 'cola']) {
+    const dish = cookbook.find((r) => r.key === key);
+    assert.doesNotMatch(JSON.stringify(dish), /干辣椒/);
+    assert.match(dish.title, /^可乐/);
+  }
+  storage.clear();
+  rows.menu = [];
+  const menu = page('menu/index');
+  assert.equal(menu.data.menuItems.length, 2);
+  assert.equal(menu.data.recipes.length, 0);
+  assert.equal(menu.data.picking, false);
+  assert.equal(menu.data.suggested, true);
+  const initial = menu.data.menuItems;
+  await menu.onShow();
+  assert.deepEqual(menu.data.menuItems, initial);
+  assert.deepEqual(await getMenuItems(day), recommend(day));
+  assert.equal(rows.menu.length, 0);
+});
+
+test('daily pairings rotate, avoid double soups and reserve slow mains for weekends', () => {
+  const mains = new Set();
+  for (let n = 0; n < 70; n++) {
+    const date = new Date(Date.UTC(2026, 11, 14 + n)).toISOString().slice(0, 10);
+    const items = recommend(date);
+    assert.deepEqual(items, recommend(date));
+    const changed = recommend(date, items);
+    assert.ok(changed.every((r, i) => items[i].recipeId !== r.recipeId));
+    const [main, side] = items.map((item) => cookbook.find((r) => r._id === item.recipeId));
+    mains.add(main.key);
+    assert.equal(side.category, '青菜');
+    assert.ok(['猪肉', '牛肉', '鸡肉', '海鲜'].includes(main.category));
+    if (n % 7 < 5) assert.ok(!['高压锅', '蒸锅'].includes(main.method));
+    assert.ok(!(main.title.endsWith('汤') && side.title.endsWith('汤')));
+    assert.ok(!(main.key === 'shrimp' && side.key === 'egg'));
+  }
+  assert.equal(mains.size, 20);
+});
+
+test('replace one, cancel a draft, choose freely and generate a deduplicated shopping list', async () => {
+  storage.clear();
+  rows.menu = [];
   rows.ingredients = Array.from({ length: 40 }, (_, i) => ({ name: '自定义' + i }));
   rows.ingredients.push({ name: '绿豆' });
   const menu = page('menu/index');
   await menu.loadAll();
-  menu.onSearch({ detail: { value: '绿豆' } });
-  assert.equal(menu.data.recipes[0].missingText, '冰糖');
+  const [main, side] = menu.data.menuItems;
+  menu.openPicker(event({ id: main.recipeId }));
   await menu.onToggle(event({ id: 'builtin-mung' }));
-  menu.clearFilter();
-  await menu.onToggle(event({ id: 'builtin-red' }));
+  assert.deepEqual(menu.data.menuItems.map((i) => i.recipeId), ['builtin-mung', side.recipeId]);
+  menu.openPicker(event({}));
+  menu.onToggle(event({ id: 'builtin-mung' }));
+  menu.closePicker();
+  assert.equal(menu.data.menuItems[0].recipeId, 'builtin-mung');
+  menu.openPicker(event({}));
+  menu.onToggle(event({ id: side.recipeId }));
+  menu.onSearch({ detail: { value: '红豆汤' } });
+  assert.equal(menu.data.recipes[0].missingText, undefined);
+  menu.onToggle(event({ id: 'builtin-red' }));
+  await menu.finishPicker();
+  assert.equal(rows.menu.length, 1);
   assert.equal(rows.menu[0].items.length, 2);
+  assert.notEqual(rows.menu[0]._id, day);
   const cart = page('shopping/index');
   await cart.onGenerateFromMenu();
   await cart.onGenerateFromMenu();
   assert.deepEqual(rows.shopping_list.map((r) => r.name).sort(), ['冰糖', '红豆', '陈皮'].sort());
-  offline = true;
+});
+
+test('offline changes survive a cold start and sync on retry, last rapid change wins', async () => {
+  storage.clear();
+  rows.menu = [];
+  const menu = page('menu/index');
   await menu.loadAll();
-  assert.equal(menu.data.recipes.length, 34);
-  assert.ok(menu.data.error);
-  assert.equal(menu.data.recipes[0].missingText, undefined);
-  offline = false;
+  offline = true;
+  try {
+    await menu.shuffle();
+    assert.equal(menu.data.offline, true);
+    assert.equal(cachedDinner(day).pending, true);
+    assert.equal(cachedDinner('2024-01-02').suggested, true);
+    const restored = page('menu/index');
+    assert.deepEqual(restored.data.menuItems, menu.data.menuItems);
+    await restored.loadAll();
+    assert.deepEqual(restored.data.menuItems, menu.data.menuItems);
+    offline = false;
+    await restored.retry();
+    assert.equal(cachedDinner(day).pending, false);
+    const first = restored.shuffle();
+    restored.shuffle();
+    restored.shuffle();
+    await first;
+    assert.deepEqual(rows.menu[0].items, cachedDinner(day).items);
+    assert.deepEqual(rows.menu[0].items.map((i) => i.title), restored.data.menuItems.map((i) => i.title));
+  } finally { offline = false; }
+});
+
+test('a shared dinner requires acceptance, omits private ids and expires at day end', async () => {
+  storage.clear();
+  rows.menu = [];
+  const meal = [{ recipeId: 'private-secret', title: '我的菜' }, ...recommend(day)];
+  const share = shareDinner(day, meal);
+  assert.doesNotMatch(share.path, /private-secret/);
+  const query = Object.fromEntries(new URL(share.path, 'https://example.org').searchParams);
+  assert.deepEqual(sharedItems({ ...query, day: '2024-01-02' }), []);
+  assert.deepEqual(sharedItems({ ...query, dishes: '["not-a-recipe"]' }), []);
+  assert.deepEqual(sharedItems({ ...query, dishes: '%' }), []);
+  const menu = page('menu/index');
+  menu.onLoad(query);
+  await menu.onShow();
+  assert.equal(menu.data.invite.length, 3);
+  assert.equal(menu.data.menuItems.length, 2);
+  menu.dismissInvite();
+  assert.equal(rows.menu.length, 0);
+  app.dinnerInvite = query;
+  await menu.onShow();
+  await menu.acceptInvite();
+  assert.deepEqual(rows.menu[0].items.map((r) => r.title), meal.map((r) => r.title));
+  assert.equal(app.dinnerInvite, null);
+});
+
+test('cached lists paint immediately, ignore late reads and stay visible offline', async () => {
+  const view = { data: {}, setData(patch) { Object.assign(this.data, patch); } };
+  const load = (fn, date) => loadCachedRows(view, 'test', fn, (rows) => ({ rows }), '失败', date);
+  await load(async () => [1], day);
+  let resolveSlow;
+  const pending = load(() => new Promise((resolve) => { resolveSlow = resolve; }), day);
+  assert.equal(view.data.loading, false);
+  assert.deepEqual(view.data.rows, [1]);
+  await load(async () => [2], day);
+  resolveSlow([0]);
+  await pending;
+  assert.deepEqual(view.data.rows, [2]);
+  const fail = async () => { throw Error('offline'); };
+  await load(fail, day);
+  assert.equal(view.data.stale, true);
+  assert.deepEqual(view.data.rows, [2]);
+  await load(fail, '2024-01-02');
+  assert.equal(view.data.error, '失败');
 });
 
 test('personal note links are validated and isolated per dish', () => {
+  storage.clear();
   const detail = page('recipes/detail');
   detail.onLoad({ id: 'builtin-mung' });
   detail.onDraft({ detail: { value: 'https://xhslink.com.invalid/unsafe' } });

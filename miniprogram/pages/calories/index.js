@@ -1,5 +1,6 @@
+const { loadCachedRows } = require('../../utils/cache');
 const { mealImage } = require('../../utils/recipeList');
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, readAll, COLLECTIONS } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 
 const MEALS = ['早餐', '午餐', '晚餐', '加餐'];
@@ -32,23 +33,14 @@ Page({
     this.loadLogs().finally(() => wx.stopPullDownRefresh());
   },
 
-  async loadLogs() {
+  loadLogs() {
     const date = this.data.date;
-    this.setData({ loading: true, error: '' });
-    try {
-      const res = await db
-        .collection(COLLECTIONS.calorieLogs)
-        .where({ date })
-        .orderBy('createdAt', 'asc')
-        .get();
-      if (date !== this.data.date) return;
-      const total = res.data.reduce((sum, item) => sum + (Number(item.calories) || 0), 0);
-      const logs = res.data.map((item) => ({ ...item, image: mealImage(item.food) }));
-      this.setData({ logs, total, loading: false });
-    } catch (err) {
-      if (date !== this.data.date) return;
-      this.setData({ loading: false, error: '饮食记录加载失败' });
-    }
+    return loadCachedRows(this, 'calories',
+      () => readAll(() => db.collection(COLLECTIONS.calorieLogs).where({ date }).orderBy('createdAt', 'asc')),
+      (rows) => ({
+        total: rows.reduce((sum, item) => sum + (Number(item.calories) || 0), 0),
+        logs: rows.map((item) => ({ ...item, image: mealImage(item.food) }))
+      }), '饮食记录加载失败', date);
   },
 
   onDateChange(e) {

@@ -1,37 +1,34 @@
-const { db, COLLECTIONS, readAll } = require('../../utils/db');
+const { cachedRecipes, refreshRecipes } = require('../../utils/customRecipes');
 const { recipeCards, categories, filters } = require('../../utils/recipeList');
 
 Page({
   ...filters,
   data: {
-    recipes: [], categories, category: '全部', query: '',
-    loading: true, error: ''
+    recipes: recipeCards(cachedRecipes()), categories, category: '全部', query: '', error: ''
   },
 
-  retry() {
-    return this.loadRecipes();
-  },
+  retry() { return this.loadRecipes(); },
 
-  onShow() {
-    this.loadRecipes();
-  },
+  onShow() { return this.loadRecipes(); },
 
   onPullDownRefresh() {
     this.loadRecipes().finally(() => wx.stopPullDownRefresh());
   },
 
   async loadRecipes() {
-    this.setData({ loading: true, error: '' });
-    this.cards = recipeCards([]);
-    this.filter();
+    const request = this.request = (this.request || 0) + 1;
+    if (!this.cards) {
+      this.cards = recipeCards(cachedRecipes());
+      this.filter();
+    }
     try {
-      const custom = await readAll(() => db.collection(COLLECTIONS.recipes).orderBy('updatedAt', 'desc'));
+      const custom = await refreshRecipes();
+      if (request !== this.request) return;
       this.cards = recipeCards(custom);
       this.filter();
+      this.setData({ error: '' });
     } catch (err) {
-      this.setData({ error: '自写菜谱暂未同步' });
-    } finally {
-      this.setData({ loading: false });
+      if (request === this.request) this.setData({ error: '自写菜谱暂未同步' });
     }
   }
 });

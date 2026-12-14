@@ -347,3 +347,4 @@ button.btn[disabled] {
 }
 .cuisine.current { background: var(--cocoa); color: white; }
 .sync { margin-top: 20rpx; gap: 12rpx; }
+.cached { margin-bottom: 20rpx; }

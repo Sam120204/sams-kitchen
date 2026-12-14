@@ -1,3 +1,4 @@
+const { loadCachedRows } = require('../../utils/cache');
 const { db, readAll, COLLECTIONS } = require('../../utils/db');
 const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 const { sticker } = require('../../utils/stickers');
@@ -39,28 +40,25 @@ Page({
     this.loadIngredients().finally(() => wx.stopPullDownRefresh());
   },
 
-  async loadIngredients() {
-    this.setData({ loading: true, error: '' });
-    try {
-      const rows = await readAll(() => db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc'));
-      const today = todayStr();
-      const weekAgo = new Date();
-      weekAgo.setDate(weekAgo.getDate() - 7);
-      const ingredients = rows.map((item) => describeFood(item, today));
-      this.groups = [
-        ingredients,
-        ingredients.filter((item) => item.urgent),
-        ingredients.filter((item) => item.createdAt && new Date(item.createdAt) >= weekAgo)
-      ];
-      this.setData({
-        total: ingredients.length,
-        counts: this.groups.map((group) => group.length),
-        visible: this.groups[this.data.selected],
-        loading: false
-      });
-    } catch (err) {
-      this.setData({ loading: false, error: '冰箱暂时连不上' });
-    }
+  loadIngredients() {
+    return loadCachedRows(this, 'ingredients',
+      () => readAll(() => db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc')),
+      (rows) => {
+        const today = todayStr();
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        const ingredients = rows.map((item) => describeFood(item, today));
+        this.groups = [
+          ingredients,
+          ingredients.filter((item) => item.urgent),
+          ingredients.filter((item) => item.createdAt && new Date(item.createdAt) >= weekAgo)
+        ];
+        return {
+          total: ingredients.length,
+          counts: this.groups.map((group) => group.length),
+          visible: this.groups[this.data.selected]
+        };
+      }, '冰箱暂时连不上');
   },
 
   selectGroup(e) {

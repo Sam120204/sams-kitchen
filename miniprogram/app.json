@@ -1,8 +1,8 @@
 {
   "pages": [
+    "pages/menu/index",
     "pages/index/index",
     "pages/recipes/index",
-    "pages/menu/index",
     "pages/wishlist/index",
     "pages/calories/index",
     "pages/ingredient/edit",
@@ -12,6 +12,7 @@
     "pages/ingredient/pick",
     "pages/recipes/detail"
   ],
+  "lazyCodeLoading": "requiredComponents",
   "window": {
     "navigationBarTitleText": "Sam 的厨房",
     "navigationBarBackgroundColor": "#F8F2E6",
@@ -25,16 +26,16 @@
     "backgroundColor": "#fffdf8",
     "list": [
       {
-        "pagePath": "pages/index/index",
-        "text": "冰箱",
-        "iconPath": "assets/refrigerator.png",
-        "selectedIconPath": "assets/refrigerator-on.png"
-      },
-      {
         "pagePath": "pages/menu/index",
         "text": "做饭",
         "iconPath": "assets/cooking-pot.png",
         "selectedIconPath": "assets/cooking-pot-on.png"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "冰箱",
+        "iconPath": "assets/refrigerator.png",
+        "selectedIconPath": "assets/refrigerator-on.png"
       }
     ],
     "borderStyle": "white"

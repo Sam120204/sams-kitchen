@@ -19,6 +19,7 @@
       </view>
     </view>
     <view class="section">想吃的菜</view>
+    <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
     <template wx:if="{{loading || error || !items.length}}" is="status"
       data="{{loading, error, icon: 'utensils', empty: '还没许下第一个心愿'}}" />
     <view wx:else class="panel list">

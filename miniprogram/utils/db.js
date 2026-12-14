@@ -10,13 +10,6 @@ const COLLECTIONS = {
   members: 'members'
 };
 
-// A date without a menu is valid. Let failed reads reach the page's retry state.
-async function getMenuItems(date) {
-  const result = await db.collection(COLLECTIONS.menu).where({ _id: date }).get();
-  const menu = result.data[0];
-  return (menu && menu.items) || [];
-}
-
 // Mini-program collection.get() only returns the first page by default.
 async function readAll(createQuery) {
   const result = [];
@@ -28,4 +21,4 @@ async function readAll(createQuery) {
   }
 }
 
-module.exports = { readAll, db, COLLECTIONS, getMenuItems };
+module.exports = { readAll, db, COLLECTIONS };

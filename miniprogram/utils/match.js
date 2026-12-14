@@ -1,5 +1,4 @@
 const { foodKey } = require('./stickers');
-const { todayStr, diffDays } = require('./date');
 
 function normalize(s) {
   return (s || '').trim().toLowerCase();
@@ -21,15 +20,4 @@ function matchStock(recipe, stockItems) {
   return missing;
 }
 
-function usesUrgentIngredient(recipe, stockItems) {
-  const today = todayStr();
-  const urgentNames = stockItems
-    .filter((s) => s.suggestedEatDate && diffDays(today, s.suggestedEatDate) <= 1)
-    .map((s) => stockKey(s.name));
-  return (recipe.ingredients || []).some((ing) => {
-    const name = normalize(ing.name);
-    return name && urgentNames.includes(stockKey(name));
-  });
-}
-
-module.exports = { normalize, stockKey, matchStock, usesUrgentIngredient };
+module.exports = { normalize, stockKey, matchStock };

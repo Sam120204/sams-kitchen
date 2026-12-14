@@ -11,7 +11,7 @@
 
 1. 微信开发者工具导入项目根目录（`project.config.json` 所在目录）
 2. 按 [docs/cloudbase-setup.md](docs/cloudbase-setup.md) 核对已有环境与 `miniprogram/config.js` 中的环境 ID
-3. 使用正式小程序 AppID 编译运行，首页为冰箱
+3. 使用正式小程序 AppID 编译运行，首页为「做饭」，每天默认推荐两道菜和白米饭
 
 ## 安装 Skills
 
@@ -28,7 +28,7 @@ npx skills add anthropics/skills -y -s frontend-design  # 前端界面设计 ski
 
 ## CloudBase（微信云开发）配置
 
-连接与权限说明见 [云开发配置](docs/cloudbase-setup.md)。当前使用个人私有数据，双人共享还需服务端成员校验。
+连接与权限说明见 [云开发配置](docs/cloudbase-setup.md)。可以通过微信分享当天晚餐。个人数据按账号隔离，跨账号实时同步还需服务端成员校验。
 
 ## CloudBase MCP
 
