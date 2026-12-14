@@ -1,1 +1,27 @@
-<view class="tip">今晚吃什么功能开发中</view>
+<view class="container">
+  <view class="today card">
+    <text class="today-title">今晚已选（{{date}}）</text>
+    <view wx:if="{{menuItems.length === 0}}" class="today-empty">还没选，从下面挑几道菜吧</view>
+    <text wx:else wx:for="{{menuItems}}" wx:for-item="m" wx:key="recipeId" class="today-item">{{m.title}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{error}}" class="tip error">{{error}}</view>
+  <view wx:elif="{{recipes.length === 0}}" class="tip">还没有菜谱，先去「菜谱」里添加</view>
+  <view wx:else>
+    <view wx:for="{{recipes}}" wx:key="_id" class="card recipe">
+      <view class="recipe-main" data-id="{{item._id}}" bindtap="goRecipe">
+        <text class="title">{{item.title}}</text>
+        <view class="badges">
+          <text wx:if="{{item.canMake}}" class="badge ok">现在能做</text>
+          <text wx:elif="{{item.missing.length}}" class="badge miss">还缺 {{item.missing.length}} 样</text>
+          <text wx:if="{{item.urgent}}" class="badge urgent">用掉优先食材</text>
+        </view>
+      </view>
+      <view wx:if="{{!item.canMake}}" class="missing">缺：{{item.missing.join('、')}}</view>
+      <button class="pick-btn {{item.selected ? 'picked' : ''}}" data-id="{{item._id}}" catchtap="onToggle">
+        {{item.selected ? '已选 ✓' : '选今晚'}}
+      </button>
+    </view>
+  </view>
+</view>
