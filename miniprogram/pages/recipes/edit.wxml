@@ -1,0 +1,46 @@
+<view class="container">
+  <view class="field card">
+    <text class="label">菜名</text>
+    <input class="input" value="{{title}}" placeholder="例如：番茄炒蛋" bindinput="onTitleInput" />
+  </view>
+
+  <view class="field card">
+    <text class="label">标签</text>
+    <input class="input" value="{{tagsText}}" placeholder="如：快手、家常（用空格或顿号分隔）" bindinput="onTagsInput" />
+  </view>
+
+  <view class="card">
+    <view class="block-head">
+      <text class="label">食材及份量</text>
+      <text class="add-link" bindtap="onAddIngredient">+ 添加食材</text>
+    </view>
+    <view wx:for="{{ingredients}}" wx:key="index" class="ing-row">
+      <input class="input half" value="{{item.name}}" data-index="{{index}}" placeholder="食材" bindinput="onIngredientNameInput" />
+      <input class="input half" value="{{item.quantity}}" data-index="{{index}}" placeholder="份量" bindinput="onIngredientQtyInput" />
+      <text class="remove" data-index="{{index}}" catchtap="onRemoveIngredient">✕</text>
+    </view>
+  </view>
+
+  <view class="field card">
+    <text class="label">调料用量</text>
+    <textarea class="textarea" value="{{seasonings}}" placeholder="例如：盐 3g、生抽 10ml" bindinput="onSeasoningsInput" />
+  </view>
+
+  <view class="field card">
+    <text class="label">做法</text>
+    <textarea class="textarea tall" value="{{steps}}" placeholder="分步骤写做法" bindinput="onStepsInput" />
+  </view>
+
+  <view class="field card">
+    <text class="label">试做心得</text>
+    <textarea class="textarea tall" value="{{notes}}" placeholder="改了什么、做出来怎么样、下次怎么调整" bindinput="onNotesInput" />
+  </view>
+
+  <view class="field card">
+    <text class="label">参考链接</text>
+    <input class="input" value="{{refLink}}" placeholder="小红书等帖子链接（可选）" bindinput="onRefLinkInput" />
+  </view>
+
+  <button class="save-btn" loading="{{saving}}" bindtap="onSave">保存</button>
+  <button wx:if="{{id}}" class="delete-btn" bindtap="onDelete">删除</button>
+</view>
