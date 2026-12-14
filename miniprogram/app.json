@@ -14,7 +14,7 @@
   ],
   "lazyCodeLoading": "requiredComponents",
   "window": {
-    "navigationBarTitleText": "Sam 的厨房",
+    "navigationBarTitleText": "Sam 小厨房",
     "navigationBarBackgroundColor": "#F8F2E6",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F8F2E6",

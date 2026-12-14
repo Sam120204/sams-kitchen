@@ -2,8 +2,8 @@
   <view class="between mast">
     <view>
       <view class="row">
-        <text class="headline">Sam 的厨房</text>
-        <image class="mascot" src="/assets/food/pan.png" aria-hidden="true" />
+        <text class="headline">Sam 小厨房</text>
+        <image class="mascot" src="/assets/sam.png" aria-hidden="true" />
       </view>
       <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{counts[1]}} 样建议优先吃</text>
     </view>

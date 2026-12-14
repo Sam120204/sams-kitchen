@@ -1,20 +1,79 @@
 <import src="../../ui/common.wxml" />
 <view class="wash">
   <view class="screen">
-    <template is="cover" data="{{title: '热量记录', subtitle: '一日三餐和加餐', art: 'plate'}}" />
+    <view class="between log-head">
+      <view>
+        <text class="headline">热量记录</text>
+        <text class="detail">一日三餐和加餐</text>
+      </view>
+      <image src="/assets/food/purple-rice.png" class="log-art" />
+    </view>
+    <view class="row ranges">
+      <button class="range {{rangeIndex === index ? 'current' : ''}}" wx:for="{{ranges}}" wx:key="*this"
+        data-index="{{index}}" bindtap="onRange" disabled="{{saving}}">{{item}}</button>
+    </view>
+    <view class="panel trends">
+      <view class="between period">
+        <button class="step" aria-label="上一时段" data-direction="-1" bindtap="movePeriod" disabled="{{saving}}">
+          <image class="small-icon previous" src="/assets/chevron-right.png" />
+        </button>
+        <text>{{period.label}}</text>
+        <button class="step" aria-label="下一时段" data-direction="1" bindtap="movePeriod" disabled="{{!canNext || saving}}">
+          <image class="small-icon" src="/assets/chevron-right.png" />
+        </button>
+      </view>
+      <view wx:if="{{!loading && !error && trend}}">
+        <view class="row stats">
+          <view class="grow"><text class="hint">日均热量</text><view class="number">{{trend.average || '—'}}<text class="unit"> 千卡</text></view></view>
+          <view class="grow"><text class="hint">累计热量</text><view class="number">{{trend.total || '—'}}<text class="unit"> 千卡</text></view></view>
+        </view>
+        <view class="graph {{trend.days ? 'scaled' : ''}}">
+          <view wx:if="{{trend.days}}" class="axis">
+            <text>{{trend.ceiling}}</text><text>{{trend.ceiling / 2}}</text><text>0</text>
+          </view>
+          <view class="gridlines"></view>
+          <view wx:if="{{trend.days}}" class="row columns {{rangeIndex === 1 ? 'dense' : ''}}">
+            <button class="column {{item.active ? 'active' : ''}}" wx:for="{{trend.bars}}" wx:key="key"
+              data-index="{{index}}" bindtap="onBar" disabled="{{item.date > today || saving}}"
+              aria-label="{{item.key}} {{item.value ? item.value + ' 千卡' : '未填热量'}}">
+              <view class="bar {{item.value ? '' : 'empty-bar'}}" style="height: {{item.height}}%"></view>
+              <text class="tick">{{item.label}}</text>
+            </button>
+          </view>
+          <view wx:else class="chart-empty">这段时间还没有热量数据</view>
+        </view>
+        <view wx:if="{{trend.days}}" class="between legend">
+          <text>{{rangeIndex > 1 ? '每月' : '每日'}}热量 · 千卡</text>
+          <text>日均按有热量的 {{trend.days}} 天计算</text>
+        </view>
+        <button wx:if="{{trend.entries.length}}" class="between records" bindtap="toggleRecords">
+          {{expanded ? '收起记录' : '查看这段时间的记录'}}
+          <image class="small-icon {{expanded ? 'up' : ''}}" src="/assets/chevron-down.png" />
+        </button>
+        <scroll-view wx:if="{{expanded}}" class="record-list" scroll-y>
+          <button wx:for="{{trend.entries}}" wx:key="date" class="between record {{item.date === date ? 'chosen' : ''}}"
+            data-date="{{item.date}}" bindtap="onRecord">
+            <text>{{item.date}}</text><text>{{item.value ? item.value + ' 千卡' : '未填热量'}}</text>
+          </button>
+        </scroll-view>
+      </view>
+      <view wx:elif="{{loading}}" class="graph"><view class="gridlines"></view></view>
+      <button wx:else class="btn soft" bindtap="retry">重新加载</button>
+      <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
+    </view>
     <view class="between total">
-      <picker mode="date" disabled="{{saving}}" value="{{date}}" bindchange="onDateChange">
+      <picker mode="date" end="{{today}}" disabled="{{saving}}" value="{{date}}" bindchange="onDateChange">
         <view class="row day"><image class="small-icon" src="/assets/calendar-days.png" />{{date}}<image class="small-icon" src="/assets/chevron-down.png" /></view>
       </picker>
       <view><text class="number">{{loading || error ? '—' : total}}</text> 千卡</view>
     </view>
-    <view class="panel">
+    <view class="panel" id="logForm">
       <view class="meals row">
         <button wx:for="{{meals}}" wx:key="*this" class="meal {{mealIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onMealChange">{{item}}</button>
       </view>
       <view class="field">
         <text class="label">食物</text>
-        <input class="input" value="{{food}}" placeholder="例如，米饭" bindinput="onFoodInput" />
+        <input class="input" value="{{food}}" placeholder="例如，紫米饭" bindinput="onFoodInput" />
       </view>
       <view class="row pair">
         <view class="grow">
@@ -32,7 +91,6 @@
       </view>
     </view>
     <view class="section">当日明细</view>
-    <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
     <template wx:if="{{loading || error || !logs.length}}" is="status"
       data="{{loading, error, icon: 'salad', empty: '这一天还没有饮食记录'}}" />
     <view wx:else class="panel list">
@@ -41,7 +99,7 @@
         <view class="grow" data-item="{{item}}" bindtap="onEdit" hover-class="pressed">
           <text class="name">{{item.food}}</text>
           <view class="detail">{{item.meal}}　{{item.amount}}</view>
-          <text class="energy">{{item.calories}} 千卡</text>
+          <text class="energy">{{item.calories ? item.calories + ' 千卡' : '未填热量'}}</text>
         </view>
         <button class="remove" aria-label="删除记录" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
       </view>

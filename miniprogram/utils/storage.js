@@ -45,7 +45,7 @@ group('kiwi mango watermelon', 3);
 group('corn', 1, 240);
 group('noodles', 1); // fresh rice noodles, compare fresh pasta (332)
 group('icecream', null, 180);
-group('rice', 1); // early check for cooked rice, only when promptly chilled
+group('rice purple-rice', 1); // early check for cooked rice, only when promptly chilled
 group('cookies', null, 240, 60);
 group('chocolate ketchup chili-sauce', null, null, 365);
 group('starch oyster tea', null, null, 540); // 220, 434, 410

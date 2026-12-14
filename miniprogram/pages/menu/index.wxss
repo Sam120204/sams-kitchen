@@ -1,7 +1,7 @@
 .dinner { padding-bottom: 40rpx; }
 .heading { padding: 24rpx 0 36rpx; }
 .heading .subtitle { margin-top: 10rpx; }
-.pot { width: 154rpx; height: 134rpx; transform: rotate(-8deg); }
+.sam { width: 142rpx; height: 142rpx; }
 .supper {
   position: relative;
   background: #fffdf6;
@@ -92,7 +92,7 @@
 @media (min-aspect-ratio: 3/5) {
   .heading { padding: 16rpx 0 30rpx; }
   .heading .headline { font-size: 46rpx; }
-  .pot { width: 128rpx; height: 110rpx; }
+  .sam { width: 110rpx; height: 110rpx; }
   .plate { width: 174rpx; height: 174rpx; }
   .plates { padding: 4rpx 0 16rpx; }
   .supper .actions { margin-top: 10rpx; }
@@ -103,7 +103,7 @@
 
 .share-cover { position: fixed; left: -1000px; top: 0; width: 375px; height: 300px; pointer-events: none; }
 .invite-head { gap: 20rpx; }
-.invite-pot { width: 120rpx; height: 112rpx; transform: rotate(-8deg); }
+.invite-sam { width: 120rpx; height: 120rpx; }
 .invited .row { padding: 10rpx 20rpx; background: #fffdf6; }
 .invited .row + .row { border-top: 2rpx dashed #ebdcc4; }
 .invited .row:first-child { border-radius: 28rpx 28rpx 0 0; }

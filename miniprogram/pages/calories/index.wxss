@@ -40,3 +40,83 @@
   color: var(--cocoa);
   font-weight: 600;
 }
+.log-head { padding: 24rpx 0; }
+.log-art { width: 146rpx; height: 146rpx; transform: rotate(6deg); }
+.ranges {
+  padding: 8rpx;
+  background: #ede4d4;
+  border-radius: 48rpx;
+  margin-bottom: 22rpx;
+}
+.range {
+  flex: 1;
+  font-size: 26rpx;
+  font-weight: 600;
+  padding: 18rpx 0;
+  border-radius: 40rpx;
+}
+.range.current { background: var(--cocoa); color: white; }
+.trends { padding: 16rpx 32rpx 24rpx; margin-bottom: 26rpx; }
+.period {
+  margin: 0 -16rpx;
+  font-weight: 600;
+  font-size: 28rpx;
+}
+.step { padding: 22rpx; }
+.step[disabled] { opacity: 0.22; }
+.previous, .up { transform: rotate(180deg); }
+.stats { margin: 12rpx 0 30rpx; gap: 16rpx; }
+.stats .grow + .grow { border-left: 2rpx solid var(--line); padding-left: 28rpx; }
+.stats .number { font-size: 42rpx; line-height: 1.4; }
+.stats .grow:first-child .number { color: #516f3f; }
+.unit { font-size: 23rpx; font-weight: 500; }
+.graph { position: relative; height: 198rpx; margin: 0 8rpx 56rpx; }
+.gridlines {
+  height: 100%;
+  background: repeating-linear-gradient(0deg, #eee6d8 0 2rpx, transparent 2rpx 98rpx);
+  border-top: 2rpx solid #eee6d8;
+}
+.columns, .chart-empty { position: absolute; left: 0; top: 0; height: 100%; width: 100%; }
+.chart-empty { text-align: center; line-height: 198rpx; color: var(--muted); font-size: 26rpx; }
+.column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  overflow: visible;
+}
+.bar { background: #afc998; width: 60%; max-width: 52rpx; border-radius: 14rpx 14rpx 0 0; }
+.active .bar { background: #547943; }
+.dense .bar { width: 77%; }
+.empty-bar { min-height: 6rpx; background: #ebdfcb; }
+.tick { position: absolute; top: calc(100% + 8rpx); color: var(--muted); font-size: 23rpx; white-space: nowrap; }
+.active .tick { color: #476d38; font-weight: bold; }
+.legend { color: var(--muted); font-size: 22rpx; margin-bottom: 16rpx; }
+.records, .record {
+  width: 100%;
+  padding: 20rpx 0;
+  font-weight: 600;
+  font-size: 26rpx;
+  border-top: 2rpx solid var(--line);
+}
+.record-list { max-height: 410rpx; }
+.record { font-weight: 400; padding: 20rpx; }
+.record.chosen { background: #eff3df; border-radius: 16rpx; }
+
+.graph.scaled { margin-left: 84rpx; }
+.axis {
+  position: absolute;
+  top: -16rpx;
+  bottom: -16rpx;
+  right: calc(100% + 12rpx);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 21rpx;
+  text-align: right;
+  color: var(--muted);
+}

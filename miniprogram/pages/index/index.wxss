@@ -5,9 +5,8 @@
   padding: 32rpx 0;
 }
 .mascot {
-  width: 97rpx;
-  height: 84rpx;
-  transform: rotate(-8deg);
+  width: 102rpx;
+  height: 102rpx;
   margin-left: 8rpx;
 }
 .paper-button,

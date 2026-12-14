@@ -5,7 +5,7 @@ const HEIGHT = 600;
 const DEFAULT_COVER = '/assets/kitchen-share.png';
 
 function drawCover(ctx, images, items, total) {
-  const { pan, rice, plates } = images;
+  const { sam, rice, plates } = images;
   function box(x, y, width, height, radius, color) {
     ctx.beginPath();
     ctx.moveTo(x + radius, y);
@@ -61,8 +61,8 @@ function drawCover(ctx, images, items, total) {
   for (let x = -90; x < 80; x += 28) ctx.fillRect(x, -22, 14, 44);
   ctx.restore();
 
-  ctx.drawImage(pan, 166, 70, 116, 106);
-  label('Sam 的厨房', 430, 122, 54, '#453224', 320);
+  ctx.drawImage(sam, 158, 58, 126, 126);
+  label('Sam 小厨房', 430, 122, 54, '#453224', 320);
   sparkle(112, 135, 20);
   sparkle(135, 103, 10);
   sparkle(638, 112, 21);
@@ -75,7 +75,7 @@ function drawCover(ctx, images, items, total) {
     ctx.drawImage(plates[index], center - size / 2, 282 - size / 2, size, size);
     label(item.title, center, 431, 40, '#3d2b1d', single ? 604 : 300);
   });
-  const caption = total > 2 ? '共 ' + total + ' 道菜 · 配白米饭' : '白米饭 · 每人一碗';
+  const caption = total > 2 ? '共 ' + total + ' 道菜 · 配紫米饭' : '紫米饭 · 每人一碗';
   ctx.drawImage(rice, 184, 464, 86, 86);
   label(caption, 427, 508, 32, '#4c653c', 320);
 }
@@ -91,12 +91,26 @@ function loadImage(canvas, src) {
 
 async function renderCover(canvas, menuItems) {
   const items = menuItems.slice(0, 2);
-  const [pan, rice, ...plates] = await Promise.all([
-    '/assets/food/pan.png', '/assets/food/rice.png', ...items.map((item) => item.image)
+  const [sam, rice, ...plates] = await Promise.all([
+    '/assets/sam.png', '/assets/food/purple-rice.png', ...items.map((item) => item.image)
   ].map((src) => loadImage(canvas, src)));
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
-  drawCover(canvas.getContext('2d'), { pan, rice, plates }, items, menuItems.length);
+  drawCover(canvas.getContext('2d'), { sam, rice, plates }, items, menuItems.length);
+  return exportCanvas(canvas);
+}
+
+// WeChat's share preview may resolve a package asset as a broken URL.
+// Export a real WeChat temp file, just like the dinner-specific cover.
+async function renderBrandCover(canvas) {
+  const brand = await loadImage(canvas, DEFAULT_COVER);
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  canvas.getContext('2d').drawImage(brand, 0, 0, WIDTH, HEIGHT);
+  return exportCanvas(canvas);
+}
+
+function exportCanvas(canvas) {
   return new Promise((resolve, reject) => {
     wx.canvasToTempFilePath({
       canvas, width: WIDTH, height: HEIGHT, destWidth: WIDTH, destHeight: HEIGHT,
@@ -106,4 +120,16 @@ async function renderCover(canvas, menuItems) {
   });
 }
 
-module.exports = { DEFAULT_COVER, drawCover, renderCover };
+// Fall back to a sandbox file on devices where canvas export is unavailable.
+function copyBrandCover() {
+  try {
+    const fs = wx.getFileSystemManager();
+    const path = wx.env.USER_DATA_PATH + '/sam-kitchen.png';
+    fs.writeFileSync(path, fs.readFileSync(DEFAULT_COVER.slice(1)));
+    return path;
+  } catch (err) {
+    return '';
+  }
+}
+
+module.exports = { copyBrandCover, drawCover, renderBrandCover, renderCover };

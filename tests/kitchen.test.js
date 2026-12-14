@@ -57,16 +57,20 @@ test('reminders use local calendar days and only supported storage conditions', 
   assert.equal(defaultLocation('猪脊骨'), '冷藏');
 });
 
-const rows = { menu: [], recipes: [], shopping_list: [], ingredients: [] };
+const rows = { calorie_logs: [], menu: [], recipes: [], shopping_list: [], ingredients: [] };
 const storage = new Map();
 let offline = false;
 const db = {
+  command: {
+    gte: (start) => ({ and: (end) => (value) => value >= start && value <= end }),
+    lte: (end) => end
+  },
   serverDate: () => new Date(),
   collection(name) {
     let result = rows[name];
     return {
       orderBy() { return this; },
-      where(query) { result = result.filter((row) => Object.keys(query).every((key) => row[key] === query[key])); return this; },
+      where(query) { result = result.filter((row) => Object.keys(query).every((key) => typeof query[key] === 'function' ? query[key](row[key]) : row[key] === query[key])); return this; },
       skip(n) { result = result.slice(n); return this; },
       limit(n) { result = result.slice(0, n); return this; },
       doc(id) { result = result.find((r) => r._id === id); return this; },
@@ -129,7 +133,7 @@ test('dinner is the start page, populated instantly without a pantry comparison'
   assert.equal(config.pages[0], 'pages/menu/index');
   assert.equal(config.tabBar.list[0].pagePath, config.pages[0]);
   const wxml = fs.readFileSync(path.join(__dirname, '../miniprogram/pages/menu/index.wxml'), 'utf8');
-  assert.match(wxml, /白米饭/);
+  assert.match(wxml, /紫米饭/);
   assert.doesNotMatch(wxml, /缺|对照冰箱|还需要|正在加载|午餐/);
   assert.equal(categories.at(-1), '自写');
   const custom = { _id: 'x', title: '我的菜' };
@@ -316,10 +320,25 @@ test('initDb separates duplicate collections from connection failures', async ()
 test('generic forwarding keeps the dinner private, and a button share has a short invitation', async () => {
   const menu = page('menu/index');
   await menu.onShow();
+  const canvas = {
+    createImage: () => ({ set src(value) { this.path = value; this.onload(); } }),
+    getContext: () => ({ drawImage(img) { assert.equal(img.path, '/assets/kitchen-share.png'); } })
+  };
+  menu.createSelectorQuery = () => ({
+    select() { return this; },
+    node(fn) { return { exec: () => fn({ node: canvas }) }; }
+  });
+  wx.canvasToTempFilePath = ({ success }) => success({ tempFilePath: 'wxfile://brand.png' });
+  menu.onReady();
+  const early = menu.onShareAppMessage({ from: 'menu' });
+  assert.equal((await early.promise).imageUrl, 'wxfile://brand.png');
   const generic = menu.onShareAppMessage({ from: 'menu' });
+  assert.equal(generic.imageUrl, 'wxfile://brand.png');
+  menu.onUnload();
+  delete wx.canvasToTempFilePath;
   assert.equal(generic.path, '/pages/menu/index');
-  assert.equal(generic.title, 'Sam 的厨房 · 今晚吃什么？');
-  const png = fs.readFileSync(path.join(__dirname, '../miniprogram', generic.imageUrl));
+  assert.equal(generic.title, 'Sam 小厨房 · 今晚吃什么？');
+  const png = fs.readFileSync(path.join(__dirname, '../miniprogram/assets/kitchen-share.png'));
   assert.equal(png.readUInt32BE(16) * 4, png.readUInt32BE(20) * 5);
   const invite = menu.onShareAppMessage({ from: 'button' });
   assert.equal(invite.title, '今晚一起吃饭吧 🍚');
@@ -330,6 +349,7 @@ test('generic forwarding keeps the dinner private, and a button share has a shor
 test('a quick swap exports the current stickers at 5:4 and never reuses a stale cover', async () => {
   const menu = page('menu/index');
   await menu.onShow();
+  menu.brandUrl = 'wxfile://brand.png';
   const drawn = [];
   const text = [];
   const ctx = new Proxy({
@@ -363,17 +383,80 @@ test('a quick swap exports the current stickers at 5:4 and never reuses a stale 
     menu.data.menuItems = dishes(['cola', 'lettuce', 'taro']);
     menu.prepareCover();
     const fresh = share();
-    assert.equal((await old.promise).imageUrl, '/assets/kitchen-share.png');
+    assert.equal((await old.promise).imageUrl, 'wxfile://brand.png');
     assert.equal((await fresh.promise).imageUrl, 'wxfile://new.png');
     assert.equal(share().imageUrl, 'wxfile://new.png');
     assert.deepEqual(drawn.filter((s) => s.includes('/dishes/')), ['/assets/dishes/cola.png', '/assets/dishes/lettuce.png']);
-    assert.ok(text.includes('可乐鸡腿') && text.includes('豆豉油麦菜') && text.includes('共 3 道菜 · 配白米饭'));
+    assert.ok(text.includes('可乐鸡腿') && text.includes('豆豉油麦菜') && text.includes('共 3 道菜 · 配紫米饭'));
     wx.canvasToTempFilePath = ({ fail }) => fail(Error('unavailable'));
     menu.data.menuItems = dishes(['ribs']);
     menu.prepareCover();
-    assert.equal((await share().promise).imageUrl, '/assets/kitchen-share.png');
+    assert.equal((await share().promise).imageUrl, 'wxfile://brand.png');
   } finally {
     menu.onUnload();
     delete wx.canvasToTempFilePath;
   }
+});
+
+const { periodFor, moveDate, summarize } = require('../miniprogram/utils/calorieTrend');
+
+test('purple rice resolves separately from plain rice and uses cooked-rice storage', () => {
+  assert.equal(sticker('紫米饭'), 'purple-rice');
+  assert.equal(sticker('白米饭'), 'rice');
+  assert.equal(estimate('紫米饭', '冷藏', '2026-12-14'), '2026-12-15');
+});
+
+test('periods handle leap days, calendar weeks, year boundaries and short months', () => {
+  assert.equal(periodFor('2025-01-01', 0).start, '2024-12-30');
+  assert.equal(periodFor('2025-01-01', 0).end, '2025-01-05');
+  assert.equal(periodFor('2024-02-01', 1).end, '2024-02-29');
+  assert.equal(periodFor('2026-01-15', 2).start, '2025-11-01');
+  assert.equal(periodFor('2026-01-15', 3).start, '2025-08-01');
+  assert.equal(periodFor('2026-01-15', 4).start, '2025-02-01');
+  assert.equal(moveDate('2024-03-31', 1, -1), '2024-02-29');
+  assert.equal(moveDate('2024-02-29', 4, 1), '2025-02-28');
+});
+
+test('trend sums multiple meals, distinguishes missing calories and groups months', () => {
+  const records = [
+    { date: '2025-10-31', calories: 999 }, { date: '2025-11-15', calories: '400' },
+    { date: '2025-11-15', calories: 300 }, { date: '2026-01-04', calories: 0 },
+    { date: '2026-01-05', calories: 800 }, { date: '2026-02-01', calories: 100 }
+  ];
+  const result = summarize(records, '2026-01-06', 2);
+  assert.equal(result.average, 750);
+  assert.equal(result.days, 2);
+  assert.equal(result.total, 1500);
+  assert.equal(result.entries.length, 3);
+  assert.deepEqual(result.bars.map((b) => b.value), [700, 0, 800]);
+  assert.equal(result.bars[2].date, '2026-01-05');
+  assert.equal(summarize([], '2024-02-29', 1).bars.length, 29);
+  assert.equal(summarize([], '2026-01-01', 4).average, 0);
+});
+
+test('history paginates, drills into a month and day, and updates after an edit', async () => {
+  storage.clear();
+  rows.calorie_logs = Array.from({ length: 44 }, (_, i) => ({
+    _id: 'cal-' + i, date: i === 43 ? '2024-01-03' : '2024-02-29', calories: 10, food: '紫米饭', meal: '晚餐'
+  }));
+  const calories = page('calories/index');
+  await calories.selectDate('2024-02-29', 4);
+  assert.equal(calories.data.trend.total, 440);
+  assert.equal(calories.data.total, 430);
+  await calories.onBar(event({ index: 10 }));
+  assert.equal(calories.data.rangeIndex, 1);
+  assert.equal(calories.data.date, '2024-01-03');
+  assert.equal(calories.data.total, 10);
+  await calories.onBar(event({ index: 1 }));
+  assert.equal(calories.data.total, 0);
+  await calories.onRecord(event({ date: '2024-01-03' }));
+  calories.setData({ editingId: 'cal-43', food: '紫米饭', calories: '205' });
+  await calories.onSave();
+  assert.equal(calories.data.trend.total, 205);
+  offline = true;
+  try {
+    await calories.retry();
+    assert.equal(calories.data.stale, true);
+    assert.equal(calories.data.total, 205);
+  } finally { offline = false; }
 });

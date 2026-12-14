@@ -1,7 +1,7 @@
 const { recipeCards, categories, filters } = require('../../utils/recipeList');
 const { cachedRecipes, refreshRecipes } = require('../../utils/customRecipes');
 const { writeCache } = require('../../utils/cache');
-const { DEFAULT_COVER, renderCover } = require('../../utils/shareCover');
+const { copyBrandCover, renderBrandCover, renderCover } = require('../../utils/shareCover');
 const { todayStr } = require('../../utils/date');
 const {
   recommend, asItem, cachedDinner, fetchDinner, saveDinner, shareDinner, sharedItems
@@ -46,6 +46,12 @@ Page({
   onReady() {
     this.createSelectorQuery().select('#shareCover').node((result) => {
       this.coverCanvas = result && result.node;
+      if (!this.coverCanvas) return;
+      this.brandTask = renderBrandCover(this.coverCanvas).catch(copyBrandCover).then((url) => {
+        this.brandUrl = url;
+        return url;
+      });
+      this.coverTask = this.brandTask;
       this.prepareCover();
     }).exec();
   },
@@ -211,9 +217,9 @@ Page({
       // Serialize exports so two renders cannot paint the same canvas at once.
       const previous = this.coverTask || Promise.resolve();
       cover.task = previous.then(() => {
-        if (cover !== this.cover || !this.coverCanvas) return DEFAULT_COVER;
+        if (cover !== this.cover || !this.coverCanvas) return this.brandUrl;
         return renderCover(this.coverCanvas, items);
-      }).catch(() => DEFAULT_COVER).then((url) => {
+      }).catch(() => this.brandUrl).then((url) => {
         cover.url = url;
         return url;
       });
@@ -223,17 +229,24 @@ Page({
   },
 
   onShareAppMessage(event) {
-    if (!event || event.from !== 'button') {
-      return { title: 'Sam 的厨房 · 今晚吃什么？', path: '/pages/menu/index', imageUrl: DEFAULT_COVER };
-    }
+    const dinner = event && event.from === 'button';
     const { date, menuItems } = this.data;
-    const message = { ...shareDinner(date, menuItems), imageUrl: DEFAULT_COVER };
-    const cover = this.cover;
-    if (!cover) return message;
-    if (cover.url) return { ...message, imageUrl: cover.url };
-    clearTimeout(this.coverTimer);
-    const promise = this.exportCover(cover, menuItems).then((imageUrl) => ({ ...message, imageUrl }));
-    return { ...message, promise };
+    const message = dinner ? shareDinner(date, menuItems) :
+      { title: 'Sam 小厨房 · 今晚吃什么？', path: '/pages/menu/index' };
+    const cover = dinner && this.cover;
+    const url = (cover && cover.url) || this.brandUrl;
+    if (url) message.imageUrl = url;
+    if (cover && cover.url) return message;
+    if (cover) clearTimeout(this.coverTimer);
+    const task = cover ? this.exportCover(cover, menuItems) : this.brandTask;
+    if (!task) {
+      const fallback = copyBrandCover();
+      if (fallback) message.imageUrl = fallback;
+    } else if (cover || !url) {
+      const promise = task.then((imageUrl) => imageUrl ? { ...message, imageUrl } : message);
+      return { ...message, promise };
+    }
+    return message;
   },
 
   acceptInvite() {

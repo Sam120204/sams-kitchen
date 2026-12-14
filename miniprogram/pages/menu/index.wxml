@@ -6,7 +6,7 @@
       <text class="headline">今晚吃什么</text>
       <view class="subtitle"><image class="small-icon" src="/assets/calendar-days.png" />{{dateLabel}}</view>
     </view>
-    <image class="pot" src="/assets/food/pan.png" aria-hidden="true" />
+    <image class="sam" src="/assets/sam.png" aria-hidden="true" />
   </view>
 
   <view class="panel supper">
@@ -31,8 +31,8 @@
       </view>
     </view>
     <view class="row rice">
-      <image src="/assets/food/rice.png" class="bowl" />
-      <text class="grow">白米饭</text>
+      <image src="/assets/food/purple-rice.png" class="bowl" />
+      <text class="grow">紫米饭</text>
       <text class="hint">每人一碗</text>
     </view>
     <view class="actions">
@@ -79,7 +79,7 @@
     <scroll-view wx:if="{{draft.length}}" scroll-x class="selected" enhanced show-scrollbar="{{false}}">
       <button class="chip" wx:for="{{draft}}" wx:key="recipeId" data-id="{{item.recipeId}}" bindtap="onToggle" aria-label="移除{{item.title}}">{{item.title}} ×</button>
     </scroll-view>
-    <button class="btn" disabled="{{!draft.length}}" bindtap="finishPicker">{{draft.length ? '选好了 · ' + draft.length + ' 道菜配米饭' : '选一道喜欢的菜'}}</button>
+    <button class="btn" disabled="{{!draft.length}}" bindtap="finishPicker">{{draft.length ? '选好了 · ' + draft.length + ' 道菜配紫米饭' : '选一道喜欢的菜'}}</button>
   </view>
 </view>
 
@@ -87,14 +87,14 @@
   <view class="scrim" bindtap="dismissInvite" catchtouchmove="hold"></view>
   <view class="sheet invitation">
     <view class="row invite-head">
-      <image class="invite-pot" src="/assets/food/pan.png" />
+      <image class="invite-sam" src="/assets/sam.png" />
       <view><view class="sheet-title">今晚一起吃饭吧</view><text class="detail">{{dateLabel}} · 晚餐邀请</text></view>
     </view>
     <scroll-view scroll-y class="invited">
       <view class="row" wx:for="{{invite}}" wx:key="recipeId">
         <image class="food" src="{{item.image}}" /><text class="name grow">{{item.title}}</text>
       </view>
-      <view class="row"><image class="food" src="/assets/food/rice.png" /><text class="name grow">白米饭</text><text class="hint">每人一碗</text></view>
+      <view class="row"><image class="food" src="/assets/food/purple-rice.png" /><text class="name grow">紫米饭</text><text class="hint">每人一碗</text></view>
     </scroll-view>
     <view class="actions">
       <button class="btn soft" bindtap="dismissInvite">保留原菜单</button>
