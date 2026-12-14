@@ -2,5 +2,5 @@
   margin-top: 16rpx;
 }
 .link {
-  color: var(--pine);
+  color: var(--cocoa);
 }

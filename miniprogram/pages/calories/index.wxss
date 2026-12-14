@@ -1,6 +1,6 @@
 .total {
   padding: 24rpx;
-  background: var(--pine);
+  background: var(--cocoa);
   color: #fff;
   border-radius: 28rpx;
   margin-bottom: 24rpx;
@@ -8,8 +8,8 @@
   word-break: break-all;
 }
 .day {
-  background: var(--mint);
-  color: var(--pine);
+  background: var(--oat);
+  color: var(--cocoa);
   font-size: 26rpx;
   padding: 20rpx;
   gap: 8rpx;
@@ -20,7 +20,7 @@
   font-size: 44rpx;
 }
 .meals {
-  background: #f2f6ef;
+  background: #f7f3eb;
   padding: 8rpx;
   border-radius: 24rpx;
   margin-bottom: 24rpx;
@@ -32,11 +32,11 @@
   border-radius: 18rpx;
 }
 .meal.active {
-  background: var(--pine);
+  background: var(--cocoa);
   color: white;
   font-weight: 600;
 }
 .energy {
-  color: var(--pine);
+  color: var(--cocoa);
   font-weight: 600;
 }

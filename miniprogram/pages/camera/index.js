@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 
 function defaultEatDate() {
@@ -46,7 +47,7 @@ Page({
       }
       this.setData({
         photo: path,
-        items: items.map((item, index) => ({ ...item, rowId: index }))
+        items: items.map((item, index) => ({ ...item, rowId: index, sticker: sticker(item.name) }))
       });
     } catch (err) {
       wx.showToast({ title: '识别失败', icon: 'none' });
@@ -58,7 +59,7 @@ Page({
   onNameInput(e) {
     const index = Number(e.currentTarget.dataset.index);
     const items = this.data.items.slice();
-    items[index] = { ...items[index], name: e.detail.value };
+    items[index] = { ...items[index], name: e.detail.value, sticker: sticker(e.detail.value) };
     this.setData({ items });
   },
 

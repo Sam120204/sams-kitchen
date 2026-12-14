@@ -6,8 +6,8 @@
   align-items: center;
   justify-content: center;
   height: 352rpx;
-  background: #f1f8ee;
-  border: 3rpx dashed #90b79f;
+  background: #faf7ef;
+  border: 3rpx dashed #dac6a6;
   border-radius: 24rpx;
   margin-bottom: 32rpx;
   overflow: hidden;
@@ -22,12 +22,12 @@
 }
 .capture .btn {
   margin-top: 32rpx;
-  background: var(--mint);
-  color: var(--pine);
+  background: var(--oat);
+  color: var(--cocoa);
 }
 .manual {
   margin-top: 16rpx;
-  color: var(--pine);
+  color: var(--cocoa);
   background: transparent;
 }
 .date {

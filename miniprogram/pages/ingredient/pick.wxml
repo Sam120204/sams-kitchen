@@ -1,0 +1,30 @@
+<view class="wash">
+  <view class="screen">
+    <view class="search-area">
+      <view class="row search">
+        <input class="grow search-input" value="{{query}}" placeholder="搜索食材，例如西红柿" bindinput="onSearch" confirm-type="search" />
+        <button wx:if="{{query}}" class="clear" data-category="{{category}}" bindtap="chooseCategory">清空</button>
+      </view>
+      <scroll-view class="categories" scroll-x enhanced show-scrollbar="{{false}}">
+        <button wx:for="{{categories}}" wx:key="*this" class="category {{!query && category === item ? 'active' : ''}}"
+          data-category="{{item}}" bindtap="chooseCategory">{{item}}</button>
+      </scroll-view>
+    </view>
+    <view wx:if="{{foods.length}}" class="food-grid">
+      <button wx:for="{{foods}}" wx:key="key" class="option" data-name="{{item.name}}" bindtap="chooseFood">
+        <image class="sample" src="/assets/food/{{item.key}}.png" />{{item.name}}
+      </button>
+    </view>
+    <view wx:if="{{!foods.length}}" class="state">
+      <image class="sample" src="/assets/food/jar.png" />
+      <text class="state-title">没有匹配的贴纸</text>
+      <text class="hint">可以直接用这个名字添加食材</text>
+    </view>
+    <view class="custom">
+      <button class="btn" bindtap="chooseFood">
+        <image class="small-icon" src="/assets/add.png" />
+        <text class="custom-label">{{query ? '添加「' + query + '」' : '自己填写食材'}}</text>
+      </button>
+    </view>
+  </view>
+</view>

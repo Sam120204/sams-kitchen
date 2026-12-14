@@ -1,70 +1,75 @@
 const { db, COLLECTIONS } = require('../../utils/db');
 const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
+const { sticker } = require('../../utils/stickers');
+
+function describeFood(item, today) {
+  const days = item.suggestedEatDate ? diffDays(today, item.suggestedEatDate) : NaN;
+  let label = '';
+  if (Number.isFinite(days)) {
+    if (days < 0) label = `已过${-days}天`;
+    else if (days === 0) label = '今天';
+    else if (days === 1) label = '明天';
+    else label = `${days}天`;
+  }
+  return {
+    ...item,
+    sticker: sticker(item.name),
+    label,
+    urgent: days <= 1,
+    countdown: label ? countdownLabel(item.suggestedEatDate) : ''
+  };
+}
 
 Page({
   data: {
-    date: todayStr(),
-    ingredients: [],
+    total: 0,
+    visible: [],
+    filters: ['全部', '优先吃', '近 7 天新增'],
+    selected: 0,
+    listMode: false,
     loading: true,
-    error: '',
-    stats: { added7d: 0, inStock: 0, urgent: 0 }
-  },
-
-  retry() {
-    return this.loadIngredients();
+    error: ''
   },
 
   onShow() {
-    this.setData({ date: todayStr() });
     this.loadIngredients();
   },
 
   onPullDownRefresh() {
-    this.loadIngredients().then(() => wx.stopPullDownRefresh());
+    this.loadIngredients().finally(() => wx.stopPullDownRefresh());
   },
 
   async loadIngredients() {
     this.setData({ loading: true, error: '' });
     try {
-      const res = await db
-        .collection(COLLECTIONS.ingredients)
-        .orderBy('suggestedEatDate', 'asc')
-        .get();
+      const res = await db.collection(COLLECTIONS.ingredients).orderBy('suggestedEatDate', 'asc').get();
       const today = todayStr();
-      const ingredients = res.data.map((item) => ({
-        ...item,
-        urgent: Boolean(item.suggestedEatDate && diffDays(today, item.suggestedEatDate) <= 1),
-        countdown: item.suggestedEatDate ? countdownLabel(item.suggestedEatDate) : ''
-      }));
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      const stats = {
-        added7d: res.data.filter((item) => {
-          const created = item.createdAt ? new Date(item.createdAt) : null;
-          return created && created >= sevenDaysAgo;
-        }).length,
-        inStock: res.data.length,
-        urgent: ingredients.filter((item) => item.urgent).length
-      };
-      this.setData({ ingredients, stats, loading: false });
-    } catch (err) {
+      const weekAgo = new Date();
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      const ingredients = res.data.map((item) => describeFood(item, today));
+      this.groups = [
+        ingredients,
+        ingredients.filter((item) => item.urgent),
+        ingredients.filter((item) => item.createdAt && new Date(item.createdAt) >= weekAgo)
+      ];
       this.setData({
-        loading: false,
-        error: '库存加载失败'
+        total: ingredients.length,
+        counts: this.groups.map((group) => group.length),
+        visible: this.groups[this.data.selected],
+        loading: false
       });
+    } catch (err) {
+      this.setData({ loading: false, error: '冰箱暂时连不上' });
     }
   },
 
-  goAdd() {
-    wx.navigateTo({ url: '/pages/ingredient/edit' });
+  selectGroup(e) {
+    const selected = Number(e.currentTarget.dataset.index);
+    this.setData({ selected, visible: this.groups[selected] });
   },
 
-  goCamera() {
-    wx.navigateTo({ url: '/pages/camera/index' });
-  },
-
-  goShopping() {
-    wx.navigateTo({ url: '/pages/shopping/index' });
+  toggleView() {
+    this.setData({ listMode: !this.data.listMode });
   },
 
   goEdit(e) {

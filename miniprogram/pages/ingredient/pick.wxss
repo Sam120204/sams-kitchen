@@ -1,0 +1,72 @@
+.search-area {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding: 24rpx 0;
+}
+.search {
+  background: white;
+  border: 2rpx solid var(--line);
+  border-radius: 48rpx;
+  padding: 0 32rpx;
+}
+.search-input {
+  height: 92rpx;
+}
+.clear {
+  color: var(--muted);
+  padding: 20rpx 0 20rpx 20rpx;
+  font-size: 26rpx;
+}
+.categories {
+  white-space: nowrap;
+  margin-top: 24rpx;
+}
+.category {
+  display: inline-block;
+  padding: 20rpx 28rpx;
+  background: var(--oat);
+  font-size: 27rpx;
+  border-radius: 44rpx;
+  font-weight: 600;
+  margin-right: 12rpx;
+}
+.category.active {
+  background: var(--cocoa);
+  color: white;
+}
+.food-grid {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 20rpx;
+  padding-bottom: 144rpx;
+}
+.option {
+  width: 25%;
+  padding: 8rpx 0;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.sample {
+  width: 128rpx;
+  height: 128rpx;
+  display: block;
+  margin: 0 auto 8rpx;
+}
+.custom {
+  position: fixed;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+  max-width: 640px;
+  background: linear-gradient(transparent, var(--paper) 18%);
+  padding: 32rpx var(--gutter) calc(24rpx + env(safe-area-inset-bottom));
+}
+.custom-label {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

@@ -36,6 +36,7 @@
       data="{{loading, error, icon: 'salad', empty: '这一天还没有饮食记录'}}" />
     <view wx:else class="panel list">
       <view wx:for="{{logs}}" wx:key="_id" class="entry">
+        <image class="food" src="/assets/food/{{item.sticker}}.png" />
         <view class="grow" data-item="{{item}}" bindtap="onEdit" hover-class="pressed">
           <text class="name">{{item.food}}</text>
           <view class="detail">{{item.meal}}　{{item.amount}}</view>

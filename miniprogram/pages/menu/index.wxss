@@ -1,21 +1,60 @@
-.supper {
-  background: var(--pine);
-  color: white;
+.tools {
+  gap: 12rpx;
+  margin-bottom: 32rpx;
 }
-.supper .detail {
-  color: #e1f3e8;
+.tool {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  border-radius: 44rpx;
+  background: #fff;
+  min-height: 88rpx;
+  box-shadow: 0 4rpx 12rpx #52361814;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.tools .icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+.supper {
+  background: #fff8dc;
+  border: 2rpx solid #eddbb3;
 }
 .supper .tag {
-  background: #fff8dc;
+  background: white;
+  font-weight: 600;
+  font-size: 28rpx;
 }
 .shop {
-  color: var(--pine);
   font-size: 25rpx;
-  background: var(--mint);
+  background: white;
   border-radius: 40rpx;
   padding: 16rpx 24rpx;
   gap: 8rpx;
 }
-.entry .btn {
-  flex-shrink: 0;
+.foods {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 16rpx 0;
+}
+.food-label {
+  width: 25%;
+  text-align: center;
+  padding: 8rpx;
+  font-size: 24rpx;
+  word-break: break-all;
+}
+.missing {
+  opacity: 0.5;
+}
+.needs {
+  color: var(--chili);
+  margin: 0;
+}
+.pick {
+  margin-top: 24rpx;
+  gap: 16rpx;
 }

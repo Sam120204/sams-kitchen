@@ -8,49 +8,32 @@
     "pages/ingredient/edit",
     "pages/recipes/edit",
     "pages/camera/index",
-    "pages/shopping/index"
+    "pages/shopping/index",
+    "pages/ingredient/pick"
   ],
   "window": {
     "navigationBarTitleText": "双人厨房",
-    "navigationBarBackgroundColor": "#E1F3E8",
+    "navigationBarBackgroundColor": "#F8F2E6",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#E1F3E8",
+    "backgroundColor": "#F8F2E6",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#68776E",
-    "selectedColor": "#145B46",
-    "backgroundColor": "#ffffff",
+    "color": "#766d60",
+    "selectedColor": "#372d24",
+    "backgroundColor": "#fffdf8",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "库存",
+        "text": "冰箱",
         "iconPath": "assets/refrigerator.png",
         "selectedIconPath": "assets/refrigerator-on.png"
       },
       {
-        "pagePath": "pages/recipes/index",
-        "text": "菜谱",
-        "iconPath": "assets/book-open.png",
-        "selectedIconPath": "assets/book-open-on.png"
-      },
-      {
         "pagePath": "pages/menu/index",
-        "text": "今晚吃什么",
+        "text": "做饭",
         "iconPath": "assets/cooking-pot.png",
         "selectedIconPath": "assets/cooking-pot-on.png"
-      },
-      {
-        "pagePath": "pages/wishlist/index",
-        "text": "心愿单",
-        "iconPath": "assets/heart.png",
-        "selectedIconPath": "assets/heart-on.png"
-      },
-      {
-        "pagePath": "pages/calories/index",
-        "text": "记录",
-        "iconPath": "assets/chart-pie.png",
-        "selectedIconPath": "assets/chart-pie-on.png"
       }
     ],
     "borderStyle": "white"

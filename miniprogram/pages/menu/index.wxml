@@ -1,38 +1,55 @@
 <import src="../../ui/common.wxml" />
-<view class="wash">
-  <view class="screen">
-    <template is="cover" data="{{title: '今晚吃什么', date, art: 'pot'}}" />
-    <view wx:if="{{!loading && !error}}" class="panel supper">
-      <view class="between">
-        <text class="name">今晚菜单</text>
-        <navigator class="row shop" url="/pages/shopping/index">
-          <image class="small-icon" src="/assets/shopping-basket.png" />购物清单
-        </navigator>
-      </view>
-      <view wx:if="{{menuItems.length}}" class="tags">
-        <text wx:for="{{menuItems}}" wx:key="recipeId" class="tag">{{item.title}}</text>
-      </view>
-      <text wx:else class="detail">还没选菜，选好的菜会出现在这里</text>
+<view class="screen">
+  <template is="cover" data="{{title: '今晚吃什么', date, art: 'food/pan'}}" />
+  <view class="row tools">
+    <navigator class="tool" url="/pages/recipes/index"><image class="icon" src="/assets/book-open.png" />菜谱本</navigator>
+    <navigator class="tool" url="/pages/wishlist/index"><image class="icon" src="/assets/heart.png" />心愿单</navigator>
+    <navigator class="tool" url="/pages/calories/index"><image class="icon" src="/assets/chart-pie.png" />饮食记录</navigator>
+  </view>
+
+  <view wx:if="{{!loading && !error}}" class="panel supper">
+    <view class="between">
+      <text class="name">今晚菜单</text>
+      <navigator class="row shop" url="/pages/shopping/index">
+        <image class="small-icon" src="/assets/shopping-basket.png" />购物清单
+      </navigator>
     </view>
-    <view class="section">从菜谱选菜</view>
-    <template wx:if="{{loading || error || !recipes.length}}" is="status"
-      data="{{loading, error, icon: 'utensils', empty: '还没有可选的菜谱', hint: '添加菜谱后就能对照库存选菜了'}}" />
-    <navigator wx:if="{{!loading && !error && !recipes.length}}" class="btn soft" url="/pages/recipes/edit">添加菜谱</navigator>
-    <view wx:if="{{!loading && !error && recipes.length}}" class="panel list">
-      <view wx:for="{{recipes}}" wx:key="_id" class="entry">
-        <view class="grow" data-id="{{item._id}}" bindtap="goRecipe">
-          <text class="name">{{item.title}}</text>
-          <view class="tags">
-            <text wx:if="{{item.canMake}}" class="tag">食材齐全</text>
-            <text wx:else class="tag warn">还缺 {{item.missing.length}} 样</text>
-            <text wx:if="{{item.urgent}}" class="tag">优先用临期食材</text>
+    <view wx:if="{{menuItems.length}}" class="tags">
+      <text wx:for="{{menuItems}}" wx:key="recipeId" class="tag">{{item.title}}</text>
+    </view>
+    <text wx:else class="detail">从下面选菜，凑一桌晚饭</text>
+  </view>
+  <view class="section">
+    <text>对照冰箱选菜</text>
+    <navigator class="btn small" url="/pages/recipes/edit"><image class="small-icon" src="/assets/add.png" />写菜谱</navigator>
+  </view>
+  <template wx:if="{{loading || error || !recipes.length}}" is="status"
+    data="{{loading, error, icon: 'utensils', empty: '还没有菜谱', hint: '先写下一道菜，就能看到还缺哪些食材'}}" />
+  <block wx:else>
+    <view wx:for="{{recipes}}" wx:key="_id" class="panel">
+      <view data-id="{{item._id}}" bindtap="goRecipe" hover-class="pressed">
+        <view class="between">
+          <text class="name grow">{{item.title}}</text>
+          <image class="small-icon" src="/assets/chevron-right.png" />
+        </view>
+        <view wx:if="{{item.ingredients.length}}" class="foods">
+          <view wx:for="{{item.ingredients}}" wx:for-item="food" wx:key="position" class="food-label">
+            <image class="food {{food.missing ? 'missing' : ''}}" src="/assets/food/{{food.sticker}}.png" />
+            <view>{{food.name}}</view>
           </view>
-          <text wx:if="{{!item.canMake}}" class="detail">还需要{{item.missingText}}</text>
+        </view>
+        <text wx:if="{{item.urgent}}" class="detail">可以用掉临期食材</text>
+      </view>
+      <view class="row pick">
+        <view class="grow">
+          <text wx:if="{{!item.ingredients.length}}" class="hint">菜谱未填写食材</text>
+          <text wx:elif="{{item.canMake}}" class="tag">食材齐全</text>
+          <text wx:else class="detail needs">还需要{{item.missingText}}</text>
         </view>
         <button class="btn small {{item.selected ? 'soft' : ''}}" disabled="{{updating}}" data-id="{{item._id}}" bindtap="onToggle">
           {{item.selected ? '取消选择' : '选这道'}}
         </button>
       </view>
     </view>
-  </view>
+  </block>
 </view>

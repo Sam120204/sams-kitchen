@@ -3,6 +3,7 @@
   <view class="screen form-page">
     <template wx:if="{{loading || error}}" is="status" data="{{loading, error}}" />
     <block wx:else>
+      <image class="preview" src="/assets/food/{{sticker}}.png" aria-hidden="true" />
       <view class="panel">
         <view class="field">
           <text class="label">食材名称</text>

@@ -1,52 +1,83 @@
-<import src="../../ui/common.wxml" />
-<view class="wash">
-  <view class="screen">
-    <template is="cover" data="{{title: '食材库存', date: date, art: 'basket'}}" />
-    <view class="panel stats">
-      <view class="metric">
-        <text class="number">{{loading || error ? '—' : stats.inStock}}</text>
-        <text>当前在库</text>
+<view class="screen pantry">
+  <view class="between mast">
+    <view>
+      <view class="row">
+        <text class="headline">我们的冰箱</text>
+        <image class="mascot" src="/assets/food/tomato.png" aria-hidden="true" />
       </view>
-      <view class="metric">
-        <text class="number urgent">{{loading || error ? '—' : stats.urgent}}</text>
-        <text>临期或已过期</text>
-      </view>
-      <view class="metric">
-        <text class="number">{{loading || error ? '—' : stats.added7d}}</text>
-        <text>近 7 天新增</text>
-      </view>
+      <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{counts[1]}} 样建议优先吃</text>
     </view>
-    <view class="row shortcuts">
-      <button class="shortcut" bindtap="goAdd">
-        <view class="tile primary"><image class="big-icon" src="/assets/add.png" /></view>手动添加
-      </button>
-      <button class="shortcut" bindtap="goCamera">
-        <view class="tile"><image class="big-icon" src="/assets/camera.png" /></view>拍照识别
-      </button>
-      <button class="shortcut" bindtap="goShopping">
-        <view class="tile shopping"><image class="big-icon" src="/assets/shopping-basket.png" /></view>购物清单
-      </button>
-    </view>
-    <view class="section">
-      <text>全部食材</text>
-      <text class="hint">按建议食用日期排序</text>
-    </view>
-    <template wx:if="{{loading || error || !ingredients.length}}" is="status"
-      data="{{loading, error, icon: 'carrot', empty: '冰箱里还没有食材', hint: '手动添加或拍照，记下第一样食材'}}" />
-    <view wx:else class="panel list">
-      <view wx:for="{{ingredients}}" wx:key="_id" class="entry" hover-class="pressed" data-id="{{item._id}}" bindtap="goEdit">
-        <view class="grow">
-          <view class="between">
-            <text class="name grow">{{item.name}}</text>
-            <text class="qty">{{item.quantity}}</text>
-          </view>
-          <view wx:if="{{item.countdown}}" class="tags">
-            <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
-          </view>
-          <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
+    <navigator class="paper-button row" url="/pages/shopping/index">
+      <image class="icon" src="/assets/shopping-basket.png" />买菜
+    </navigator>
+  </view>
+
+  <view wx:if="{{!loading && !error && total}}" class="between filters">
+    <button wx:for="{{filters}}" wx:key="*this" class="filter {{selected === index ? 'selected' : ''}}"
+      data-index="{{index}}" bindtap="selectGroup">{{item}} {{counts[index]}}</button>
+    <button class="switch" aria-label="{{listMode ? '层架视图' : '清单视图'}}" bindtap="toggleView">
+      <image class="icon" src="/assets/{{listMode ? 'layout-grid' : 'list'}}.png" />
+    </button>
+  </view>
+
+  <view wx:if="{{!loading && !error && visible.length && listMode}}" class="panel list">
+    <view wx:for="{{visible}}" wx:key="_id" class="entry" data-id="{{item._id}}" bindtap="goEdit" hover-class="pressed">
+      <image class="food" src="/assets/food/{{item.sticker}}.png" />
+      <view class="grow">
+        <text class="name">{{item.name}}　{{item.quantity}}</text>
+        <view wx:if="{{item.countdown}}" class="tags">
+          <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
         </view>
-        <image class="small-icon" src="/assets/chevron-right.png" />
+        <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
+      </view>
+      <image class="small-icon" src="/assets/chevron-right.png" />
+    </view>
+  </view>
+
+  <view wx:else class="fridge">
+    <view class="shelves">
+      <block wx:if="{{!loading && !error && visible.length}}">
+        <button wx:for="{{visible}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
+          aria-label="{{item.name}} {{item.quantity}} {{item.countdown}}">
+          <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
+          <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
+          <view class="caption">{{item.name}}</view>
+          <view class="amount">{{item.quantity}}</view>
+        </button>
+      </block>
+      <view wx:else class="placeholder">
+        <view class="memo">
+          <view class="tape"></view>
+          <view class="sticker-row">
+            <image class="memo-food" src="/assets/food/milk.png" />
+            <image class="memo-food" src="/assets/food/broccoli.png" />
+            <image class="memo-food" src="/assets/food/eggs.png" />
+          </view>
+          <text wx:if="{{loading}}" class="name">正在打开冰箱…</text>
+          <block wx:elif="{{error}}">
+            <text class="name">{{error}}</text>
+            <text class="detail">请检查云环境和访问权限</text>
+            <button class="btn small" bindtap="loadIngredients">重新加载</button>
+          </block>
+          <block wx:elif="{{!total}}">
+            <text class="name">冰箱还是空的</text>
+            <text class="detail">拍一张小票，或手动添加食材</text>
+          </block>
+          <block wx:else>
+            <text class="name">{{selected === 1 ? '暂时没有要优先吃的食材' : '近 7 天没有新增食材'}}</text>
+            <button class="btn small" data-index="0" bindtap="selectGroup">查看全部</button>
+          </block>
+        </view>
       </view>
     </view>
+  </view>
+
+  <view class="row dock">
+    <navigator class="btn" url="/pages/ingredient/pick">
+      <image class="icon" src="/assets/add.png" />添加食材
+    </navigator>
+    <navigator class="btn camera" url="/pages/camera/index">
+      <image class="icon" src="/assets/camera.png" />拍照识别
+    </navigator>
   </view>
 </view>

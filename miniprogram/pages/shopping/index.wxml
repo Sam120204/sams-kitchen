@@ -21,7 +21,8 @@
       <view wx:for="{{items}}" wx:key="_id" class="entry">
         <view class="row grow" data-item="{{item}}" bindtap="onToggle" aria-role="checkbox" aria-checked="{{item.checked}}">
           <view class="check {{item.checked ? 'on' : ''}}"></view>
-          <text class="name {{item.checked ? 'done' : ''}}">{{item.name}} {{item.quantity}}</text>
+          <image class="food" src="/assets/food/{{item.sticker}}.png" />
+          <text class="name grow {{item.checked ? 'done' : ''}}">{{item.name}} {{item.quantity}}</text>
         </view>
         <button class="remove" aria-label="删除清单项" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
       </view>

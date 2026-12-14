@@ -17,6 +17,7 @@
       <view class="section">核对食材</view>
       <view class="panel">
         <view wx:for="{{items}}" wx:key="rowId" class="row pair">
+          <image class="icon" src="/assets/food/{{item.sticker}}.png" />
           <input class="input" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
           <input class="input" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
           <button class="remove" aria-label="移除食材" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>

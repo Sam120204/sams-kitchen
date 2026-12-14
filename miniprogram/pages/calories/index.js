@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 
@@ -42,7 +43,8 @@ Page({
         .get();
       if (date !== this.data.date) return;
       const total = res.data.reduce((sum, item) => sum + (Number(item.calories) || 0), 0);
-      this.setData({ logs: res.data, total, loading: false });
+      const logs = res.data.map((item) => ({ ...item, sticker: sticker(item.food) }));
+      this.setData({ logs, total, loading: false });
     } catch (err) {
       if (date !== this.data.date) return;
       this.setData({ loading: false, error: '饮食记录加载失败' });

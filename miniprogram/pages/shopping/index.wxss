@@ -7,12 +7,12 @@
   width: 44rpx;
   border-radius: 50%;
   flex-shrink: 0;
-  border: 3rpx solid #789583;
+  border: 3rpx solid #99876d;
   margin-right: 20rpx;
 }
 .check.on {
-  background: var(--pine);
-  border-color: var(--pine);
+  background: var(--cocoa);
+  border-color: var(--cocoa);
 }
 .check.on::after {
   content: "";

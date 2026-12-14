@@ -1,15 +1,18 @@
 page {
-  --ink: #18372d;
-  --pine: #145b46;
-  --mint: #e1f3e8;
-  --paper: #fafbf6;
-  --muted: #596b61;
-  --line: #e3ebe2;
-  --chili: #b63c2b;
+  --ink: #392e25;
+  --cocoa: #403328;
+  --oat: #efe8da;
+  --paper: #f8f2e6;
+  --muted: #6d6054;
+  --line: #ede6d9;
+  --chili: #ad3527;
   --gutter: 36rpx;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: linear-gradient(#c7896a24 1px, transparent 1px),
+    linear-gradient(90deg, #c7896a24 1px, transparent 1px);
+  background-size: 80rpx 80rpx;
   color: var(--ink);
-  font-family: "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-family: "Hiragino Maru Gothic ProN", "PingFang SC", "Noto Sans CJK SC", sans-serif;
   font-size: 28rpx;
   line-height: 1.5;
 }
@@ -35,8 +38,8 @@ button.button-hover,
   opacity: 0.7;
 }
 button.btn[disabled] {
-  background: #dfe8e1;
-  color: #52655b;
+  background: #ede7db;
+  color: #66584a;
 }
 .screen {
   max-width: 640px;
@@ -44,7 +47,13 @@ button.btn[disabled] {
   padding: 0 var(--gutter) calc(56rpx + env(safe-area-inset-bottom));
 }
 .wash {
-  background: linear-gradient(var(--mint) 250rpx, var(--paper) 400rpx);
+  min-height: 100vh;
+  background: var(--paper);
+}
+.food {
+  width: 100rpx;
+  height: 100rpx;
+  flex-shrink: 0;
 }
 .cover,
 .row,
@@ -65,7 +74,7 @@ button.btn[disabled] {
   justify-content: space-between;
 }
 .cover {
-  min-height: 252rpx;
+  min-height: 200rpx;
   padding-bottom: 8rpx;
 }
 .cover-copy {
@@ -75,24 +84,23 @@ button.btn[disabled] {
 .headline {
   display: block;
   font-size: 54rpx;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.25;
   letter-spacing: 1rpx;
 }
 .subtitle {
   margin-top: 16rpx;
-  color: var(--pine);
+  color: var(--cocoa);
   font-size: 25rpx;
   gap: 8rpx;
 }
 .art {
-  width: 356rpx;
-  height: 240rpx;
+  width: 210rpx;
+  height: 176rpx;
   margin-right: -16rpx;
 }
 .icon,
-.small-icon,
-.big-icon {
+.small-icon {
   display: block;
   flex-shrink: 0;
 }
@@ -104,10 +112,6 @@ button.btn[disabled] {
   width: 36rpx;
   height: 36rpx;
 }
-.big-icon {
-  width: 64rpx;
-  height: 64rpx;
-}
 .number {
   font-family: "Avenir Next", "DIN Alternate", sans-serif;
   font-variant-numeric: tabular-nums;
@@ -118,7 +122,7 @@ button.btn[disabled] {
   border: 2rpx solid var(--line);
   border-radius: 32rpx;
   padding: 32rpx;
-  box-shadow: 0 8rpx 24rpx rgba(32, 74, 54, 0.035);
+  box-shadow: 0 8rpx 24rpx rgba(69, 47, 25, 0.06);
 }
 .section {
   margin: 44rpx 0 20rpx;
@@ -146,11 +150,11 @@ button.btn[disabled] {
   gap: 12rpx;
   padding: 20rpx 28rpx;
   min-height: 96rpx;
-  background: var(--pine);
+  background: var(--cocoa);
   color: white;
   font-size: 30rpx;
   font-weight: 600;
-  border-radius: 24rpx;
+  border-radius: 56rpx;
 }
 .btn.small {
   min-height: 80rpx;
@@ -160,8 +164,8 @@ button.btn[disabled] {
 }
 .btn.soft,
 .state-icon {
-  color: var(--pine);
-  background: var(--mint);
+  color: var(--cocoa);
+  background: var(--oat);
 }
 .btn.danger {
   background: transparent;
@@ -200,10 +204,10 @@ button.btn[disabled] {
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  background: var(--pine);
+  background: var(--cocoa);
   box-shadow:
-    -28rpx 0 #8fbda3,
-    28rpx 0 #8fbda3;
+    -28rpx 0 #daa651,
+    28rpx 0 #daa651;
   margin-bottom: 16rpx;
 }
 .list {
@@ -229,10 +233,10 @@ button.btn[disabled] {
 }
 .tag {
   font-size: 24rpx;
-  color: var(--pine);
-  background: #edf7eb;
+  color: var(--cocoa);
+  background: #ffedb6;
   padding: 6rpx 16rpx;
-  border-radius: 12rpx;
+  border-radius: 32rpx;
   word-break: break-all;
 }
 .warn {
@@ -266,9 +270,9 @@ button.btn[disabled] {
 .choice,
 .textarea {
   color: var(--ink);
-  background: #f5f8f3;
+  background: #f9f6ee;
   width: 100%;
-  border: 2rpx solid #e2e9df;
+  border: 2rpx solid #eee8dc;
   padding: 0 24rpx;
   height: 92rpx;
   border-radius: 20rpx;
@@ -276,7 +280,7 @@ button.btn[disabled] {
 }
 .input-placeholder,
 .textarea-placeholder {
-  color: #627067;
+  color: #776959;
 }
 .textarea {
   height: 156rpx;
@@ -310,7 +314,7 @@ button.btn[disabled] {
     padding: 0 20rpx;
   }
   .art {
-    width: 318rpx;
+    width: 182rpx;
   }
   .btn.small {
     padding: 16rpx 20rpx;

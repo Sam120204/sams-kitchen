@@ -10,6 +10,7 @@
       data="{{loading, error, icon: 'notebook-pen', empty: '还没有菜谱', hint: '先记下你们最拿手的一道菜吧'}}" />
     <view wx:else class="panel list">
       <view wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" data-id="{{item._id}}" bindtap="goEdit">
+        <image class="food" src="/assets/food/{{item.sticker}}.png" />
         <view class="grow">
           <text class="name">{{item.title}}</text>
           <view wx:if="{{item.tags && item.tags.length}}" class="tags">

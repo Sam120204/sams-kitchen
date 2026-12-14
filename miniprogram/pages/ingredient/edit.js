@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 
@@ -7,6 +8,7 @@ Page({
     loading: false,
     error: '',
     name: '',
+    sticker: 'jar',
     quantity: '',
     suggestedEatDate: todayStr(),
     packageDate: '',
@@ -19,6 +21,8 @@ Page({
       wx.setNavigationBarTitle({ title: '编辑食材' });
       this.loadIngredient(options.id);
     } else {
+      const name = decodeURIComponent(options.name || '');
+      this.setData({ name, sticker: sticker(name) });
       wx.setNavigationBarTitle({ title: '添加食材' });
     }
   },
@@ -38,6 +42,7 @@ Page({
       }
       this.setData({
         name: item.name || '',
+        sticker: sticker(item.name),
         quantity: item.quantity || '',
         suggestedEatDate: item.suggestedEatDate || todayStr(),
         packageDate: item.packageDate || ''
@@ -50,7 +55,7 @@ Page({
   },
 
   onNameInput(e) {
-    this.setData({ name: e.detail.value });
+    this.setData({ name: e.detail.value, sticker: sticker(e.detail.value) });
   },
 
   onQuantityInput(e) {

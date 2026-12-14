@@ -23,6 +23,7 @@
       data="{{loading, error, icon: 'utensils', empty: '还没许下第一个心愿'}}" />
     <view wx:else class="panel list">
       <view wx:for="{{items}}" wx:key="_id" class="entry">
+        <image class="food" src="/assets/food/{{item.sticker}}.png" />
         <view class="grow" data-item="{{item}}" bindtap="onEdit" hover-class="pressed">
           <text class="name">{{item.title}}</text>
           <text wx:if="{{item.note}}" class="detail">{{item.note}}</text>

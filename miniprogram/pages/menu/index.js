@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { matchStock, usesUrgentIngredient } = require('../../utils/match');
@@ -39,7 +40,12 @@ Page({
         const missing = matchStock(r, stock);
         return {
           ...r,
-          missing,
+          ingredients: (r.ingredients || []).map((item, position) => ({
+            ...item,
+            position,
+            sticker: sticker(item.name),
+            missing: missing.includes(item.name)
+          })),
           missingText: missing.join('、'),
           canMake: missing.length === 0,
           urgent: usesUrgentIngredient(r, stock),

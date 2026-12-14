@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS } = require('../../utils/db');
 
 Page({
@@ -26,10 +27,10 @@ Page({
         .collection(COLLECTIONS.recipes)
         .orderBy('updatedAt', 'desc')
         .get();
-      const recipes = res.data.map((recipe) => ({
-        ...recipe,
-        summary: (recipe.ingredients || []).map((item) => item.name).filter(Boolean).join('、')
-      }));
+      const recipes = res.data.map((recipe) => {
+        const names = (recipe.ingredients || []).map((item) => item.name).filter(Boolean);
+        return { ...recipe, sticker: sticker(names[0] || recipe.title), summary: names.join('、') };
+      });
       this.setData({ recipes, loading: false });
     } catch (err) {
       this.setData({

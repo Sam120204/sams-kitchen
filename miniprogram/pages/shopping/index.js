@@ -1,3 +1,4 @@
+const { sticker } = require('../../utils/stickers');
 const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { matchStock } = require('../../utils/match');
@@ -33,7 +34,8 @@ Page({
         .orderBy('createdAt', 'desc')
         .get();
       const bought = res.data.filter((item) => item.checked).length;
-      this.setData({ items: res.data, bought, loading: false });
+      const items = res.data.map((item) => ({ ...item, sticker: sticker(item.name) }));
+      this.setData({ items, bought, loading: false });
     } catch (err) {
       this.setData({ loading: false, error: '购物清单加载失败' });
     }
