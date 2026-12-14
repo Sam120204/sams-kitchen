@@ -1,0 +1,5 @@
+.tip {
+  margin-top: 120rpx;
+  text-align: center;
+  color: #999;
+}

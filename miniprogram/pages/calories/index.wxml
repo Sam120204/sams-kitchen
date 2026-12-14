@@ -1,0 +1,37 @@
+<view class="container">
+  <view class="card form">
+    <view class="row">
+      <picker mode="date" value="{{date}}" bindchange="onDateChange">
+        <view class="picker date">{{date}}</view>
+      </picker>
+      <picker mode="selector" range="{{meals}}" value="{{mealIndex}}" bindchange="onMealChange">
+        <view class="picker meal">{{meals[mealIndex]}}</view>
+      </picker>
+    </view>
+    <input class="input" value="{{food}}" placeholder="食物，例如：米饭一碗" bindinput="onFoodInput" />
+    <input class="input" value="{{amount}}" placeholder="分量，例如：1 碗 / 200g" bindinput="onAmountInput" />
+    <input class="input" type="number" value="{{calories}}" placeholder="估算热量（kcal）" bindinput="onCaloriesInput" />
+    <view class="form-actions">
+      <button wx:if="{{editingId}}" class="mini-btn ghost" bindtap="onCancelEdit">取消</button>
+      <button class="mini-btn primary" loading="{{saving}}" bindtap="onSave">{{editingId ? '保存修改' : '记录'}}</button>
+    </view>
+  </view>
+
+  <view class="total card">今日已记录：{{total}} kcal</view>
+
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{logs.length === 0}}" class="tip">这一天还没有记录</view>
+  <view wx:else>
+    <view wx:for="{{logs}}" wx:key="_id" class="card item" data-item="{{item}}" bindtap="onEdit">
+      <view class="item-main">
+        <text class="meal-tag">{{item.meal}}</text>
+        <text class="food">{{item.food}}</text>
+        <text class="del" data-id="{{item._id}}" catchtap="onDelete">删除</text>
+      </view>
+      <view class="item-sub">
+        <text wx:if="{{item.amount}}">{{item.amount}}</text>
+        <text class="kcal">{{item.calories}} kcal</text>
+      </view>
+    </view>
+  </view>
+</view>
