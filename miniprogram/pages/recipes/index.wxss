@@ -1,5 +1,57 @@
+.container {
+  padding: 24rpx;
+  padding-bottom: 140rpx;
+}
+
 .tip {
   margin-top: 120rpx;
   text-align: center;
   color: #999;
+}
+
+.tip.error {
+  color: #d73a4a;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.title {
+  font-weight: 500;
+  font-size: 30rpx;
+}
+
+.tags {
+  margin-top: 8rpx;
+}
+
+.tag {
+  display: inline-block;
+  background: #e8f9f0;
+  color: #07c160;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+  font-size: 22rpx;
+  margin-right: 8rpx;
+}
+
+.link {
+  display: block;
+  margin-top: 8rpx;
+  color: #576b95;
+  font-size: 24rpx;
+  word-break: break-all;
+}
+
+.add-btn {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 40rpx;
+  background: #07c160;
+  color: #fff;
 }

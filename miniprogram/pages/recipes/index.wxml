@@ -1,1 +1,15 @@
-<view class="tip">菜谱功能开发中</view>
+<view class="container">
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{error}}" class="tip error">{{error}}</view>
+  <view wx:elif="{{recipes.length === 0}}" class="tip">还没有菜谱，点击下方按钮添加第一条</view>
+  <view wx:else>
+    <view wx:for="{{recipes}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goEdit">
+      <text class="title">{{item.title}}</text>
+      <view wx:if="{{item.tags && item.tags.length}}" class="tags">
+        <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+      </view>
+      <text wx:if="{{item.refLink}}" class="link">参考：{{item.refLink}}</text>
+    </view>
+  </view>
+  <button class="add-btn" bindtap="goAdd">添加菜谱</button>
+</view>
