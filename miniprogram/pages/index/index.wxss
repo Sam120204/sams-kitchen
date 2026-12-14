@@ -1,106 +1,53 @@
-.container {
-  padding: 24rpx;
-  padding-bottom: 280rpx;
-}
-
-.tip {
-  margin-top: 120rpx;
-  text-align: center;
-  color: #86909c;
-}
-
-.tip.error {
-  color: #1f2329;
-  font-weight: 500;
-}
-
-.card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
-}
-
 .stats {
   display: flex;
-  justify-content: space-around;
-  padding: 20rpx 24rpx;
+  padding: 28rpx 0;
 }
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.metric {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted);
 }
-
-.stat-num {
-  font-size: 36rpx;
+.metric + .metric {
+  border-left: 2rpx solid var(--line);
+}
+.metric .number {
+  display: block;
+  color: var(--pine);
+  font-size: 52rpx;
+  line-height: 1.2;
+  margin-bottom: 8rpx;
+}
+.metric .urgent {
+  color: var(--chili);
+}
+.shortcuts {
+  margin: 36rpx 0 48rpx;
+}
+.shortcut {
+  flex: 1;
+  font-size: 27rpx;
   font-weight: 600;
 }
-
-.stat-num.em {
-  color: #07c160;
-}
-
-.stat-label {
-  margin-top: 4rpx;
-  font-size: 22rpx;
-  color: #86909c;
-}
-
-.card-main {
+.tile {
+  width: 108rpx;
+  height: 108rpx;
+  margin: 0 auto 16rpx;
+  border-radius: 36rpx;
+  background: var(--mint);
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
 }
-
-.name {
-  font-weight: 500;
+.tile.primary {
+  background: var(--pine);
 }
-
+.tile.shopping {
+  background: #ffe6b8;
+}
 .qty {
-  color: #86909c;
-}
-
-.card-sub {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8rpx;
-}
-
-.countdown {
-  color: #4e5969;
-}
-
-.package {
-  color: #a9b0ba;
-  font-size: 24rpx;
-}
-
-.add-btn {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 240rpx;
-  background: #07c160;
-  color: #fff;
-}
-
-.camera-btn {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 140rpx;
-  background: #fff;
-  color: #4e5969;
-  border: 1rpx solid #dcdfe3;
-}
-
-.list-btn {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 40rpx;
-  background: #fff;
-  color: #4e5969;
-  border: 1rpx solid #dcdfe3;
+  max-width: 44%;
+  color: var(--muted);
+  margin-left: 16rpx;
+  word-break: break-all;
 }

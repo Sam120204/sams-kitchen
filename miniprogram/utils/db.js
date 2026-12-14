@@ -10,4 +10,11 @@ const COLLECTIONS = {
   members: 'members'
 };
 
-module.exports = { db, COLLECTIONS };
+// A date without a menu is valid. Let failed reads reach the page's retry state.
+async function getMenuItems(date) {
+  const result = await db.collection(COLLECTIONS.menu).where({ _id: date }).get();
+  const menu = result.data[0];
+  return (menu && menu.items) || [];
+}
+
+module.exports = { db, COLLECTIONS, getMenuItems };

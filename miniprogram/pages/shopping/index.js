@@ -1,4 +1,4 @@
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { matchStock } = require('../../utils/match');
 
@@ -6,8 +6,15 @@ Page({
   data: {
     name: '',
     items: [],
+    bought: 0,
+    generating: false,
+    error: '',
     loading: true,
     saving: false
+  },
+
+  retry() {
+    return this.loadItems();
   },
 
   onShow() {
@@ -19,16 +26,16 @@ Page({
   },
 
   async loadItems() {
-    this.setData({ loading: true });
+    this.setData({ loading: true, error: '' });
     try {
       const res = await db
         .collection(COLLECTIONS.shoppingList)
         .orderBy('createdAt', 'desc')
         .get();
-      this.setData({ items: res.data, loading: false });
+      const bought = res.data.filter((item) => item.checked).length;
+      this.setData({ items: res.data, bought, loading: false });
     } catch (err) {
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      this.setData({ loading: false, error: '购物清单加载失败' });
     }
   },
 
@@ -69,19 +76,20 @@ Page({
   },
 
   async onGenerateFromMenu() {
+    if (this.data.generating) return;
+    this.setData({ generating: true });
     try {
       const date = todayStr();
-      const [menuRes, recipeRes, stockRes, listRes] = await Promise.all([
-        db.collection(COLLECTIONS.menu).doc(date).get().catch(() => ({ data: [] })),
+      const [menuItems, recipeRes, stockRes, listRes] = await Promise.all([
+        getMenuItems(date),
         db.collection(COLLECTIONS.recipes).get(),
         db.collection(COLLECTIONS.ingredients).get(),
         db.collection(COLLECTIONS.shoppingList).get()
       ]);
-      const menuDoc = menuRes.data[0] || { items: [] };
       const stock = stockRes.data;
       const existing = new Set(listRes.data.map((i) => i.name.trim().toLowerCase()));
       const missing = new Set();
-      for (const m of menuDoc.items || []) {
+      for (const m of menuItems) {
         const recipe = recipeRes.data.find((r) => r._id === m.recipeId);
         if (!recipe) continue;
         for (const name of matchStock(recipe, stock)) {
@@ -103,6 +111,8 @@ Page({
       await this.loadItems();
     } catch (err) {
       wx.showToast({ title: '生成失败', icon: 'none' });
+    } finally {
+      this.setData({ generating: false });
     }
   },
 

@@ -14,28 +14,38 @@ Page({
     editingId: '',
     logs: [],
     total: 0,
+    error: '',
     loading: true,
     saving: false
+  },
+
+  retry() {
+    return this.loadLogs();
   },
 
   onShow() {
     this.loadLogs();
   },
 
+  onPullDownRefresh() {
+    this.loadLogs().finally(() => wx.stopPullDownRefresh());
+  },
+
   async loadLogs() {
-    this.setData({ loading: true });
+    const date = this.data.date;
+    this.setData({ loading: true, error: '' });
     try {
-      const _ = db.command;
       const res = await db
         .collection(COLLECTIONS.calorieLogs)
-        .where({ date: this.data.date })
+        .where({ date })
         .orderBy('createdAt', 'asc')
         .get();
+      if (date !== this.data.date) return;
       const total = res.data.reduce((sum, item) => sum + (Number(item.calories) || 0), 0);
       this.setData({ logs: res.data, total, loading: false });
     } catch (err) {
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      if (date !== this.data.date) return;
+      this.setData({ loading: false, error: '饮食记录加载失败' });
     }
   },
 
@@ -45,7 +55,7 @@ Page({
   },
 
   onMealChange(e) {
-    this.setData({ mealIndex: Number(e.detail.value) });
+    this.setData({ mealIndex: Number(e.currentTarget.dataset.index) });
   },
 
   onFoodInput(e) {

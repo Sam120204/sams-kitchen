@@ -7,8 +7,13 @@ Page({
     note: '',
     editingId: '',
     items: [],
+    error: '',
     loading: true,
     saving: false
+  },
+
+  retry() {
+    return this.loadItems();
   },
 
   onShow() {
@@ -20,7 +25,7 @@ Page({
   },
 
   async loadItems() {
-    this.setData({ loading: true });
+    this.setData({ loading: true, error: '' });
     try {
       const res = await db
         .collection(COLLECTIONS.wishlist)
@@ -28,8 +33,7 @@ Page({
         .get();
       this.setData({ items: res.data, loading: false });
     } catch (err) {
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
+      this.setData({ loading: false, error: '心愿单加载失败' });
     }
   },
 

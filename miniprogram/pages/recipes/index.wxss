@@ -1,58 +1,6 @@
-.container {
-  padding: 24rpx;
-  padding-bottom: 140rpx;
-}
-
-.tip {
-  margin-top: 120rpx;
-  text-align: center;
-  color: #86909c;
-}
-
-.tip.error {
-  color: #1f2329;
-  font-weight: 500;
-}
-
-.card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
-}
-
-.title {
-  font-weight: 500;
-  font-size: 30rpx;
-}
-
-.tags {
-  margin-top: 8rpx;
-}
-
-.tag {
-  display: inline-block;
-  background: #f2f3f5;
-  color: #4e5969;
-  border-radius: 8rpx;
-  padding: 4rpx 12rpx;
-  font-size: 22rpx;
-  margin-right: 8rpx;
-}
-
-.link {
-  display: block;
-  margin-top: 8rpx;
-  color: #86909c;
-  font-size: 24rpx;
-  word-break: break-all;
-}
-
-.add-btn {
-  position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 40rpx;
-  background: #07c160;
-  color: #fff;
+.reference {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pine);
 }

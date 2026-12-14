@@ -12,20 +12,48 @@
   ],
   "window": {
     "navigationBarTitleText": "双人厨房",
-    "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTextStyle": "black"
+    "navigationBarBackgroundColor": "#E1F3E8",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#E1F3E8",
+    "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#07c160",
+    "color": "#68776E",
+    "selectedColor": "#145B46",
     "backgroundColor": "#ffffff",
     "list": [
-      { "pagePath": "pages/index/index", "text": "库存" },
-      { "pagePath": "pages/recipes/index", "text": "菜谱" },
-      { "pagePath": "pages/menu/index", "text": "今晚吃什么" },
-      { "pagePath": "pages/wishlist/index", "text": "心愿单" },
-      { "pagePath": "pages/calories/index", "text": "记录" }
-    ]
+      {
+        "pagePath": "pages/index/index",
+        "text": "库存",
+        "iconPath": "assets/refrigerator.png",
+        "selectedIconPath": "assets/refrigerator-on.png"
+      },
+      {
+        "pagePath": "pages/recipes/index",
+        "text": "菜谱",
+        "iconPath": "assets/book-open.png",
+        "selectedIconPath": "assets/book-open-on.png"
+      },
+      {
+        "pagePath": "pages/menu/index",
+        "text": "今晚吃什么",
+        "iconPath": "assets/cooking-pot.png",
+        "selectedIconPath": "assets/cooking-pot-on.png"
+      },
+      {
+        "pagePath": "pages/wishlist/index",
+        "text": "心愿单",
+        "iconPath": "assets/heart.png",
+        "selectedIconPath": "assets/heart-on.png"
+      },
+      {
+        "pagePath": "pages/calories/index",
+        "text": "记录",
+        "iconPath": "assets/chart-pie.png",
+        "selectedIconPath": "assets/chart-pie-on.png"
+      }
+    ],
+    "borderStyle": "white"
   },
   "sitemapLocation": "sitemap.json"
 }

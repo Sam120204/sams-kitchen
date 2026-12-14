@@ -1,5 +1,4 @@
 const { db, COLLECTIONS } = require('../../utils/db');
-const { todayStr } = require('../../utils/date');
 
 function defaultEatDate() {
   const d = new Date();
@@ -13,6 +12,7 @@ function defaultEatDate() {
 Page({
   data: {
     suggestedEatDate: defaultEatDate(),
+    photo: '',
     items: [],
     recognizing: false,
     confirming: false
@@ -44,7 +44,10 @@ Page({
       if (items.length === 0) {
         wx.showToast({ title: '没识别出食材，可手动添加', icon: 'none' });
       }
-      this.setData({ items });
+      this.setData({
+        photo: path,
+        items: items.map((item, index) => ({ ...item, rowId: index }))
+      });
     } catch (err) {
       wx.showToast({ title: '识别失败', icon: 'none' });
     } finally {

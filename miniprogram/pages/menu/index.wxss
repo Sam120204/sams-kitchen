@@ -1,96 +1,21 @@
-.container {
-  padding: 24rpx;
+.supper {
+  background: var(--pine);
+  color: white;
 }
-
-.card {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
+.supper .detail {
+  color: #e1f3e8;
 }
-
-.today-title {
-  font-weight: 500;
+.supper .tag {
+  background: #fff8dc;
 }
-
-.today-empty {
-  margin-top: 8rpx;
-  color: #86909c;
-  font-size: 26rpx;
-}
-
-.today-item {
-  display: inline-block;
-  margin: 8rpx 12rpx 0 0;
-  background: #e8f7ef;
-  color: #07c160;
-  border-radius: 8rpx;
-  padding: 6rpx 16rpx;
-  font-size: 26rpx;
-}
-
-.tip {
-  margin-top: 80rpx;
-  text-align: center;
-  color: #86909c;
-}
-
-.tip.error {
-  color: #1f2329;
-  font-weight: 500;
-}
-
-.recipe-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.title {
-  font-weight: 500;
-  font-size: 30rpx;
-}
-
-.badges {
-  display: flex;
+.shop {
+  color: var(--pine);
+  font-size: 25rpx;
+  background: var(--mint);
+  border-radius: 40rpx;
+  padding: 16rpx 24rpx;
   gap: 8rpx;
 }
-
-.badge {
-  border-radius: 8rpx;
-  padding: 4rpx 12rpx;
-  font-size: 22rpx;
-}
-
-.badge.ok {
-  background: #e8f7ef;
-  color: #07c160;
-}
-
-.badge.miss {
-  background: #f2f3f5;
-  color: #4e5969;
-}
-
-.badge.urgent {
-  background: #1f2329;
-  color: #fff;
-}
-
-.missing {
-  margin-top: 8rpx;
-  color: #86909c;
-  font-size: 24rpx;
-}
-
-.pick-btn {
-  margin-top: 16rpx;
-  background: #07c160;
-  color: #fff;
-  font-size: 26rpx;
-}
-
-.pick-btn.picked {
-  background: #f2f3f5;
-  color: #4e5969;
+.entry .btn {
+  flex-shrink: 0;
 }

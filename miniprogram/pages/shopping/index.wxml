@@ -1,19 +1,30 @@
-<view class="container">
-  <view class="card form">
-    <input class="input" value="{{name}}" placeholder="手动添加食材" bindinput="onNameInput" />
-    <view class="form-actions">
-      <button class="mini-btn ghost" bindtap="onGenerateFromMenu">从今晚菜单缺失食材生成</button>
-      <button class="mini-btn primary" loading="{{saving}}" bindtap="onAdd">添加</button>
+<import src="../../ui/common.wxml" />
+<view class="wash">
+  <view class="screen">
+    <template is="cover" data="{{title: '买菜计划', subtitle: '买到一件，勾掉一件', art: 'bag'}}" />
+    <view class="panel">
+      <view class="row pair">
+        <input class="input" value="{{name}}" aria-label="食材名称" placeholder="还要买点什么？" bindinput="onNameInput" />
+        <button class="btn" loading="{{saving}}" disabled="{{saving || generating}}" bindtap="onAdd">添加</button>
+      </view>
+      <button class="btn soft" loading="{{generating}}" disabled="{{generating || saving}}" bindtap="onGenerateFromMenu">
+        <image class="icon" src="/assets/cooking-pot-on.png" />从今晚菜单补齐缺少的食材
+      </button>
     </view>
-  </view>
-
-  <view wx:if="{{loading}}" class="tip">加载中…</view>
-  <view wx:elif="{{items.length === 0}}" class="tip">清单是空的</view>
-  <view wx:else>
-    <view wx:for="{{items}}" wx:key="_id" class="card item" data-item="{{item}}" bindtap="onToggle">
-      <text class="check {{item.checked ? 'on' : ''}}">{{item.checked ? '✓' : ''}}</text>
-      <text class="name {{item.checked ? 'done' : ''}}">{{item.name}}</text>
-      <text class="del" data-id="{{item._id}}" catchtap="onDelete">删除</text>
+    <view class="section">
+      <text>采购清单</text>
+      <text wx:if="{{!loading && !error && items.length}}" class="hint">已买 {{bought}} / {{items.length}}</text>
+    </view>
+    <template wx:if="{{loading || error || !items.length}}" is="status"
+      data="{{loading, error, icon: 'shopping-bag', empty: '清单还是空的', hint: '手动添加，或从今晚菜单生成'}}" />
+    <view wx:else class="panel list">
+      <view wx:for="{{items}}" wx:key="_id" class="entry">
+        <view class="row grow" data-item="{{item}}" bindtap="onToggle" aria-role="checkbox" aria-checked="{{item.checked}}">
+          <view class="check {{item.checked ? 'on' : ''}}"></view>
+          <text class="name {{item.checked ? 'done' : ''}}">{{item.name}} {{item.quantity}}</text>
+        </view>
+        <button class="remove" aria-label="删除清单项" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
+      </view>
     </view>
   </view>
 </view>

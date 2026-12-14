@@ -1,4 +1,4 @@
-const { db, COLLECTIONS } = require('../../utils/db');
+const { db, COLLECTIONS, getMenuItems } = require('../../utils/db');
 const { todayStr } = require('../../utils/date');
 const { matchStock, usesUrgentIngredient } = require('../../utils/match');
 
@@ -7,11 +7,17 @@ Page({
     date: todayStr(),
     recipes: [],
     menuItems: [],
+    updating: false,
     loading: true,
     error: ''
   },
 
+  retry() {
+    return this.loadAll();
+  },
+
   onShow() {
+    this.setData({ date: todayStr() });
     this.loadAll();
   },
 
@@ -22,19 +28,19 @@ Page({
   async loadAll() {
     this.setData({ loading: true, error: '' });
     try {
-      const [recipeRes, stockRes, menuRes] = await Promise.all([
+      const [recipeRes, stockRes, menuItems] = await Promise.all([
         db.collection(COLLECTIONS.recipes).orderBy('updatedAt', 'desc').get(),
         db.collection(COLLECTIONS.ingredients).get(),
-        db.collection(COLLECTIONS.menu).doc(this.data.date).get().catch(() => ({ data: [] }))
+        getMenuItems(this.data.date)
       ]);
       const stock = stockRes.data;
-      const menuDoc = menuRes.data[0] || { items: [] };
-      const selectedIds = new Set((menuDoc.items || []).map((i) => i.recipeId));
+      const selectedIds = new Set(menuItems.map((i) => i.recipeId));
       const recipes = recipeRes.data.map((r) => {
         const missing = matchStock(r, stock);
         return {
           ...r,
           missing,
+          missingText: missing.join('、'),
           canMake: missing.length === 0,
           urgent: usesUrgentIngredient(r, stock),
           selected: selectedIds.has(r._id)
@@ -42,13 +48,13 @@ Page({
       });
       this.setData({
         recipes,
-        menuItems: menuDoc.items || [],
+        menuItems,
         loading: false
       });
     } catch (err) {
       this.setData({
         loading: false,
-        error: '加载失败，请检查云开发环境配置与成员权限'
+        error: '菜单加载失败'
       });
     }
   },
@@ -56,7 +62,8 @@ Page({
   async onToggle(e) {
     const id = e.currentTarget.dataset.id;
     const recipe = this.data.recipes.find((r) => r._id === id);
-    if (!recipe) return;
+    if (!recipe || this.data.updating) return;
+    this.setData({ updating: true });
     const items = this.data.menuItems.filter((i) => i.recipeId !== id);
     if (!recipe.selected) {
       items.push({ recipeId: id, title: recipe.title });
@@ -72,6 +79,8 @@ Page({
       await this.loadAll();
     } catch (err) {
       wx.showToast({ title: '操作失败', icon: 'none' });
+    } finally {
+      this.setData({ updating: false });
     }
   },
 

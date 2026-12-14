@@ -1,11 +1,19 @@
 const { db, COLLECTIONS } = require('../../utils/db');
 
+let nextRowId = 0;
+
+function ingredientRow(item = {}) {
+  return { name: item.name || '', quantity: item.quantity || '', rowId: nextRowId++ };
+}
+
 Page({
   data: {
     id: '',
+    loading: false,
+    error: '',
     title: '',
     tagsText: '',
-    ingredients: [{ name: '', quantity: '' }],
+    ingredients: [ingredientRow()],
     seasonings: '',
     steps: '',
     notes: '',
@@ -23,23 +31,34 @@ Page({
     }
   },
 
+  retry() {
+    return this.loadRecipe(this.data.id);
+  },
+
   async loadRecipe(id) {
+    this.setData({ loading: true, error: '' });
     try {
       const res = await db.collection(COLLECTIONS.recipes).doc(id).get();
-      const item = res.data[0] || {};
+      const item = Array.isArray(res.data) ? res.data[0] : res.data;
+      if (!item) {
+        this.setData({ error: '找不到这条记录' });
+        return;
+      }
       this.setData({
         title: item.title || '',
         tagsText: (item.tags || []).join('、'),
         ingredients: item.ingredients && item.ingredients.length
-          ? item.ingredients
-          : [{ name: '', quantity: '' }],
+          ? item.ingredients.map(ingredientRow)
+          : [ingredientRow()],
         seasonings: item.seasonings || '',
         steps: item.steps || '',
         notes: item.notes || '',
         refLink: item.refLink || ''
       });
     } catch (err) {
-      wx.showToast({ title: '菜谱加载失败', icon: 'none' });
+      this.setData({ error: '菜谱加载失败' });
+    } finally {
+      this.setData({ loading: false });
     }
   },
 
@@ -66,14 +85,14 @@ Page({
   },
 
   onAddIngredient() {
-    this.setData({ ingredients: [...this.data.ingredients, { name: '', quantity: '' }] });
+    this.setData({ ingredients: [...this.data.ingredients, ingredientRow()] });
   },
 
   onRemoveIngredient(e) {
     const index = Number(e.currentTarget.dataset.index);
     const ingredients = this.data.ingredients.slice();
     ingredients.splice(index, 1);
-    if (ingredients.length === 0) ingredients.push({ name: '', quantity: '' });
+    if (ingredients.length === 0) ingredients.push(ingredientRow());
     this.setData({ ingredients });
   },
 

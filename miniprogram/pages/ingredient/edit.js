@@ -4,6 +4,8 @@ const { todayStr } = require('../../utils/date');
 Page({
   data: {
     id: '',
+    loading: false,
+    error: '',
     name: '',
     quantity: '',
     suggestedEatDate: todayStr(),
@@ -21,10 +23,19 @@ Page({
     }
   },
 
+  retry() {
+    return this.loadIngredient(this.data.id);
+  },
+
   async loadIngredient(id) {
+    this.setData({ loading: true, error: '' });
     try {
       const res = await db.collection(COLLECTIONS.ingredients).doc(id).get();
-      const item = res.data[0] || {};
+      const item = Array.isArray(res.data) ? res.data[0] : res.data;
+      if (!item) {
+        this.setData({ error: '找不到这条记录' });
+        return;
+      }
       this.setData({
         name: item.name || '',
         quantity: item.quantity || '',
@@ -32,7 +43,9 @@ Page({
         packageDate: item.packageDate || ''
       });
     } catch (err) {
-      wx.showToast({ title: '食材加载失败', icon: 'none' });
+      this.setData({ error: '食材加载失败' });
+    } finally {
+      this.setData({ loading: false });
     }
   },
 

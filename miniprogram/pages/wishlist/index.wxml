@@ -1,24 +1,35 @@
-<view class="container">
-  <view class="form card">
-    <input class="input" value="{{title}}" placeholder="想吃的菜 / 想学的菜" bindinput="onTitleInput" />
-    <input class="input" value="{{refLink}}" placeholder="参考链接（可选，如小红书）" bindinput="onLinkInput" />
-    <input class="input" value="{{note}}" placeholder="备注（可选）" bindinput="onNoteInput" />
-    <view class="form-actions">
-      <button wx:if="{{editingId}}" class="mini-btn ghost" bindtap="onCancelEdit">取消</button>
-      <button class="mini-btn primary" loading="{{saving}}" bindtap="onSave">{{editingId ? '保存修改' : '加入心愿单'}}</button>
-    </view>
-  </view>
-
-  <view wx:if="{{loading}}" class="tip">加载中…</view>
-  <view wx:elif="{{items.length === 0}}" class="tip">心愿单是空的，先加一个想吃的菜吧</view>
-  <view wx:else>
-    <view wx:for="{{items}}" wx:key="_id" class="card item" data-item="{{item}}" bindtap="onEdit">
-      <view class="item-main">
-        <text class="item-title">{{item.title}}</text>
-        <text class="del" data-id="{{item._id}}" catchtap="onDelete">删除</text>
+<import src="../../ui/common.wxml" />
+<view class="wash">
+  <view class="screen">
+    <template is="cover" data="{{title: '心愿单', subtitle: '下一道想吃的菜', art: 'toast'}}" />
+    <view class="panel">
+      <view class="field">
+        <text class="label">{{editingId ? '修改心愿' : '想吃什么？'}}</text>
+        <input class="input" value="{{title}}" placeholder="写下菜名" bindinput="onTitleInput" />
       </view>
-      <text wx:if="{{item.refLink}}" class="item-link">{{item.refLink}}</text>
-      <text wx:if="{{item.note}}" class="item-note">{{item.note}}</text>
+      <view class="field">
+        <input class="input" value="{{note}}" aria-label="备注" placeholder="口味或做法（选填）" bindinput="onNoteInput" />
+      </view>
+      <view class="field">
+        <input class="input" value="{{refLink}}" aria-label="参考链接" placeholder="参考链接（选填）" bindinput="onLinkInput" />
+      </view>
+      <view class="actions">
+        <button wx:if="{{editingId}}" class="btn soft" disabled="{{saving}}" bindtap="onCancelEdit">取消</button>
+        <button class="btn" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">{{editingId ? '保存修改' : '加入心愿单'}}</button>
+      </view>
+    </view>
+    <view class="section">想吃的菜</view>
+    <template wx:if="{{loading || error || !items.length}}" is="status"
+      data="{{loading, error, icon: 'utensils', empty: '还没许下第一个心愿'}}" />
+    <view wx:else class="panel list">
+      <view wx:for="{{items}}" wx:key="_id" class="entry">
+        <view class="grow" data-item="{{item}}" bindtap="onEdit" hover-class="pressed">
+          <text class="name">{{item.title}}</text>
+          <text wx:if="{{item.note}}" class="detail">{{item.note}}</text>
+          <text wx:if="{{item.refLink}}" class="detail link">{{item.refLink}}</text>
+        </view>
+        <button class="remove" aria-label="删除心愿" data-id="{{item._id}}" bindtap="onDelete"><image class="icon" src="/assets/delete.png" /></button>
+      </view>
     </view>
   </view>
 </view>

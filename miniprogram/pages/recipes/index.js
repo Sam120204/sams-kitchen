@@ -7,6 +7,10 @@ Page({
     error: ''
   },
 
+  retry() {
+    return this.loadRecipes();
+  },
+
   onShow() {
     this.loadRecipes();
   },
@@ -22,11 +26,15 @@ Page({
         .collection(COLLECTIONS.recipes)
         .orderBy('updatedAt', 'desc')
         .get();
-      this.setData({ recipes: res.data, loading: false });
+      const recipes = res.data.map((recipe) => ({
+        ...recipe,
+        summary: (recipe.ingredients || []).map((item) => item.name).filter(Boolean).join('、')
+      }));
+      this.setData({ recipes, loading: false });
     } catch (err) {
       this.setData({
         loading: false,
-        error: '菜谱加载失败，请检查云开发环境配置与成员权限'
+        error: '菜谱加载失败'
       });
     }
   },

@@ -1,0 +1,30 @@
+<template name="cover">
+  <view class="cover">
+    <view class="cover-copy">
+      <text class="headline">{{title}}</text>
+      <view class="subtitle">
+        <image wx:if="{{date}}" class="small-icon" src="/assets/calendar-days.png" />
+        <text>{{date || subtitle}}</text>
+      </view>
+    </view>
+    <image class="art" mode="aspectFit" src="/assets/{{art}}.png" aria-hidden="true" />
+  </view>
+</template>
+
+<template name="status">
+  <view wx:if="{{loading}}" class="state" role="status">
+    <view class="loading-dot"></view>
+    <text>正在加载…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-icon"><image class="icon" src="/assets/cloud-off.png" /></view>
+    <text class="state-title">{{error}}</text>
+    <text class="hint">请检查云环境和访问权限</text>
+    <button class="btn soft small" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:else class="state">
+    <view class="state-icon"><image class="icon" src="/assets/{{icon}}.png" /></view>
+    <text class="state-title">{{empty}}</text>
+    <text wx:if="{{hint}}" class="hint">{{hint}}</text>
+  </view>
+</template>

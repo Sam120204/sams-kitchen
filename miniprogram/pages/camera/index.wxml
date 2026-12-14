@@ -1,22 +1,36 @@
-<view class="container">
-  <button class="pick-btn" loading="{{recognizing}}" bindtap="onPick">
-    {{recognizing ? '识别中…' : '拍照 / 选择图片识别食材'}}
-  </button>
-
-  <view wx:if="{{items.length > 0}}">
-    <view class="field card">
-      <text class="label">建议食用日期（统一应用）</text>
-      <picker mode="date" value="{{suggestedEatDate}}" bindchange="onDateChange">
-        <view class="picker">{{suggestedEatDate}}</view>
-      </picker>
+<view class="wash">
+  <view class="screen form-page">
+    <view class="panel capture">
+      <view class="frame">
+        <image wx:if="{{photo}}" src="{{photo}}" class="photo" mode="aspectFit" />
+        <image wx:else class="example" src="/assets/basket.png" mode="aspectFit" />
+      </view>
+      <text class="name">{{recognizing ? '正在识别食材…' : (photo ? '已选择照片' : '拍下食材或购物小票')}}</text>
+      <text wx:if="{{!items.length && !recognizing}}" class="detail">让食材或文字完整入镜，光线尽量均匀</text>
+      <button class="btn" disabled="{{recognizing || confirming}}" loading="{{recognizing}}" bindtap="onPick">
+        <image wx:if="{{!recognizing}}" class="icon" src="/assets/scan-line.png" />
+        {{recognizing ? '识别中…' : (photo ? '重新选图' : '拍照或从相册选择')}}
+      </button>
     </view>
-
-    <view wx:for="{{items}}" wx:key="index" class="card ing-row">
-      <input class="input half" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
-      <input class="input half" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
-      <text class="remove" data-index="{{index}}" catchtap="onRemove">✕</text>
-    </view>
-
-    <button class="save-btn" loading="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
+    <navigator wx:if="{{!recognizing && !items.length}}" class="btn manual" open-type="redirect" url="/pages/ingredient/edit">手动添加食材</navigator>
+    <block wx:if="{{items.length && !recognizing}}">
+      <view class="section">核对食材</view>
+      <view class="panel">
+        <view wx:for="{{items}}" wx:key="rowId" class="row pair">
+          <input class="input" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
+          <input class="input" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
+          <button class="remove" aria-label="移除食材" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>
+        </view>
+        <view class="date">
+          <text class="label">统一建议食用日期</text>
+          <picker mode="date" value="{{suggestedEatDate}}" bindchange="onDateChange">
+            <view class="choice">{{suggestedEatDate}}<image class="icon" src="/assets/calendar-days.png" /></view>
+          </picker>
+        </view>
+      </view>
+      <view class="actions">
+        <button class="btn" loading="{{confirming}}" disabled="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
+      </view>
+    </block>
   </view>
 </view>

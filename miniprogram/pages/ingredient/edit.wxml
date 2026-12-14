@@ -1,24 +1,37 @@
-<view class="container">
-  <view class="field">
-    <text class="label">名称</text>
-    <input class="input" value="{{name}}" placeholder="例如：西红柿" bindinput="onNameInput" />
+<import src="../../ui/common.wxml" />
+<view class="wash">
+  <view class="screen form-page">
+    <template wx:if="{{loading || error}}" is="status" data="{{loading, error}}" />
+    <block wx:else>
+      <view class="panel">
+        <view class="field">
+          <text class="label">食材名称</text>
+          <input class="input" value="{{name}}" placeholder="例如，番茄" bindinput="onNameInput" />
+        </view>
+        <view class="field">
+          <text class="label">数量</text>
+          <input class="input" value="{{quantity}}" placeholder="3 个或 500 克" bindinput="onQuantityInput" />
+        </view>
+      </view>
+      <view class="section">食用时间</view>
+      <view class="panel">
+        <view class="field">
+          <text class="label">建议食用日期</text>
+          <picker mode="date" value="{{suggestedEatDate}}" bindchange="onSuggestedDateChange">
+            <view class="choice">{{suggestedEatDate}}<image class="icon" src="/assets/calendar-days.png" /></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="label">包装日期（选填）</text>
+          <picker mode="date" value="{{packageDate}}" bindchange="onPackageDateChange">
+            <view class="choice">{{packageDate || '选择日期'}}<image class="icon" src="/assets/calendar-days.png" /></view>
+          </picker>
+        </view>
+      </view>
+      <view class="actions">
+        <button class="btn" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">{{id ? '保存修改' : '加入库存'}}</button>
+      </view>
+      <button wx:if="{{id}}" class="btn danger" disabled="{{saving}}" bindtap="onDelete">删除食材</button>
+    </block>
   </view>
-  <view class="field">
-    <text class="label">数量</text>
-    <input class="input" value="{{quantity}}" placeholder="例如：3 个 / 500g" bindinput="onQuantityInput" />
-  </view>
-  <view class="field">
-    <text class="label">建议食用日期</text>
-    <picker mode="date" value="{{suggestedEatDate}}" bindchange="onSuggestedDateChange">
-      <view class="picker">{{suggestedEatDate}}</view>
-    </picker>
-  </view>
-  <view class="field">
-    <text class="label">包装日期（可选）</text>
-    <picker mode="date" value="{{packageDate}}" bindchange="onPackageDateChange">
-      <view class="picker">{{packageDate || '未填写'}}</view>
-    </picker>
-  </view>
-  <button class="save-btn" loading="{{saving}}" bindtap="onSave">保存</button>
-  <button wx:if="{{id}}" class="delete-btn" bindtap="onDelete">删除</button>
 </view>

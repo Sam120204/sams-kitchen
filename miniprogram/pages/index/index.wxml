@@ -1,34 +1,52 @@
-<view class="container">
-  <view class="stats card">
-    <view class="stat">
-      <text class="stat-num">{{stats.added7d}}</text>
-      <text class="stat-label">近 7 天新增</text>
-    </view>
-    <view class="stat">
-      <text class="stat-num">{{stats.inStock}}</text>
-      <text class="stat-label">当前在库</text>
-    </view>
-    <view class="stat">
-      <text class="stat-num {{stats.urgent > 0 ? 'em' : ''}}">{{stats.urgent}}</text>
-      <text class="stat-label">临期/已过期</text>
-    </view>
-  </view>
-  <view wx:if="{{loading}}" class="tip">加载中…</view>
-  <view wx:elif="{{error}}" class="tip error">{{error}}</view>
-  <view wx:elif="{{ingredients.length === 0}}" class="tip">还没有食材，点击下方按钮添加第一条</view>
-  <view wx:else class="list">
-    <view wx:for="{{ingredients}}" wx:key="_id" class="card" data-id="{{item._id}}" bindtap="goEdit">
-      <view class="card-main">
-        <text class="name">{{item.name}}</text>
-        <text class="qty">{{item.quantity}}</text>
+<import src="../../ui/common.wxml" />
+<view class="wash">
+  <view class="screen">
+    <template is="cover" data="{{title: '食材库存', date: date, art: 'basket'}}" />
+    <view class="panel stats">
+      <view class="metric">
+        <text class="number">{{loading || error ? '—' : stats.inStock}}</text>
+        <text>当前在库</text>
       </view>
-      <view class="card-sub">
-        <text class="countdown">{{item.countdown}}</text>
-        <text wx:if="{{item.packageDate}}" class="package">包装日期 {{item.packageDate}}</text>
+      <view class="metric">
+        <text class="number urgent">{{loading || error ? '—' : stats.urgent}}</text>
+        <text>临期或已过期</text>
+      </view>
+      <view class="metric">
+        <text class="number">{{loading || error ? '—' : stats.added7d}}</text>
+        <text>近 7 天新增</text>
       </view>
     </view>
+    <view class="row shortcuts">
+      <button class="shortcut" bindtap="goAdd">
+        <view class="tile primary"><image class="big-icon" src="/assets/add.png" /></view>手动添加
+      </button>
+      <button class="shortcut" bindtap="goCamera">
+        <view class="tile"><image class="big-icon" src="/assets/camera.png" /></view>拍照识别
+      </button>
+      <button class="shortcut" bindtap="goShopping">
+        <view class="tile shopping"><image class="big-icon" src="/assets/shopping-basket.png" /></view>购物清单
+      </button>
+    </view>
+    <view class="section">
+      <text>全部食材</text>
+      <text class="hint">按建议食用日期排序</text>
+    </view>
+    <template wx:if="{{loading || error || !ingredients.length}}" is="status"
+      data="{{loading, error, icon: 'carrot', empty: '冰箱里还没有食材', hint: '手动添加或拍照，记下第一样食材'}}" />
+    <view wx:else class="panel list">
+      <view wx:for="{{ingredients}}" wx:key="_id" class="entry" hover-class="pressed" data-id="{{item._id}}" bindtap="goEdit">
+        <view class="grow">
+          <view class="between">
+            <text class="name grow">{{item.name}}</text>
+            <text class="qty">{{item.quantity}}</text>
+          </view>
+          <view wx:if="{{item.countdown}}" class="tags">
+            <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
+          </view>
+          <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
+        </view>
+        <image class="small-icon" src="/assets/chevron-right.png" />
+      </view>
+    </view>
   </view>
-  <button class="add-btn" bindtap="goAdd">手动添加食材</button>
-  <button class="camera-btn" bindtap="goCamera">拍照识别录入</button>
-  <button class="list-btn" bindtap="goShopping">购物清单</button>
 </view>

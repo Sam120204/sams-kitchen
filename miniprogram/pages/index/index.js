@@ -3,13 +3,19 @@ const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 
 Page({
   data: {
+    date: todayStr(),
     ingredients: [],
     loading: true,
     error: '',
     stats: { added7d: 0, inStock: 0, urgent: 0 }
   },
 
+  retry() {
+    return this.loadIngredients();
+  },
+
   onShow() {
+    this.setData({ date: todayStr() });
     this.loadIngredients();
   },
 
@@ -24,11 +30,12 @@ Page({
         .collection(COLLECTIONS.ingredients)
         .orderBy('suggestedEatDate', 'asc')
         .get();
+      const today = todayStr();
       const ingredients = res.data.map((item) => ({
         ...item,
+        urgent: Boolean(item.suggestedEatDate && diffDays(today, item.suggestedEatDate) <= 1),
         countdown: item.suggestedEatDate ? countdownLabel(item.suggestedEatDate) : ''
       }));
-      const today = todayStr();
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
       const stats = {
@@ -37,15 +44,13 @@ Page({
           return created && created >= sevenDaysAgo;
         }).length,
         inStock: res.data.length,
-        urgent: res.data.filter(
-          (item) => item.suggestedEatDate && diffDays(today, item.suggestedEatDate) <= 1
-        ).length
+        urgent: ingredients.filter((item) => item.urgent).length
       };
       this.setData({ ingredients, stats, loading: false });
     } catch (err) {
       this.setData({
         loading: false,
-        error: '库存加载失败，请检查云开发环境配置与成员权限'
+        error: '库存加载失败'
       });
     }
   },
