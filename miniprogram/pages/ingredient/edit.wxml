@@ -1,74 +1,102 @@
 <import src="../../ui/common.wxml" />
-<view class="wash">
-  <view class="screen form-page">
-    <template wx:if="{{loading || error}}" is="status" data="{{loading, error}}" />
-    <block wx:else>
-      <view class="between">
-        <button class="btn small soft" bindtap="cancel" disabled="{{saving}}">取消</button>
-        <button class="btn small" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">完成</button>
-      </view>
-      <view class="hero">
+<view class="screen editor">
+  <template wx:if="{{loading || error}}" is="status" data="{{loading, error}}" />
+  <block wx:else>
+    <view class="row hero">
+      <button class="portrait" aria-label="更换食材贴纸" bindtap="changeSticker">
         <image class="preview" src="/assets/food/{{sticker}}.png" />
-        <input wx:if="{{renaming}}" class="input" value="{{name}}" placeholder="食材名称" focus="{{true}}" bindinput="onNameInput" bindblur="finishRename" />
-        <view wx:else class="title" bindtap="rename">{{name}}</view>
-        <text class="detail">{{location}} · {{quantity || '未填数量'}}</text>
-        <view class="row controls">
-          <button class="btn small soft" bindtap="changeSticker">换贴纸</button>
-          <button class="btn small soft" bindtap="rename">改名</button>
+      </button>
+      <view class="grow">
+        <input wx:if="{{renaming}}" class="input" value="{{name}}" placeholder="食材名称" focus="{{true}}"
+          bindinput="onNameInput" bindblur="finishRename" confirm-type="done" />
+        <button wx:else class="title" bindtap="rename">{{name}}</button>
+        <view class="row tools">
+          <button class="tool row" bindtap="changeSticker"><image class="mini" src="/assets/shuffle.png" />换贴纸</button>
+          <button class="tool row" bindtap="rename"><image class="mini" src="/assets/notebook-pen.png" />改名</button>
         </view>
       </view>
-      <view class="panel">
-        <view class="between">
-          <picker class="grow" mode="date" value="{{purchaseDate}}" end="{{today}}" bindchange="onPurchase">
-            <view class="row purchased"><image class="small-icon" src="/assets/calendar-days.png" />{{purchaseDate}} 购入</view>
-          </picker>
-          <text wx:if="{{total}}" class="number">约 $ {{total}}</text>
+    </view>
+
+    <view class="panel stock">
+      <view class="between field-row">
+        <text>数量</text>
+        <view class="row stepper">
+          <button class="step" aria-label="减一" data-delta="-1" bindtap="changeAmount">−</button>
+          <input class="amount grow" aria-label="数量和单位" value="{{quantity}}" placeholder="如 3 个" bindinput="onQuantityInput" />
+          <button class="step" aria-label="加一" data-delta="1" bindtap="changeAmount">＋</button>
         </view>
-        <view class="detail">{{remaining}}</view>
-        <view class="track"><view class="progress" style="width: {{progress}}%"></view></view>
-        <text class="hint">{{automatic ? '建议日期' : '手动提醒'}} · {{suggestedEatDate || '待设置'}}</text>
-        <view class="between line">
-          <text>数量</text>
-          <view class="row">
-            <button class="step" aria-label="减一" data-delta="-1" bindtap="changeAmount">−</button>
-            <input class="amount" aria-label="数量和单位" value="{{quantity}}" placeholder="如 3 个" bindinput="onQuantityInput" />
-            <button class="step" aria-label="加一" data-delta="1" bindtap="changeAmount">＋</button>
-          </view>
-        </view>
-        <view class="between line">
-          <text>存放</text>
+      </view>
+      <view class="between field-row">
+        <text>存放位置</text>
+        <view class="row places">
           <button wx:for="{{locations}}" wx:key="*this" data-location="{{item}}" bindtap="chooseLocation"
-            class="btn small {{location === item ? '' : 'soft'}}">{{item}}</button>
+            aria-label="{{item}}{{location === item ? '，已选' : ''}}" class="place {{location === item ? 'selected' : ''}}">{{item}}</button>
         </view>
-        <view class="hint sub">提醒日期</view>
-        <button class="row option" bindtap="useEstimate" disabled="{{!estimateDate}}">
-          <view class="radio {{automatic && estimateDate ? 'on' : ''}}"></view>
-          <view class="grow">使用建议日期
-            <text class="detail">{{estimateDate ? estimateDate + ' · 按购买日和存放位置估算' : '暂无适用建议，请按包装说明手选日期'}}</text>
-          </view>
-        </button>
-        <picker mode="date" value="{{manualDate || estimateDate || today}}" start="{{purchaseDate}}" bindchange="onSuggestedDateChange">
-          <view class="row option">
-            <view class="radio {{!automatic ? 'on' : ''}}"></view>
-            <view class="grow">自选提醒日期<text class="detail">{{manualDate || '参考包装上的保质期'}}</text></view>
-            <image class="small-icon" src="/assets/calendar-days.png" />
-          </view>
-        </picker>
-        <view class="between line">
-          <text class="grow">单价（每{{unit}}）</text>
-          <text>$</text>
-          <input class="price" aria-label="单价" type="digit" value="{{unitPrice}}" placeholder="选填" bindinput="onPriceInput" />
-        </view>
-        <view class="between line">
-          <text>包装日期</text>
-          <picker mode="date" value="{{packageDate || today}}" bindchange="onPackageDateChange">
-            <view class="row purchased">{{packageDate || '选填'}}<image class="small-icon" src="/assets/calendar-days.png" /></view>
-          </picker>
-          <button wx:if="{{packageDate}}" class="hint" bindtap="clearPackage">清除</button>
-        </view>
-        <button wx:if="{{id}}" class="btn danger" disabled="{{saving}}" bindtap="onDelete">删除食材</button>
       </view>
-      <view class="hint notice">参考美国农业部对同类食材的储存建议，按新购、未开封和持续妥善储存估算。冷藏不高于 4°C，冷冻不高于 −18°C。干豆按未泡发计算，熟饭需及时冷藏，冷冻日期主要反映品质。日期仅作提醒，不能判断食用安全，请优先遵循包装和开封后的储存说明。</view>
-    </block>
-  </view>
+      <picker mode="date" value="{{purchaseDate}}" end="{{today}}" bindchange="onPurchase">
+        <view class="between field-row">
+          <text>购买日期</text>
+          <view class="row value">{{purchaseDate}}<image class="small-icon" src="/assets/calendar-days.png" /></view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="panel reminder">
+      <view class="between reminder-head">
+        <text>提醒日期</text>
+        <button wx:if="{{estimateDate && !automatic}}" class="reset" bindtap="useEstimate">恢复建议日期</button>
+        <text wx:elif="{{estimateDate}}" class="source">根据{{location}}时间估算</text>
+        <text wx:else class="hint">{{suggestedEatDate ? '手动设置' : '暂无储存建议'}}</text>
+      </view>
+      <picker mode="date" value="{{suggestedEatDate || today}}" start="{{purchaseDate}}" bindchange="onSuggestedDateChange">
+        <view class="row date-card {{!suggestedEatDate || overdue ? 'manual' : ''}}">
+          <view class="calendar">
+            <view class="month">{{monthLabel}}</view>
+            <view class="day">{{dayLabel}}</view>
+          </view>
+          <view class="grow">
+            <view class="date-title">{{suggestedEatDate || '选择提醒日期'}}</view>
+            <view class="date-caption">{{suggestedEatDate ? remaining : '按包装上的日期设置'}}</view>
+          </view>
+          <image class="small-icon" src="/assets/chevron-right.png" />
+        </view>
+      </picker>
+      <view class="between note">
+        <text class="hint grow">仅作提醒，不能判断食用安全</text>
+        <button class="info" bindtap="showStorageInfo">储存说明</button>
+      </view>
+    </view>
+
+    <view class="panel extras">
+      <button class="between extra-head" bindtap="toggleExtras" aria-expanded="{{extrasOpen}}">
+        <text>单价与包装日期</text>
+        <view class="row value hint">{{extrasOpen ? '收起' : (total ? '合计 $' + total : (packageDate || '选填'))}}
+          <image class="small-icon {{extrasOpen ? 'up' : ''}}" src="/assets/chevron-down.png" />
+        </view>
+      </button>
+      <block wx:if="{{extrasOpen}}">
+        <view class="between field-row">
+          <view class="grow">单价（每{{unit}}）<view wx:if="{{total}}" class="detail">合计 ${{total}}</view></view>
+          <view class="row price-box">$<input class="price" aria-label="单价" type="digit" value="{{unitPrice}}" placeholder="0.00" bindinput="onPriceInput" cursor-spacing="90" /></view>
+        </view>
+        <view class="row field-row">
+          <picker class="grow" mode="date" value="{{packageDate || today}}" bindchange="onPackageDateChange">
+            <view class="between package">
+              <text>包装日期</text>
+              <view class="row value">{{packageDate || '选择日期'}}<image class="small-icon" src="/assets/calendar-days.png" /></view>
+            </view>
+          </picker>
+          <button wx:if="{{packageDate}}" class="info" bindtap="clearPackage">清除</button>
+        </view>
+      </block>
+    </view>
+    <button wx:if="{{id}}" class="btn danger" disabled="{{saving}}" bindtap="onDelete">删除食材</button>
+    <view class="row dock">
+      <button class="btn back" bindtap="cancel" disabled="{{saving}}">取消</button>
+      <button wx:if="{{suggestedEatDate}}" class="btn grow" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">{{id ? '保存修改' : '放入冰箱'}}</button>
+      <picker wx:else class="grow" mode="date" value="{{today}}" start="{{purchaseDate}}" bindchange="onSuggestedDateChange">
+        <view class="btn">选择提醒日期</view>
+      </picker>
+    </view>
+  </block>
 </view>

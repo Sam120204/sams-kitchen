@@ -98,7 +98,7 @@
       <image class="icon" src="/assets/add.png" />添加食材
     </navigator>
     <navigator class="btn camera" url="/pages/camera/index">
-      <image class="icon" src="/assets/camera.png" />拍照识别
+      <image class="icon" src="/assets/camera.png" />小票识别
     </navigator>
   </view>
 </view>

@@ -1,38 +1,43 @@
-.capture {
-  text-align: center;
+.heading { padding: 32rpx 0 42rpx; }
+.basket { width: 204rpx; height: 148rpx; }
+.receipt {
+  position: relative;
+  background: #fffdf7;
+  border-color: #e5d3b4;
+  padding-top: 44rpx;
+  box-shadow: 0 6rpx 0 #ecdcc1, 0 16rpx 25rpx #71583718;
 }
-.frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 352rpx;
-  background: #faf7ef;
-  border: 3rpx dashed #dac6a6;
-  border-radius: 24rpx;
-  margin-bottom: 32rpx;
-  overflow: hidden;
+.tape {
+  position: absolute;
+  left: calc(50% - 82rpx);
+  top: -18rpx;
+  width: 164rpx;
+  height: 40rpx;
+  background: repeating-linear-gradient(115deg, #eec06d99 0 12rpx, #ffdc9299 12rpx 24rpx);
+  transform: rotate(-4deg);
 }
-.photo {
-  width: 100%;
-  height: 100%;
-}
-.example {
-  width: 380rpx;
-  height: 252rpx;
-}
-.capture .btn {
-  margin-top: 32rpx;
-  background: var(--oat);
-  color: var(--cocoa);
-}
-.manual {
-  margin-top: 16rpx;
-  color: var(--cocoa);
-  background: transparent;
-}
-.date {
-  margin-top: 32rpx;
-}
-
-.field .choice { margin-top: 8rpx; height: 80rpx; font-size: 26rpx; }
-.date .btn { margin-top: 16rpx; }
+.local { color: #405833; background: #eaf0df; }
+.textarea { box-sizing: border-box; display: block; margin-top: 24rpx; height: 208rpx; background: #fff; }
+.receipt .btn, .capture .btn { margin-top: 24rpx; width: 100%; }
+.capture { margin-top: 32rpx; }
+.manual, .reset { background: transparent; color: var(--cocoa); }
+.manual { margin-top: 12rpx; font-size: 27rpx; }
+.message, .needed { color: var(--chili); }
+.message { margin: 26rpx 8rpx 0; font-size: 26rpx; }
+.review-head { padding: 32rpx 0 16rpx; }
+.review-head .name { font-size: 38rpx; }
+.photo { width: 100%; height: 284rpx; margin-bottom: 20rpx; }
+.purchase, .batch .between { min-height: 92rpx; font-weight: 600; }
+.rows { padding: 4rpx 26rpx; }
+.product { padding: 24rpx 0 8rpx; }
+.product + .product { border-top: 3rpx dashed #e8dcc4; }
+.product-art { width: 84rpx; height: 84rpx; }
+.original { word-break: break-all; font-size: 24rpx; color: var(--muted); margin: 0 0 12rpx; }
+.pair { gap: 12rpx; }
+.pair .input { padding: 0 14rpx; font-size: 27rpx; height: 78rpx; }
+.options { color: #486439; font-size: 26rpx; font-weight: 600; }
+.options .row, .reset { min-height: 80rpx; }
+.row { gap: 12rpx; }
+.batch { margin: 16rpx 6rpx 32rpx; }
+.reset { font-weight: 600; color: #486439; font-size: 26rpx; }
+.confirm { width: 100%; }

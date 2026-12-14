@@ -20,7 +20,7 @@ Page({
     name: '', sticker: 'jar', stickerKey: '', renaming: false,
     quantity: '1', unitPrice: '', unit: '份', total: '',
     locations, location: '冷藏', today: '', purchaseDate: '', packageDate: '',
-    automatic: true, suggestedEatDate: '', manualDate: '', estimateDate: ''
+    extrasOpen: false, automatic: true, suggestedEatDate: '', manualDate: '', estimateDate: ''
   },
 
   onLoad(options) {
@@ -55,7 +55,7 @@ Page({
         quantity: String(item.quantity || ''), purchaseDate,
         unitPrice: item.unitPrice == null ? '' : String(item.unitPrice),
         manualDate: item.automatic === true ? '' : item.suggestedEatDate || '', automatic: item.automatic === true,
-        packageDate: item.packageDate || ''
+        packageDate: item.packageDate || '', extrasOpen: item.unitPrice != null || !!item.packageDate
       });
     } catch (err) {
       this.setData({ error: '食材加载失败' });
@@ -70,13 +70,23 @@ Page({
     const estimateDate = estimate(name, location, purchaseDate);
     const suggestedEatDate = automatic ? estimateDate : manualDate;
     const days = suggestedEatDate ? diffDays(todayStr(), suggestedEatDate) : null;
-    const duration = suggestedEatDate ? diffDays(purchaseDate, suggestedEatDate) : 0;
-    const remaining = days === null ? '请选择提醒日期' : days < 0 ? '已过提醒日 ' + -days + ' 天' :
-      days === 0 ? '今天提醒' : '距提醒日还有 ' + days + ' 天';
-    const progress = duration > 0 ? Math.max(0, Math.min(100, Math.round(days / duration * 100))) : 0;
+    const monthLabel = suggestedEatDate ? Number(suggestedEatDate.slice(5, 7)) + ' 月' : '自选';
+    const dayLabel = suggestedEatDate ? Number(suggestedEatDate.slice(8)) : '+';
+    const remaining = days === null ? '' : days < 0 ? '已过提醒日 ' + -days + ' 天' :
+      days === 0 ? '今天提醒' : days === 1 ? '明天提醒' : days + ' 天后提醒';
     this.setData({
       ...change, sticker: state.stickerKey || sticker(name), estimateDate,
-      suggestedEatDate, remaining, progress, ...priceInfo(quantity, unitPrice)
+      suggestedEatDate, remaining, monthLabel, dayLabel, overdue: days < 0, ...priceInfo(quantity, unitPrice)
+    });
+  },
+
+  toggleExtras() { this.setData({ extrasOpen: !this.data.extrasOpen }); },
+
+  showStorageInfo() {
+    wx.showModal({
+      title: '储存说明',
+      content: '参考美国农业部 FoodKeeper 对同类食材的建议，从购买日按新购、未开封且持续妥善储存估算。冷藏不高于 4°C，冷冻不高于 −18°C。冷冻日期主要反映品质。干豆按未泡发计算，熟饭需及时冷藏。请优先遵循包装和开封后的储存说明。',
+      showCancel: false, confirmText: '知道了'
     });
   },
 

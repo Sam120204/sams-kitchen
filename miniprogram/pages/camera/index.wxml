@@ -1,44 +1,74 @@
-<view class="wash">
-  <view class="screen form-page">
-    <view class="panel capture">
-      <view class="frame">
-        <image wx:if="{{photo}}" src="{{photo}}" class="photo" mode="aspectFit" />
-        <image wx:else class="example" src="/assets/basket.png" mode="aspectFit" />
+<view class="screen">
+  <block wx:if="{{!items.length}}">
+    <view class="between heading">
+      <view class="grow">
+        <view class="headline">小票入库</view>
+        <view class="detail">英文小票也能整理成中文食材</view>
       </view>
-      <text class="name">{{recognizing ? '正在识别食材…' : (photo ? '已选择照片' : '拍下食材或购物小票')}}</text>
-      <text wx:if="{{!items.length && !recognizing}}" class="detail">让食材或文字完整入镜，光线尽量均匀</text>
-      <button class="btn" disabled="{{recognizing || confirming}}" loading="{{recognizing}}" bindtap="onPick">
+      <image class="basket" src="/assets/basket.png" mode="aspectFit" />
+    </view>
+    <view class="panel receipt">
+      <view class="tape"></view>
+      <view class="between">
+        <text class="name">粘贴商品文字</text>
+        <text class="tag local">本机匹配</text>
+      </view>
+      <view class="detail">在手机相册中打开小票照片，长按复制英文商品行，粘贴到这里。每行一种食材。</view>
+      <textarea class="textarea" aria-label="英文小票商品行" maxlength="8000" value="{{receiptText}}"
+        placeholder="例如 BANANAS 1.25 KG" bindinput="onTextInput" disabled="{{recognizing}}" />
+      <button class="btn" bindtap="parseReceipt" disabled="{{recognizing}}">核对食材</button>
+    </view>
+    <view wx:if="{{message}}" class="message" aria-role="alert">{{message}}</view>
+    <view class="panel capture">
+      <text class="name">拍食材或小票</text>
+      <view class="detail">需开通云端图片识别。上传前请遮住会员号、卡号等个人信息。</view>
+      <button class="btn soft" disabled="{{recognizing}}" loading="{{recognizing}}" bindtap="onPick">
         <image wx:if="{{!recognizing}}" class="icon" src="/assets/scan-line.png" />
-        {{recognizing ? '识别中…' : (photo ? '重新选图' : '拍照或从相册选择')}}
+        {{recognizing ? '识别中…' : '拍照或从相册选择'}}
       </button>
     </view>
-    <navigator wx:if="{{!recognizing && !items.length}}" class="btn manual" open-type="redirect" url="/pages/ingredient/edit">手动添加食材</navigator>
-    <block wx:if="{{items.length && !recognizing}}">
-      <view class="section">核对食材</view>
-      <view class="panel">
-        <view wx:for="{{items}}" wx:key="rowId" class="field">
-          <view class="row pair">
-            <image class="icon" src="/assets/food/{{item.sticker}}.png" />
-            <input class="input" value="{{item.name}}" data-index="{{index}}" placeholder="食材名称" bindinput="onNameInput" />
-            <input class="input" value="{{item.quantity}}" data-index="{{index}}" placeholder="数量" bindinput="onQtyInput" />
-            <button class="remove" aria-label="移除食材" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>
-          </view>
-          <picker mode="date" start="{{today}}" data-index="{{index}}" value="{{item.custom || suggestedEatDate || item.date || today}}" bindchange="setItemDate">
-            <view class="choice">{{item.location}} · {{item.custom || suggestedEatDate ? '自选' : '估算'}} {{item.custom || suggestedEatDate || item.date || '请手选日期'}}<image class="small-icon" src="/assets/calendar-days.png" /></view>
+    <navigator wx:if="{{!recognizing}}" class="btn manual" open-type="redirect" url="/pages/ingredient/pick">手动添加食材</navigator>
+  </block>
+
+  <block wx:else>
+    <view class="between review-head">
+      <text class="name">核对食材 · {{items.length}} 样</text>
+      <button class="btn small soft" disabled="{{confirming}}" bindtap="backToInput">重新识别</button>
+    </view>
+    <image wx:if="{{photo}}" src="{{photo}}" class="photo" mode="aspectFit" />
+    <view class="hint">{{photo ? '请核对品名和数量后再入库。' : '只列出匹配到的商品，请对照小票核对品名和数量。'}}</view>
+    <picker disabled="{{confirming}}" mode="date" value="{{purchaseDate}}" end="{{today}}" bindchange="changePurchase">
+      <view class="between purchase">购买日期<view class="row">{{purchaseDate}}<image class="small-icon" src="/assets/calendar-days.png" /></view></view>
+    </picker>
+    <view class="panel rows">
+      <view wx:for="{{items}}" wx:key="rowId" class="product">
+        <view wx:if="{{item.source}}" class="original">{{item.source}}</view>
+        <view class="row pair">
+          <image class="product-art" src="/assets/food/{{item.sticker}}.png" />
+          <input disabled="{{confirming}}" class="input" value="{{item.name}}" data-index="{{index}}" aria-label="食材名称" placeholder="食材名称" bindinput="onNameInput" />
+          <input disabled="{{confirming}}" class="input" value="{{item.quantity}}" data-index="{{index}}" aria-label="数量" placeholder="数量" bindinput="onQtyInput" />
+          <button disabled="{{confirming}}" class="remove" aria-label="移除{{item.name}}" data-index="{{index}}" bindtap="onRemove"><image class="icon" src="/assets/delete.png" /></button>
+        </view>
+        <view class="between options">
+          <picker disabled="{{confirming}}" range="{{locations}}" value="{{item.locationIndex}}" data-index="{{index}}" bindchange="changeLocation">
+            <view class="row">{{item.location}}<image class="small-icon" src="/assets/chevron-down.png" /></view>
+          </picker>
+          <picker disabled="{{confirming}}" mode="date" start="{{purchaseDate}}" data-index="{{index}}" value="{{item.custom || suggestedEatDate || item.date || today}}" bindchange="setItemDate">
+            <view class="row {{item.custom || suggestedEatDate || item.date ? '' : 'needed'}}">
+              {{item.custom || suggestedEatDate ? '自选' : (item.date ? '估算' : '')}} {{item.custom || suggestedEatDate || item.date || '选择提醒日期'}}
+              <image class="small-icon" src="/assets/calendar-days.png" />
+            </view>
           </picker>
         </view>
-        <view class="date">
-          <text class="label">批量设置提醒日期（选填）</text>
-          <picker mode="date" start="{{today}}" value="{{suggestedEatDate || today}}" bindchange="onDateChange">
-            <view class="choice">{{suggestedEatDate || '分别估算'}}<image class="icon" src="/assets/calendar-days.png" /></view>
-          </picker>
-          <button class="btn small soft" bindtap="resetDates">恢复逐项估算</button>
-          <text class="detail">参考美国农业部对同类食材的储存建议，从今天起估算。仅作提醒，请优先遵循包装说明。</text>
-        </view>
       </view>
-      <view class="actions">
-        <button class="btn" loading="{{confirming}}" disabled="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
-      </view>
-    </block>
-  </view>
+    </view>
+    <view class="batch">
+      <picker disabled="{{confirming}}" mode="date" start="{{purchaseDate}}" value="{{suggestedEatDate || today}}" bindchange="onDateChange">
+        <view class="between">统一提醒日期<view class="row">{{suggestedEatDate || '选填'}}<image class="small-icon" src="/assets/calendar-days.png" /></view></view>
+      </picker>
+      <button disabled="{{confirming}}" class="reset" bindtap="resetDates">恢复逐项估算</button>
+      <text class="detail">按购买日期和存放位置估算。仅作提醒，请优先遵循包装说明。</text>
+    </view>
+    <button class="btn confirm" loading="{{confirming}}" disabled="{{confirming}}" bindtap="onConfirm">确认加入库存</button>
+  </block>
 </view>

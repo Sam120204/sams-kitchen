@@ -512,3 +512,97 @@ test('history paginates, drills into a month and day, and updates after an edit'
     assert.equal(calories.data.total, 205);
   } finally { offline = false; }
 });
+
+test('English grocery lines preserve explicit weights and counts without payment or tax rows', () => {
+  const { parseReceipt } = require('../miniprogram/utils/receipt');
+  const result = parseReceipt([
+    '4023 GRAPES GREEN 1.87 LB @ $2.49/LB',
+    '4011 BANANAS', '0.850 kg @ 1.29/kg   1.10',
+    'LG EGGS 12 CT 4.99', 'PORK BACK RIBS 7.99',
+    'CHKN THIGHS 1.25KG', 'OAT MILK 2x1L',
+    'BABY BOK CHOY 2 @ $1.45', 'APPLE JUICE $3.49',
+    'APPLE COUPON -1.00', 'EGGPLANT 1.49 EA', 'UNKNOWN 1.00',
+    'SUBTOTAL 22.00', 'HST 1.20', 'APPLE PAY', 'VISA 9876'
+  ].join('\r\n'));
+  assert.deepEqual(result.map((r) => [r.name, r.quantity]), [
+    ['青提', '1.87 磅'], ['香蕉', '0.850 千克'], ['鸡蛋', '12 个'], ['排骨', ''],
+    ['鸡腿肉', '1.25 千克'], ['燕麦奶', '2 份 × 1 升'], ['小白菜', '2 份'], ['果汁', ''], ['茄子', '']
+  ]);
+  assert.match(result[1].source, /0.850 kg/);
+});
+
+test('pasted receipt stays local, with editable dates and only confirmed inventory fields saved', async (t) => {
+  const receipt = page('camera/index');
+  rows.ingredients = [];
+  t.after(() => { rows.ingredients = []; delete wx.switchTab; });
+  wx.switchTab = () => {};
+  receipt.onTextInput({ detail: { value: 'BANANAS 1 KG\nLG EGGS 12 CT\nPORK RIBS\nVISA 4321' } });
+  receipt.parseReceipt();
+  assert.equal(receipt.data.items.length, 3);
+  assert.equal(receipt.data.items[1].sticker, 'eggs');
+  receipt.changePurchase({ detail: { value: '2026-01-01' } });
+  assert.equal(receipt.data.items[1].date, '2026-01-22');
+  receipt.changeLocation({ ...event({ index: 2 }), detail: { value: 1 } });
+  assert.equal(receipt.data.items[2].date, '2026-05-01');
+  receipt.onRemove(event({ index: 0 }));
+  receipt.onQtyInput({ ...event({ index: 1 }), detail: { value: '1 包' } });
+  assert.equal(rows.ingredients.length, 0);
+  const collection = db.collection;
+  t.mock.method(db, 'collection', function (name) {
+    const instance = collection(name);
+    const add = instance.add;
+    instance.add = async (options) => {
+      if (options.data.name === '排骨') throw Error('offline');
+      return add(options);
+    };
+    return instance;
+  });
+  await receipt.onConfirm();
+  assert.deepEqual(receipt.data.items.map((i) => i.name), ['排骨']);
+  db.collection.mock.restore();
+  await receipt.onConfirm();
+  assert.deepEqual(rows.ingredients.map((row) => row.name), ['鸡蛋', '排骨']);
+  assert.equal(rows.ingredients[1].quantity, '1 包');
+  assert.doesNotMatch(JSON.stringify(rows.ingredients), /EGGS|RIBS|VISA|source|receiptText/);
+});
+
+test('photo results use Chinese stickers and request temporary image cleanup even on failure', async (t) => {
+  const receipt = page('camera/index');
+  const deleted = [];
+  const original = wx.cloud;
+  t.after(() => { wx.cloud = original; });
+  wx.cloud = {
+    ...original,
+    uploadFile: async () => ({ fileID: 'temp-image' }),
+    callFunction: async () => ({ result: { items: [{ name: 'CHKN THIGHS', quantity: '1 kg' }] } }),
+    deleteFile: async ({ fileList }) => {
+      deleted.push(...fileList);
+      return { fileList: [{ status: 0 }] };
+    }
+  };
+  await receipt.recognize('test.jpg');
+  assert.equal(receipt.data.items[0].name, '鸡腿肉');
+  assert.equal(receipt.data.items[0].sticker, 'thigh');
+  receipt.backToInput();
+  wx.cloud.callFunction = async () => { throw Error('offline'); };
+  await receipt.recognize('test.jpg');
+  assert.match(receipt.data.message, /粘贴/);
+  assert.deepEqual(deleted, ['temp-image', 'temp-image']);
+});
+
+test('editor offers manual dates when unavailable and recovers the estimated date on request', () => {
+  const editor = page('ingredient/edit');
+  editor.onLoad({ name: '牛奶' });
+  assert.equal(editor.data.suggestedEatDate, '');
+  assert.equal(editor.data.dayLabel, '+');
+  editor.onPurchase({ detail: { value: '2026-01-01' } });
+  editor.onSuggestedDateChange({ detail: { value: '2026-01-05' } });
+  editor.onNameInput({ detail: { value: '水晶梨' } });
+  assert.equal(editor.data.dayLabel, 5);
+  editor.useEstimate();
+  assert.equal(editor.data.suggestedEatDate, '2026-01-04');
+  editor.toggleExtras();
+  editor.onPriceInput({ detail: { value: '3.49' } });
+  editor.toggleExtras();
+  assert.equal(editor.data.total, '3.49');
+});
