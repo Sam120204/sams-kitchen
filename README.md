@@ -7,6 +7,12 @@
 - [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)：创建并运行小程序
 - Node.js：用于安装 skills
 
+## 运行小程序
+
+1. 微信开发者工具导入项目根目录（`project.config.json` 所在目录）
+2. 按 [docs/cloudbase-setup.md](docs/cloudbase-setup.md) 创建云开发环境，把环境 ID 填入 `miniprogram/config.js`
+3. 编译运行，首页为共享食材库存列表
+
 ## 安装 Skills
 
 在项目根目录执行：
@@ -22,11 +28,7 @@ npx skills add anthropics/skills -y -s frontend-design  # 前端界面设计 ski
 
 ## CloudBase（微信云开发）配置
 
-1. 登录[云开发控制台](https://console.cloud.tencent.com/tcb)创建环境，开通文档数据库
-2. 在小程序后台关联云开发环境，获取环境 ID
-3. 微信开发者工具中开启「云开发」并填入环境 ID
-4. 配置安全规则：仅项目成员可读写（两个账号加入成员白名单）
-5. 验收：两个成员能读写同一份测试库存，非成员无法访问
+完整步骤见 [docs/cloudbase-setup.md](docs/cloudbase-setup.md)：创建环境与集合、配置「仅成员可读写」安全规则、验收两个成员共享同一份测试库存而非成员无法访问。
 
 ## CloudBase MCP
 

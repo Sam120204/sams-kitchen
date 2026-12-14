@@ -1,0 +1,11 @@
+<view class="container">
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{error}}" class="tip error">{{error}}</view>
+  <view wx:elif="{{ingredients.length === 0}}" class="tip">还没有食材，先添加一条测试数据验证共享库存是否可用</view>
+  <view wx:else class="list">
+    <view wx:for="{{ingredients}}" wx:key="_id" class="card">
+      <text class="name">{{item.name}}</text>
+      <text class="qty">{{item.quantity}}</text>
+    </view>
+  </view>
+</view>

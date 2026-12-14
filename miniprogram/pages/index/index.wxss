@@ -1,0 +1,30 @@
+.container {
+  padding: 24rpx;
+}
+
+.tip {
+  margin-top: 120rpx;
+  text-align: center;
+  color: #999;
+}
+
+.tip.error {
+  color: #d73a4a;
+}
+
+.card {
+  display: flex;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.qty {
+  color: #888;
+}
