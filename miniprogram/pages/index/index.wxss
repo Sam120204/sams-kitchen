@@ -1,5 +1,6 @@
 .container {
   padding: 24rpx;
+  padding-bottom: 140rpx;
 }
 
 .tip {
@@ -13,12 +14,15 @@
 }
 
 .card {
-  display: flex;
-  justify-content: space-between;
   background: #fff;
   border-radius: 16rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
+}
+
+.card-main {
+  display: flex;
+  justify-content: space-between;
 }
 
 .name {
@@ -27,4 +31,28 @@
 
 .qty {
   color: #888;
+}
+
+.card-sub {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.countdown {
+  color: #e6a23c;
+}
+
+.package {
+  color: #aaa;
+  font-size: 24rpx;
+}
+
+.add-btn {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 40rpx;
+  background: #07c160;
+  color: #fff;
 }

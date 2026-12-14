@@ -1,4 +1,5 @@
 const { db, COLLECTIONS } = require('../../utils/db');
+const { countdownLabel } = require('../../utils/date');
 
 Page({
   data: {
@@ -7,7 +8,7 @@ Page({
     error: ''
   },
 
-  onLoad() {
+  onShow() {
     this.loadIngredients();
   },
 
@@ -22,12 +23,25 @@ Page({
         .collection(COLLECTIONS.ingredients)
         .orderBy('suggestedEatDate', 'asc')
         .get();
-      this.setData({ ingredients: res.data, loading: false });
+      const ingredients = res.data.map((item) => ({
+        ...item,
+        countdown: item.suggestedEatDate ? countdownLabel(item.suggestedEatDate) : ''
+      }));
+      this.setData({ ingredients, loading: false });
     } catch (err) {
       this.setData({
         loading: false,
         error: '库存加载失败，请检查云开发环境配置与成员权限'
       });
     }
+  },
+
+  goAdd() {
+    wx.navigateTo({ url: '/pages/ingredient/edit' });
+  },
+
+  goEdit(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/ingredient/edit?id=${id}` });
   }
 });

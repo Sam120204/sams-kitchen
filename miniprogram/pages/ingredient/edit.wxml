@@ -1,0 +1,24 @@
+<view class="container">
+  <view class="field">
+    <text class="label">名称</text>
+    <input class="input" value="{{name}}" placeholder="例如：西红柿" bindinput="onNameInput" />
+  </view>
+  <view class="field">
+    <text class="label">数量</text>
+    <input class="input" value="{{quantity}}" placeholder="例如：3 个 / 500g" bindinput="onQuantityInput" />
+  </view>
+  <view class="field">
+    <text class="label">建议食用日期</text>
+    <picker mode="date" value="{{suggestedEatDate}}" bindchange="onSuggestedDateChange">
+      <view class="picker">{{suggestedEatDate}}</view>
+    </picker>
+  </view>
+  <view class="field">
+    <text class="label">包装日期（可选）</text>
+    <picker mode="date" value="{{packageDate}}" bindchange="onPackageDateChange">
+      <view class="picker">{{packageDate || '未填写'}}</view>
+    </picker>
+  </view>
+  <button class="save-btn" loading="{{saving}}" bindtap="onSave">保存</button>
+  <button wx:if="{{id}}" class="delete-btn" bindtap="onDelete">删除</button>
+</view>
