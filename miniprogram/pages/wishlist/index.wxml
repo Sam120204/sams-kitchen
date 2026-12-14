@@ -1,0 +1,24 @@
+<view class="container">
+  <view class="form card">
+    <input class="input" value="{{title}}" placeholder="想吃的菜 / 想学的菜" bindinput="onTitleInput" />
+    <input class="input" value="{{refLink}}" placeholder="参考链接（可选，如小红书）" bindinput="onLinkInput" />
+    <input class="input" value="{{note}}" placeholder="备注（可选）" bindinput="onNoteInput" />
+    <view class="form-actions">
+      <button wx:if="{{editingId}}" class="mini-btn ghost" bindtap="onCancelEdit">取消</button>
+      <button class="mini-btn primary" loading="{{saving}}" bindtap="onSave">{{editingId ? '保存修改' : '加入心愿单'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="tip">加载中…</view>
+  <view wx:elif="{{items.length === 0}}" class="tip">心愿单是空的，先加一个想吃的菜吧</view>
+  <view wx:else>
+    <view wx:for="{{items}}" wx:key="_id" class="card item" data-item="{{item}}" bindtap="onEdit">
+      <view class="item-main">
+        <text class="item-title">{{item.title}}</text>
+        <text class="del" data-id="{{item._id}}" catchtap="onDelete">删除</text>
+      </view>
+      <text wx:if="{{item.refLink}}" class="item-link">{{item.refLink}}</text>
+      <text wx:if="{{item.note}}" class="item-note">{{item.note}}</text>
+    </view>
+  </view>
+</view>

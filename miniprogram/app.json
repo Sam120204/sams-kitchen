@@ -1,12 +1,28 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/recipes/index",
+    "pages/menu/index",
+    "pages/wishlist/index",
+    "pages/calories/index",
     "pages/ingredient/edit"
   ],
   "window": {
     "navigationBarTitleText": "双人厨房",
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#07c160",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "库存" },
+      { "pagePath": "pages/recipes/index", "text": "菜谱" },
+      { "pagePath": "pages/menu/index", "text": "今晚吃什么" },
+      { "pagePath": "pages/wishlist/index", "text": "心愿单" },
+      { "pagePath": "pages/calories/index", "text": "记录" }
+    ]
   },
   "sitemapLocation": "sitemap.json"
 }
