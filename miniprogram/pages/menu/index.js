@@ -95,19 +95,21 @@ kitchenPage({
     }
   },
 
-  onReady() {
-    this.createSelectorQuery().select('#shareCover').node((result) => {
-      this.coverCanvas = result && result.node;
-      if (!this.coverCanvas) return;
-      this.brandTask = renderBrandCover(this.coverCanvas).catch(copyBrandCover).then((url) => {
-        this.brandUrl = url;
-        return url;
-      });
-    }).exec();
+  prepareBrandCover() {
+    if (!this.brandTask) {
+      this.brandTask = new Promise((resolve) => {
+        if (!this.createSelectorQuery) return resolve(undefined);
+        this.createSelectorQuery().select('#shareCover').node((result) => resolve(result && result.node)).exec();
+      }).then((canvas) => canvas ? renderBrandCover(canvas) : '').catch(() => '')
+        .then((url) => {
+          this.brandUrl = url || copyBrandCover();
+          return this.brandUrl;
+        });
+    }
+    return this.brandTask;
   },
 
   onUnload() {
-    this.coverCanvas = null;
     if (wx.offNetworkStatusChange) wx.offNetworkStatusChange(this.reconnect);
   },
 
@@ -134,16 +136,8 @@ kitchenPage({
       this.plan = null;
     }
     const request = this.request = (this.request || 0) + 1;
-    this.catalog = recipeCards(cachedRecipes());
+    if (!this.catalog) this.catalog = recipeCards(cachedRecipes());
     if (!this.plan) this.showPlan(cachedDinner(date));
-    const custom = refreshRecipes().then((rows) => {
-      if (this.request !== request) return;
-      this.catalog = recipeCards(rows);
-      this.setData({ error: '', menuItems: dishes(this.plan.items, this.catalog) });
-      if (this.data.picking) this.updatePicker();
-    }).catch(() => {
-      if (this.request === request) this.setData({ error: '自写菜谱暂未同步' });
-    });
     if (!this.saving) {
       if (this.plan.pending) {
         await this.persist(this.plan);
@@ -160,7 +154,23 @@ kitchenPage({
         }
       }
     }
-    await custom;
+    if (request !== this.request || !this.data.member) return;
+    if (this.data.picking || this.plan.items.some((item) => !item.recipeId.startsWith('builtin-'))) {
+      await this.loadCatalog();
+    }
+  },
+
+  loadCatalog() {
+    if (!this.catalogTask) {
+      this.catalogTask = refreshRecipes().then((rows) => {
+        this.catalog = recipeCards(rows);
+        this.setData({ error: '', menuItems: dishes(this.plan.items, this.catalog) });
+        if (this.data.picking) this.updatePicker();
+      }).catch(() => {
+        this.setData({ error: '自写菜谱暂未同步' });
+      }).finally(() => { this.catalogTask = null; });
+    }
+    return this.catalogTask;
   },
 
   // Coalesce taps while a write is in flight. An older completion must not
@@ -202,6 +212,7 @@ kitchenPage({
       picking: true, replacing, draft: this.data.menuItems.slice(), category: '全部', query: ''
     });
     this.updatePicker();
+    return this.loadCatalog();
   },
 
   hold() {},
@@ -240,9 +251,9 @@ kitchenPage({
   // Sharing opens the kitchen. Only a verified member can load today's real meal.
   onShareAppMessage(event) {
     const title = event && event.from === 'button' ? '今晚一起吃饭吧 🍚' : 'Sam 小厨房 · 今晚吃什么？';
-    const message = { title, path: '/pages/menu/index',
-      imageUrl: this.brandUrl || copyBrandCover() || '/assets/kitchen-share.png' };
-    if (this.brandUrl || !this.brandTask) return message;
-    return { ...message, promise: this.brandTask.then((imageUrl) => ({ ...message, imageUrl: imageUrl || message.imageUrl })) };
+    const message = { title, path: '/pages/menu/index', imageUrl: this.brandUrl || '/assets/kitchen-share.png' };
+    if (this.brandUrl) return message;
+    return { ...message, promise: this.prepareBrandCover()
+      .then((imageUrl) => ({ ...message, imageUrl: imageUrl || message.imageUrl })) };
   }
 });

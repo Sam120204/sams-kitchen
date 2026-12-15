@@ -389,17 +389,21 @@ test('initDb separates duplicate collections from connection failures', async ()
 
 test('generic forwarding keeps the dinner private, and a button share has a short invitation', async () => {
   const menu = page('menu/index');
-  await menu.onShow();
   const canvas = {
     createImage: () => ({ set src(value) { this.path = value; this.onload(); } }),
     getContext: () => ({ drawImage(img) { assert.equal(img.path, '/assets/kitchen-share.png'); } })
   };
-  menu.createSelectorQuery = () => ({
-    select() { return this; },
-    node(fn) { return { exec: () => fn({ node: canvas }) }; }
-  });
+  let queries = 0;
+  menu.createSelectorQuery = () => {
+    queries++;
+    return {
+      select() { return this; },
+      node(fn) { return { exec: () => fn({ node: canvas }) }; }
+    };
+  };
   wx.canvasToTempFilePath = ({ success }) => success({ tempFilePath: 'wxfile://brand.png' });
-  menu.onReady();
+  await menu.onShow();
+  assert.equal(queries, 0);
   const early = menu.onShareAppMessage({ from: 'menu' });
   assert.equal((await early.promise).imageUrl, 'wxfile://brand.png');
   const generic = menu.onShareAppMessage({ from: 'menu' });
@@ -414,6 +418,28 @@ test('generic forwarding keeps the dinner private, and a button share has a shor
   assert.equal(invite.title, '今晚一起吃饭吧 🍚');
   assert.equal(invite.path, generic.path);
   assert.equal(invite.imageUrl, generic.imageUrl);
+  assert.equal(queries, 1);
+});
+
+test('opening dinner only fetches custom recipes when needed', async (t) => {
+  storage.clear();
+  const previous = rows.menu;
+  rows.menu = [];
+  t.after(() => { rows.menu = previous; storage.clear(); });
+  const cloud = wx.cloud.callFunction;
+  let reads = 0;
+  t.mock.method(wx.cloud, 'callFunction', async (args) => {
+    if (args.data.table === 'recipes') reads++;
+    return cloud(args);
+  });
+  const menu = page('menu/index');
+  await menu.onShow();
+  assert.equal(reads, 0);
+  const loading = menu.openPicker(event({}));
+  assert.equal(menu.data.picking, true);
+  assert.ok(menu.data.recipes.length > 0);
+  await loading;
+  assert.equal(reads, 1);
 });
 
 const { periodFor, moveDate, summarize } = require('../miniprogram/utils/calorieTrend');

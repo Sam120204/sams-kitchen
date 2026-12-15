@@ -11,7 +11,7 @@
     </view>
     <view wx:if="{{recipes.length}}" class="panel list">
       <navigator wx:for="{{recipes}}" wx:key="_id" class="entry" hover-class="pressed" url="{{item.url}}">
-        <image class="food" src="{{item.image}}" />
+        <image class="food" src="{{item.image}}" lazy-load="true" />
         <view class="grow">
           <text class="name">{{item.title}}</text>
           <view wx:if="{{item.tags.length}}" class="tags">

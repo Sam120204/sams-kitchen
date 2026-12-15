@@ -74,7 +74,7 @@
     <navigator wx:if="{{category === '自写'}}" class="btn soft small write" url="/pages/recipes/edit">写菜谱</navigator>
     <view wx:for="{{recipes}}" wx:key="_id" class="entry">
       <navigator class="row grow" url="{{item.url}}" hover-class="pressed">
-        <image class="food" src="{{item.image}}" />
+        <image class="food" src="{{item.image}}" lazy-load="true" />
         <view class="grow">
           <view class="name">{{item.title}}</view>
           <text class="detail">{{item.summary}}</text>
