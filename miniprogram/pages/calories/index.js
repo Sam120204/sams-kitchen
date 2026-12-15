@@ -8,6 +8,15 @@ const { ranges, moveDate, periodFor, summarize } = require('../../utils/calorieT
 
 const MEALS = ['早餐', '午餐', '晚餐', '加餐'];
 
+function showTrend(rows, date, rangeIndex) {
+  const trend = summarize(rows, date, rangeIndex);
+  return {
+    ...trend,
+    averageLabel: trend.days ? trend.average.toLocaleString('zh-CN') : '—',
+    totalLabel: trend.days ? trend.total.toLocaleString('zh-CN') : '—'
+  };
+}
+
 kitchenPage({
   data: {
     date: todayStr(), today: todayStr(), ranges, rangeIndex: 0, period: periodFor(todayStr(), 0),
@@ -60,7 +69,7 @@ kitchenPage({
       (rows) => {
         this.rows = rows;
         const selected = this.data.date;
-        return { ...this.detail(rows, selected), trend: summarize(rows, selected, rangeIndex) };
+        return { ...this.detail(rows, selected), trend: showTrend(rows, selected, rangeIndex) };
       }, '饮食记录加载失败', { date: start + '/' + end, quiet });
   },
 
@@ -71,10 +80,10 @@ kitchenPage({
     const update = { date, rangeIndex, expanded: false };
     if (date !== this.data.date) Object.assign(update, { editingId: '', food: '', amount: '', calories: '' });
     if (sameRange && this.rows && !this.data.loading && !this.data.error) {
-      this.setData({ ...update, ...this.detail(this.rows, date), trend: summarize(this.rows, date, rangeIndex) });
+      this.setData({ ...update, ...this.detail(this.rows, date), trend: showTrend(this.rows, date, rangeIndex) });
       return;
     }
-    this.setData(update);
+    this.setData({ ...update, loading: true, error: '' });
     return this.loadLogs();
   },
 

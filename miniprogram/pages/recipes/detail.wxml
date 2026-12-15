@@ -25,8 +25,7 @@
     </view>
     <view class="section">做法参考</view>
     <view class="panel">
-      <button class="btn" data-link="{{recipe.searchLink}}" bindtap="copy">复制小红书搜索链接</button>
-      <text class="detail">复制后在浏览器打开，或在小红书搜「{{recipe.keyword}}」。</text>
+      <button class="btn" bindtap="copyTitle">复制菜名</button>
       <view wx:if="{{member && noteError}}" class="detail">共享笔记暂时无法同步</view>
       <button wx:if="{{member && note}}" class="btn soft saved" data-link="{{note}}" bindtap="copy">复制共享笔记链接</button>
       <button wx:if="{{member}}" class="edit" bindtap="editNote">{{editing ? '取消' : (note ? '修改笔记链接' : '添加共享笔记链接')}}</button>

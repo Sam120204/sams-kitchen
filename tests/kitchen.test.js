@@ -27,7 +27,6 @@ test('every alias and recipe ingredient resolves to a packaged sticker', () => {
   for (const r of cookbook) {
     assert.ok(exists(r.image) && r.time && r.prep && r.steps.length >= 3, r.title);
     for (const item of r.ingredients) assert.ok(foodKey(item.name) && item.quantity, item.name);
-    assert.ok(new URL(r.searchLink).searchParams.get('keyword').includes(r.title));
     if (['高压锅', '空气炸锅'].includes(r.method)) assert.ok(r.sources.length, r.title);
     if (r.method === '高压锅') assert.match(r.steps.join(''), /自然泄压/);
     if (r.method === '空气炸锅') {
@@ -367,6 +366,18 @@ test('shared note links are validated and isolated per dish', async () => {
   assert.equal(read.data[0].note, detail.data.note);
 });
 
+test('copying a recipe title puts only the dish name on the clipboard', async (t) => {
+  let clipboard;
+  const previous = wx.setClipboardData;
+  wx.setClipboardData = ({ data }) => { clipboard = data; };
+  t.after(() => { wx.setClipboardData = previous; });
+  const detail = page('recipes/detail');
+  detail.onLoad({ id: 'builtin-mung' });
+  await detail.onShow();
+  detail.copyTitle();
+  assert.equal(clipboard, '绿豆汤');
+});
+
 test('initDb separates duplicate collections from connection failures', async () => {
   const source = fs.readFileSync(path.join(__dirname, '../cloudfunctions/initDb/index.js'), 'utf8');
   const errors = {
@@ -491,6 +502,7 @@ test('history paginates, drills into a month and day, and updates after an edit'
   await calories.onShow();
   await calories.selectDate('2024-02-29', 4);
   assert.equal(calories.data.trend.total, 540);
+  assert.equal(calories.data.trend.totalLabel, '540');
   assert.equal(calories.data.total, 530);
   await calories.onBar(event({ index: 10 }));
   assert.equal(calories.data.rangeIndex, 1);

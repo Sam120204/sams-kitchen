@@ -24,17 +24,23 @@
           <image class="small-icon" src="/assets/chevron-right.png" />
         </button>
       </view>
-      <view wx:if="{{!loading && !error && trend}}">
-        <view class="row stats">
-          <view class="grow"><text class="hint">日均热量</text><view class="number">{{trend.average || '—'}}<text class="unit"> 千卡</text></view></view>
-          <view class="grow"><text class="hint">累计热量</text><view class="number">{{trend.total || '—'}}<text class="unit"> 千卡</text></view></view>
+      <view class="stats row" aria-busy="{{loading}}">
+        <view class="metric average">
+          <view class="between metric-heading"><text>日均热量</text><text class="unit">千卡</text></view>
+          <view class="metric-value {{trend.averageLabel.length > 8 ? 'compact' : ''}}">{{!loading && !error && trend ? trend.averageLabel : '—'}}</view>
         </view>
-        <view class="graph {{trend.days ? 'scaled' : ''}}">
-          <view wx:if="{{trend.days}}" class="axis">
+        <view class="metric">
+          <view class="between metric-heading"><text>累计热量</text><text class="unit">千卡</text></view>
+          <view class="metric-value {{trend.totalLabel.length > 8 ? 'compact' : ''}}">{{!loading && !error && trend ? trend.totalLabel : '—'}}</view>
+        </view>
+      </view>
+      <view class="graph">
+        <view wx:if="{{!loading && !error && trend.days}}" class="plot">
+          <view class="axis">
             <text>{{trend.ceiling}}</text><text>{{trend.ceiling / 2}}</text><text>0</text>
           </view>
           <view class="gridlines"></view>
-          <view wx:if="{{trend.days}}" class="row columns {{rangeIndex === 1 ? 'dense' : ''}}">
+          <view class="row columns {{rangeIndex === 1 ? 'dense' : ''}}">
             <button class="column {{item.active ? 'active' : ''}}" wx:for="{{trend.bars}}" wx:key="key"
               data-index="{{index}}" bindtap="onBar" disabled="{{item.date > today || saving}}"
               aria-label="{{item.key}} {{item.value ? item.value + ' 千卡' : '未填热量'}}">
@@ -42,12 +48,19 @@
               <text class="tick">{{item.label}}</text>
             </button>
           </view>
-          <view wx:else class="chart-empty">这段时间还没有热量数据</view>
         </view>
-        <view wx:if="{{trend.days}}" class="between legend">
+        <view wx:else class="chart-message">
+          <text>{{loading ? '正在读取热量记录…' : (error || '这段时间还没有热量数据')}}</text>
+          <button wx:if="{{!loading && error}}" class="btn soft small" bindtap="retry">重新加载</button>
+        </view>
+      </view>
+      <view class="legend">
+        <view wx:if="{{!loading && !error && trend.days}}" class="between">
           <text>{{rangeIndex > 1 ? '每月' : '每日'}}热量 · 千卡</text>
           <text>日均按有热量的 {{trend.days}} 天计算</text>
         </view>
+      </view>
+      <block wx:if="{{!loading && !error && trend}}">
         <button wx:if="{{trend.entries.length}}" class="between records" bindtap="toggleRecords">
           {{expanded ? '收起记录' : '查看这段时间的记录'}}
           <image class="small-icon {{expanded ? 'up' : ''}}" src="/assets/chevron-down.png" />
@@ -58,9 +71,7 @@
             <text>{{item.date}}</text><text>{{item.value ? item.value + ' 千卡' : '未填热量'}}</text>
           </button>
         </scroll-view>
-      </view>
-      <view wx:elif="{{loading}}" class="graph"><view class="gridlines"></view></view>
-      <button wx:else class="btn soft" bindtap="retry">重新加载</button>
+      </block>
       <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
     </view>
     <view class="between total">

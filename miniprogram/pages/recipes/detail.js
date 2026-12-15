@@ -48,6 +48,10 @@ kitchenPage({
     wx.setClipboardData({ data: e.currentTarget.dataset.link });
   },
 
+  copyTitle() {
+    if (this.data.recipe) wx.setClipboardData({ data: this.data.recipe.title });
+  },
+
   editNote() { this.setData({ editing: !this.data.editing, draft: this.data.note }); },
   onDraft(e) { this.setData({ draft: e.detail.value }); },
 

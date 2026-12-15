@@ -609,6 +609,5 @@ const dishes = [
 module.exports = dishes.map((dish) => ({
   ...dish,
   _id: 'builtin-' + dish.key,
-  image: '/assets/dishes/' + dish.key + '.png',
-  searchLink: 'https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(dish.keyword) + '&type=51'
+  image: '/assets/dishes/' + dish.key + '.png'
 }));
