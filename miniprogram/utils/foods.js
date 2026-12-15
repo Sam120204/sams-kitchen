@@ -1,6 +1,7 @@
 // Each entry contains a sticker key, a display name and search aliases.
 module.exports = {
   蔬菜: [
+    ['lettuce', '生菜', '球生菜', '罗马生菜', '奶油生菜', '西生菜', '玻璃生菜', 'lettuce', 'iceberg lettuce', 'romaine lettuce', 'leaf lettuce'],
     ['baby-napa', '娃娃菜', '迷你白菜'],
     ['romaine', '油麦菜', '莜麦菜'],
     ['water-spinach', '空心菜', '通菜', '蕹菜'],
@@ -17,7 +18,6 @@ module.exports = {
     ['red-onion', '紫洋葱', '红洋葱', 'red onion'],
     ['garlic', '大蒜', '蒜头', '蒜', 'garlic'],
     ['cabbage', '卷心菜', '高丽菜', '包菜', '圆白菜', 'cabbage'],
-    ['lettuce', '生菜', '球生菜', 'lettuce'],
     ['purple-cabbage', '紫甘蓝', '红甘蓝', 'purple cabbage'],
     ['greens', '小白菜', '上海青', '青菜', '油菜', '白菜', 'bok choy'],
     ['spinach', '菠菜', 'spinach'],
@@ -110,6 +110,7 @@ module.exports = {
     ['butter', '黄油', 'butter']
   ],
   主食干货: [
+    ['hand-pancake', '手抓饼', '原味手抓饼', '葱香手抓饼', '冷冻手抓饼', '手抓饼皮', '手抓饼胚', '手抓饼坯', 'taiwanese pancake', 'scallion pancake', 'green onion pancake', 'shou zhua bing'],
     ['snow', '白木耳', '银耳', '白银耳', 'snow fungus', 'white wood ear', 'tremella'],
     ['mung', '绿豆'],
     ['adzuki', '红豆', '赤小豆'],

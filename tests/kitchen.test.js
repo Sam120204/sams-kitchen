@@ -161,13 +161,13 @@ test('fridge shelves swipe across cloud batches and clamp after filtering or rem
   assert.equal(state.shelfIndex, 2);
   await refresh;
   assert.equal(state.shelfIndex, 1);
-  fridge.selectGroup(event({ index: 1 }));
+  fridge.selectGroup({ detail: { value: '1' } });
   fridge.onShelfChange({ detail: { current: 1, source: '' } });
   assert.equal(state.shelfIndex, 0);
   assert.equal(state.shelfPages[0].items.length, 2);
-  fridge.selectGroup(event({ index: 2 }));
+  fridge.selectGroup({ detail: { value: '2' } });
   assert.deepEqual(state.shelfPages, []);
-  fridge.selectGroup(event({ index: 0 }));
+  fridge.selectGroup({ detail: { value: '0' } });
   assert.equal(state.shelfPages.length, 2);
   rows.ingredients = [];
   storage.clear();
@@ -841,4 +841,68 @@ test('background pages stay covered until the foreground identity check complete
     global.getCurrentPages = () => [];
     await access.resume();
   }
+});
+
+test('storage tabs combine with date filters, list mode and compact last shelves', async (t) => {
+  storage.clear();
+  const previous = rows.ingredients;
+  t.after(() => { rows.ingredients = previous; storage.clear(); });
+  const { examples } = require('../miniprogram/utils/demo');
+  rows.ingredients = examples('ingredients').map((row) => ({ ...row, _openid: 'one' }));
+  const fridge = page('index/index');
+  await fridge.onShow();
+  const state = fridge.data;
+  const zone = (name) => fridge.selectZone(event({ index: state.zones.indexOf(name) }));
+  assert.deepEqual(state.counts, [11, 8, 1, 2]);
+  assert.equal(state.shelfRows, 3);
+  fridge.turnShelf(event({ step: 1 }));
+  assert.equal(state.shelfRows, 1);
+  assert.deepEqual(state.shelfPages[1].items.map((r) => r.name), ['红豆', '绿豆']);
+  fridge.turnShelf(event({ step: -1 }));
+  assert.equal(state.shelfRows, 3);
+  fridge.onShelfChange({ detail: { source: 'touch', current: 1 } });
+  assert.equal(state.shelfRows, 1);
+  fridge.toggleView();
+  assert.equal(state.showList, true);
+  assert.equal(state.listItems.length, 11);
+  zone('常温');
+  assert.equal(state.shelfIndex, 0);
+  assert.deepEqual(state.listItems.map((r) => r.name), ['红豆', '绿豆']);
+  zone('冷冻');
+  assert.deepEqual(state.listItems.map((r) => r.sticker), ['hand-pancake']);
+  fridge.selectGroup({ detail: { value: '1' } });
+  assert.equal(state.showList, false);
+  assert.equal(state.listItems.length, 0);
+  zone('冷藏');
+  assert.equal(state.showList, true);
+  assert.equal(state.listItems.length, 1);
+  fridge.resetFilters();
+  fridge.toggleView();
+  assert.equal(state.showList, false);
+  assert.equal(state.shelfRows, 3);
+  zone('冷藏');
+  assert.equal(state.shelfPages[0].items.length, 8);
+  assert.equal(state.shelfPages[0].items.find((item) => item.name === '生菜').sticker, 'lettuce');
+  rows.ingredients = [{ name: '手抓饼', _id: 'legacy', _openid: 'one' }];
+  await fridge.loadIngredients();
+  assert.equal(state.shelfRows, 0);
+  zone('冷冻');
+  assert.equal(state.shelfRows, 1);
+  assert.equal(state.shelfPages[0].items[0].location, '冷冻');
+});
+
+test('lettuce and frozen pancakes are searchable and match English receipts', () => {
+  const { searchFoods } = require('../miniprogram/utils/stickers');
+  const { parseReceipt } = require('../miniprogram/utils/receipt');
+  assert.equal(searchFoods('蔬菜', '')[0].name, '生菜');
+  assert.equal(searchFoods('主食干货', '')[0].name, '手抓饼');
+  assert.equal(sticker('手抓饼皮'), 'hand-pancake');
+  assert.notEqual(sticker('生菜'), sticker('卷心菜'));
+  assert.equal(defaultLocation('手抓饼'), '冷冻');
+  assert.equal(estimate('手抓饼', '冷冻', '2026-01-01'), '2026-04-01');
+  assert.equal(estimate('手抓饼', '常温', '2026-01-01'), '');
+  assert.equal(defaultLocation('生菜'), '冷藏');
+  assert.equal(estimate('生菜', '冷藏', '2026-01-01'), '2026-01-04');
+  assert.deepEqual(parseReceipt('GREEN ONION PANCAKES 5 PC\nROMAINE LETTUCE\nICEBERG LETTUCE').map((row) => row.name),
+    ['手抓饼', '生菜', '生菜']);
 });

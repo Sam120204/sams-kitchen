@@ -1,3 +1,4 @@
+const { defaultLocation } = require('./storage');
 const { todayStr, localDate } = require('./date');
 
 // Public examples only. These rows are never sent to the kitchen or persisted.
@@ -11,12 +12,12 @@ function examples(table, start, end) {
   let rows = [];
   if (table === 'ingredients') {
     rows = [
-      ['紫米饭', '2 碗', 1], ['娃娃菜', '2 棵', 2], ['排骨', '500 克', 3],
-      ['水晶梨', '3 个', 3], ['西瓜', '1 个', 3], ['葡萄', '1 串', 7],
-      ['橘子', '5 个', 10], ['鸡蛋', '6 个', 21], ['苹果', '4 个', 28],
+      ['紫米饭', '2 碗', 1], ['生菜', '2 棵', 2], ['排骨', '500 克', 3],
+      ['水晶梨', '3 个', 3], ['葡萄', '1 串', 7],
+      ['橘子', '5 个', 10], ['鸡蛋', '6 个', 21], ['苹果', '4 个', 28], ['手抓饼', '5 张', 45],
       ['红豆', '1 包', 60], ['绿豆', '1 包', 70]
     ].map(([name, quantity, days]) => ({
-      name, quantity, location: days > 30 ? '常温' : '冷藏', createdAt: today, suggestedEatDate: date(days)
+      name, quantity, location: defaultLocation(name), createdAt: today, suggestedEatDate: date(days)
     }));
   } else if (table === 'shopping_list') {
     rows = ['番茄', '鸡翅', '土豆', '鸡蛋'].map((name, i) => ({ name, checked: i === 3 }));

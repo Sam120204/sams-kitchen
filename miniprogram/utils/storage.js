@@ -19,6 +19,7 @@ group('shrimp prawn', 1, 180); // 151
 group('eggs', 21); // 21, in shell
 group('yogurt', 7, 30); // 33
 group('tofu', 7, 150); // 168
+group('hand-pancake', null, 90); // Frozen packaged flatbread, check the package first.
 group('bread bagel', null, 90, 14); // 195
 group('apple', 28);
 group('avocado banana strawberry blueberry peach pear', 3);
@@ -67,7 +68,7 @@ const shelf = new Set('snow rock sugar brown salt wine beer sesame peel preserve
 
 function defaultLocation(name) {
   const key = foodKey(name);
-  if (['ice', 'icecream', 'frozen', 'fries'].includes(key)) return '冷冻';
+  if (['ice', 'icecream', 'frozen', 'fries', 'hand-pancake'].includes(key)) return '冷冻';
   return (windows[key] && windows[key][2]) || shelf.has(key) ? '常温' : '冷藏';
 }
 

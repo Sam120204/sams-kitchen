@@ -1,8 +1,8 @@
-.pantry {
+.pantry.has-dock {
   padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
 }
 .mast {
-  padding: 32rpx 0;
+  padding: 20rpx 0 28rpx;
 }
 .mascot {
   width: 102rpx;
@@ -10,7 +10,7 @@
   margin-left: 8rpx;
 }
 .paper-button,
-.filter,
+.zones,
 .switch,
 .dock .btn {
   border: 2rpx solid #efe6d7;
@@ -25,25 +25,45 @@
   padding: 18rpx 24rpx;
 }
 .filters {
+  gap: 14rpx;
   margin-bottom: 24rpx;
 }
-.filter,
-.switch {
-  min-height: 80rpx;
-  padding: 16rpx 20rpx;
+.zones {
+  flex: 1;
+  min-width: 0;
+  padding: 6rpx;
+}
+.zone {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 44rpx;
+  white-space: nowrap;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+.count {
+  margin-left: 7rpx;
+  font-size: 23rpx;
+  font-weight: 500;
 }
 .switch {
-  padding: 16rpx;
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.filter.selected,
+.zone.selected,
 .dock .btn {
   background: var(--cocoa);
   color: #fff;
   border-color: var(--cocoa);
 }
 .fridge {
-  padding: 16rpx;
-  border-radius: 52rpx;
+  padding: 0 16rpx 16rpx;
+  border-radius: 48rpx;
   background: #fff9e9;
   border: 3rpx solid #d6b986;
   box-shadow:
@@ -51,21 +71,39 @@
     inset 0 -6rpx 6rpx #d5cbb955;
 }
 .shelves {
-  --height: 240rpx;
+  --height: 236rpx;
+  --back: #d1e3db;
+  --top: #eff6ed;
+  --base: #e2eee8;
+  --edge: #90aea1;
   height: calc(3 * var(--height));
   background: repeating-linear-gradient(
     to bottom,
-    #d1e3db 0,
-    #eff6ed 30rpx,
-    #e2eee8 calc(var(--height) - 20rpx),
+    var(--back) 0,
+    var(--top) 30rpx,
+    var(--base) calc(var(--height) - 20rpx),
     #fdfefc calc(var(--height) - 16rpx),
     #fff calc(var(--height) - 6rpx),
-    #90aea1 var(--height)
+    var(--edge) var(--height)
   );
   box-shadow: inset 0 3rpx 24rpx #60726f40;
   border-radius: 30rpx;
   overflow: hidden;
 }
+.shelves.zone-2 {
+  --back: #c0d8e7;
+  --top: #f2f9fc;
+  --base: #deedf5;
+  --edge: #91afc1;
+}
+.shelves.zone-3 {
+  --back: #e8cfa7;
+  --top: #fff7e9;
+  --base: #f6e7cc;
+  --edge: #c69865;
+}
+.shelves.rows-1 { height: var(--height); }
+.shelves.rows-2, .shelves.rows-0 { height: calc(2 * var(--height)); }
 .shelf-swiper,
 .shelf-grid {
   width: 100%;
@@ -75,17 +113,18 @@
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
+  justify-content: center;
 }
 .pager {
-  margin: -16rpx -20rpx -16rpx 0;
+  margin-right: -20rpx;
   letter-spacing: 1rpx;
 }
 .turn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80rpx;
-  height: 76rpx;
+  width: 88rpx;
+  height: 88rpx;
 }
 .turn-icon {
   width: 32rpx;
@@ -98,16 +137,18 @@
   opacity: .25;
 }
 .magnet {
-  width: 33.333%;
+  flex: 0 0 33.333%;
+  min-width: 0;
+  text-align: center;
   position: relative;
-  padding: 18rpx 12rpx;
+  padding: 8rpx 8rpx 20rpx;
   height: var(--height);
   border-radius: 0;
 }
 .sticker {
   display: block;
-  width: 136rpx;
-  height: 136rpx;
+  width: 138rpx;
+  height: 138rpx;
   margin: auto;
 }
 .magnet:nth-child(odd) .sticker {
@@ -115,9 +156,11 @@
 }
 .expiry {
   position: absolute;
-  top: 18rpx;
+  top: 12rpx;
   right: 12rpx;
-  padding: 2rpx 12rpx;
+  padding: 2rpx 10rpx;
+  white-space: nowrap;
+  color: #594328;
   transform: rotate(6deg);
   background: #fff4b8;
   border-radius: 8rpx;
@@ -136,17 +179,18 @@
   white-space: nowrap;
 }
 .caption {
-  font-size: 26rpx;
+  font-size: 27rpx;
+  line-height: 36rpx;
   font-weight: 600;
 }
 .amount {
   color: #635649;
-  font-size: 22rpx;
-  min-height: 32rpx;
+  font-size: 24rpx;
+  line-height: 32rpx;
 }
 .placeholder {
   width: 100%;
-  min-height: calc(3 * var(--height));
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -217,15 +261,16 @@
   border-color: #ede4d7;
 }
 @media (max-width: 350px) {
-  .filter {
-    padding: 16rpx;
-  }
+  .filters { gap: 8rpx; }
+  .count { margin-left: 5rpx; }
 }
 
-.ledge { color: #71604c; font-size: 24rpx; font-weight: 600; padding: 4rpx 22rpx 16rpx; letter-spacing: 3rpx; }
+.ledge { color: #71604c; font-size: 24rpx; font-weight: 600; padding: 0 18rpx; height: 88rpx; letter-spacing: 1rpx; }
 .lamp { width: 15rpx; height: 15rpx; border-radius: 50%; background: #6c9a65; margin-right: 14rpx; }
 .lamp.off { background: #d08346; }
 .vent { width: 38rpx; height: 8rpx; background: #d7c4a3; box-shadow: inset 0 3rpx #bba684; margin-left: 8rpx; border-radius: 8rpx; }
 .drawer { padding: 14rpx 0 6rpx; }
 .handle { margin: auto; width: 150rpx; height: 12rpx; border-radius: 12rpx; background: #e5d5b8; box-shadow: inset 0 4rpx #c9b58e; }
-.magnet[disabled] { color: var(--ink); background: transparent; opacity: 1; }
+.order { height: 88rpx; font-size: 27rpx; color: var(--ink); }
+.down { width: 30rpx; height: 30rpx; margin-left: 10rpx; }
+.lamp.hot { background: var(--chili); }

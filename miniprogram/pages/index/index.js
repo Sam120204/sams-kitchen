@@ -3,7 +3,9 @@ const { loadCachedRows } = require('../../utils/cache');
 const db = require('../../utils/db');
 const { countdownLabel, todayStr, diffDays } = require('../../utils/date');
 const { sticker } = require('../../utils/stickers');
+const { locations, defaultLocation } = require('../../utils/storage');
 
+const zones = ['全部', ...locations];
 const PAGE_SIZE = 9;
 
 function viewState(items, listMode, current = 0) {
@@ -13,10 +15,13 @@ function viewState(items, listMode, current = 0) {
       pages.push({ index: pages.length, items: items.slice(i, i + PAGE_SIZE) });
     }
   }
+  const shelfIndex = Math.max(0, Math.min(current, Math.ceil(items.length / PAGE_SIZE) - 1));
   return {
+    showList: listMode && items.length > 0,
     listItems: listMode ? items : [],
     shelfPages: pages,
-    shelfIndex: Math.min(current, Math.max(0, Math.ceil(items.length / PAGE_SIZE) - 1))
+    shelfIndex,
+    shelfRows: pages.length ? Math.ceil(pages[shelfIndex].items.length / 3) : 0
   };
 }
 
@@ -31,6 +36,7 @@ function describeFood(item, today) {
   }
   return {
     ...item,
+    location: item.location || defaultLocation(item.name),
     sticker: item.stickerKey || sticker(item.name),
     label,
     urgent: days <= 1,
@@ -44,7 +50,8 @@ kitchenPage({
     listItems: [],
     shelfPages: [],
     shelfIndex: 0,
-    filters: ['全部', '优先吃', '近 7 天新增'],
+    zones, zone: 0, counts: [0, 0, 0, 0],
+    filters: ['全部食材', '优先吃', '近 7 天新增'],
     selected: 0,
     listMode: false,
     loading: true,
@@ -67,28 +74,51 @@ kitchenPage({
         const weekAgo = new Date();
         weekAgo.setDate(weekAgo.getDate() - 7);
         const ingredients = rows.map((item) => describeFood(item, today));
-        this.groups = [
-          ingredients,
-          ingredients.filter((item) => item.urgent),
-          ingredients.filter((item) => item.createdAt && new Date(item.createdAt) >= weekAgo)
-        ];
+        this.byZone = zones.map((zone, i) => i ? ingredients.filter((item) => item.location === zone) : ingredients);
+        this.weekAgo = weekAgo;
         return {
           total: ingredients.length,
-          counts: this.groups.map((group) => group.length),
-          ...viewState(this.groups[this.data.selected], this.data.listMode, this.data.shelfIndex)
+          urgentCount: ingredients.filter((item) => item.urgent).length,
+          counts: this.byZone.map((items) => items.length),
+          ...this.filteredState(this.data.zone, this.data.selected, this.data.shelfIndex)
         };
       }, '冰箱暂时连不上');
   },
 
+  filteredState(zone, selected, index = 0) {
+    const items = this.byZone[zone];
+    const groups = [
+      items,
+      items.filter((item) => item.urgent),
+      items.filter((item) => item.createdAt && new Date(item.createdAt) >= this.weekAgo)
+    ];
+    this.visibleItems = groups[selected];
+    return {
+      zone, selected,
+      filterOptions: this.data.filters.map((label, i) => label + ' · ' + groups[i].length + ' 样'),
+      ...viewState(this.visibleItems, this.data.listMode, index)
+    };
+  },
+
+  selectZone(e) {
+    const zone = Number(e.currentTarget.dataset.index);
+    if (!this.byZone || zone === this.data.zone) return;
+    this.setData(this.filteredState(zone, this.data.selected));
+  },
+
   selectGroup(e) {
-    const selected = Number(e.currentTarget.dataset.index);
+    const selected = Number(e.detail.value);
     if (selected === this.data.selected) return;
-    this.setData({ selected, ...viewState(this.groups[selected], this.data.listMode) });
+    this.setData(this.filteredState(this.data.zone, selected));
+  },
+
+  resetFilters() {
+    this.setData(this.filteredState(0, 0));
   },
 
   toggleView() {
-    const { listMode, selected, shelfIndex } = this.data;
-    this.setData({ listMode: !listMode, ...viewState(this.groups[selected], !listMode, shelfIndex) });
+    const { listMode, shelfIndex } = this.data;
+    this.setData({ listMode: !listMode, ...viewState(this.visibleItems, !listMode, shelfIndex) });
   },
 
   onShelfChange(e) {
@@ -101,7 +131,8 @@ kitchenPage({
   },
 
   showShelf(index) {
-    if (this.data.shelfPages[index]) this.setData({ shelfIndex: index });
+    const page = this.data.shelfPages[index];
+    if (page) this.setData({ shelfIndex: index, shelfRows: Math.ceil(page.items.length / 3) });
   },
 
   goEdit(e) {

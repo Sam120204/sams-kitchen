@@ -1,13 +1,13 @@
 <block wx:if="{{!locked}}">
 <view wx:if="{{!checking && !member}}" class="demo-label">访客模式 · 只读示例</view>
-<view class="screen pantry">
+<view class="screen pantry {{member ? 'has-dock' : ''}}">
   <view class="between mast">
     <view>
       <view class="row">
         <text class="headline">Sam 小厨房</text>
         <image class="mascot" src="/assets/sam.png" aria-hidden="true" />
       </view>
-      <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{counts[1]}} 样建议优先吃</text>
+      <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{urgentCount}} 样建议优先吃</text>
     </view>
     <navigator class="paper-button row" url="/pages/shopping/index">
       <image class="icon" src="/assets/shopping-basket.png" />买菜
@@ -15,32 +15,27 @@
   </view>
 
   <view wx:if="{{stale}}" class="hint cached">显示上次同步的记录，下拉可刷新</view>
-  <view wx:if="{{!loading && !error && total}}" class="between filters">
-    <button wx:for="{{filters}}" wx:key="*this" class="filter {{selected === index ? 'selected' : ''}}"
-      data-index="{{index}}" bindtap="selectGroup">{{item}} {{counts[index]}}</button>
+  <view wx:if="{{!loading && !error}}" class="row filters">
+    <view class="row zones">
+      <button wx:for="{{zones}}" wx:key="*this" class="zone {{zone === index ? 'selected' : ''}}"
+        aria-label="{{item}}，{{counts[index]}} 样{{zone === index ? '，已选' : ''}}"
+        data-index="{{index}}" bindtap="selectZone">{{item}}<text class="count">{{counts[index] > 99 ? '99+' : counts[index]}}</text></button>
+    </view>
     <button class="switch" aria-label="{{listMode ? '层架视图' : '清单视图'}}" bindtap="toggleView">
       <image class="icon" src="/assets/{{listMode ? 'layout-grid' : 'list'}}.png" />
     </button>
   </view>
 
-  <view wx:if="{{!loading && !error && listItems.length && listMode}}" class="panel list">
-    <view wx:for="{{listItems}}" wx:key="_id" class="entry" data-id="{{item._id}}" bindtap="goEdit" hover-class="pressed">
-      <image class="food" src="/assets/food/{{item.sticker}}.png" />
-      <view class="grow">
-        <text class="name">{{item.name}}　{{item.quantity}}</text>
-        <view wx:if="{{item.countdown}}" class="tags">
-          <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
-        </view>
-        <text wx:if="{{item.location}}" class="detail">{{item.location}}</text>
-        <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
-      </view>
-      <image wx:if="{{member}}" class="small-icon" src="/assets/chevron-right.png" />
-    </view>
-  </view>
-
-  <view wx:else class="fridge">
+  <view class="fridge">
     <view class="between ledge">
-      <view class="row"><view class="lamp {{error ? 'off' : ''}}"></view>{{member ? '我的冰箱' : '示例冰箱'}}</view>
+      <picker wx:if="{{!loading && !error && total}}" mode="selector" range="{{filterOptions}}" value="{{selected}}" bindchange="selectGroup">
+        <view class="row order">
+          <view class="lamp {{selected === 1 ? 'hot' : ''}}"></view>
+          {{filters[selected]}}
+          <image class="down" src="/assets/chevron-down.png" />
+        </view>
+      </picker>
+      <view wx:else class="row"><view class="lamp {{error ? 'off' : ''}}"></view>{{zone ? zones[zone] + '区' : (member ? '我的冰箱' : '示例冰箱')}}</view>
       <view wx:if="{{!loading && !error && shelfPages.length > 1}}" class="row pager">
         <button class="turn prev" aria-label="上一页" disabled="{{shelfIndex === 0}}" data-step="-1" bindtap="turnShelf">
           <image class="turn-icon" src="/assets/chevron-right.png" />
@@ -52,18 +47,33 @@
       </view>
       <view wx:else class="row"><view class="vent"></view><view class="vent"></view><view class="vent"></view></view>
     </view>
-    <view class="shelves">
+    <view wx:if="{{showList && !loading && !error}}" class="panel list">
+      <view wx:for="{{listItems}}" wx:key="_id" class="entry" data-id="{{item._id}}" bindtap="goEdit" hover-class="{{member ? 'pressed' : 'none'}}">
+        <image class="food" src="/assets/food/{{item.sticker}}.png" />
+        <view class="grow">
+          <text class="name">{{item.name}}　{{item.quantity}}</text>
+          <view wx:if="{{item.countdown}}" class="tags">
+            <text class="tag {{item.urgent ? 'warn' : ''}}">{{item.countdown}}</text>
+          </view>
+          <text wx:if="{{item.location}}" class="detail">{{item.location}}</text>
+          <text wx:if="{{item.packageDate}}" class="detail">包装日期 {{item.packageDate}}</text>
+        </view>
+        <image wx:if="{{member}}" class="small-icon" src="/assets/chevron-right.png" />
+      </view>
+    </view>
+
+    <view wx:else class="shelves zone-{{zone}} rows-{{shelfRows || 0}}">
       <swiper wx:if="{{!loading && !error && shelfPages.length}}" class="shelf-swiper"
         current="{{shelfIndex}}" duration="260" disable-touch="{{shelfPages.length === 1}}" bindchange="onShelfChange">
         <swiper-item wx:for="{{shelfPages}}" wx:for-item="shelf" wx:key="index">
           <view class="shelf-grid">
-            <button disabled="{{!member}}" wx:for="{{shelf.items}}" wx:key="_id" class="magnet" data-id="{{item._id}}" bindtap="goEdit"
-              aria-label="{{item.name}} {{item.quantity}} {{item.countdown}}">
+            <view wx:for="{{shelf.items}}" wx:key="_id" class="magnet" hover-class="{{member ? 'pressed' : 'none'}}" aria-role="{{member ? 'button' : 'text'}}" data-id="{{item._id}}" bindtap="goEdit"
+              aria-label="{{item.name}} {{item.location}} {{item.quantity}} {{item.countdown}}">
               <image class="sticker" src="/assets/food/{{item.sticker}}.png" />
               <text wx:if="{{item.label}}" class="expiry {{item.urgent ? 'soon' : ''}}">{{item.label}}</text>
               <view class="caption">{{item.name}}</view>
               <view class="amount">{{item.location}}{{item.location && item.quantity ? ' · ' : ''}}{{item.quantity}}</view>
-            </button>
+            </view>
           </view>
         </swiper-item>
       </swiper>
@@ -71,8 +81,8 @@
         <view class="memo">
           <view class="tape"></view>
           <view class="sticker-row">
-            <image class="memo-food" src="/assets/food/milk.png" />
-            <image class="memo-food" src="/assets/food/broccoli.png" />
+            <image class="memo-food" src="/assets/food/hand-pancake.png" />
+            <image class="memo-food" src="/assets/food/lettuce.png" />
             <image class="memo-food" src="/assets/food/eggs.png" />
           </view>
           <text wx:if="{{loading}}" class="name">我的食材</text>
@@ -82,17 +92,17 @@
             <button class="btn small" bindtap="loadIngredients">重新加载</button>
           </block>
           <block wx:elif="{{!total}}">
-            <text class="name">冰箱还是空的</text>
+            <text class="name">{{zone ? zones[zone] + '区还是空的' : '冰箱还是空的'}}</text>
             <text class="detail">拍一张小票，或手动添加食材</text>
           </block>
           <block wx:else>
-            <text class="name">{{selected === 1 ? '暂时没有要优先吃的食材' : '近 7 天没有新增食材'}}</text>
-            <button class="btn small" data-index="0" bindtap="selectGroup">查看全部</button>
+            <text class="name">{{selected === 1 ? '暂时没有要优先吃的食材' : (selected === 2 ? '近 7 天没有新增食材' : zones[zone] + '区还是空的')}}</text>
+            <button class="btn small" bindtap="resetFilters">查看全部</button>
           </block>
         </view>
       </view>
     </view>
-    <view class="drawer"><view class="handle"></view></view>
+    <view wx:if="{{!showList || loading || error}}" class="drawer"><view class="handle"></view></view>
   </view>
 
   <view wx:if="{{member}}" class="row dock">
