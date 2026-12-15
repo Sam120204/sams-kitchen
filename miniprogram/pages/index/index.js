@@ -62,11 +62,15 @@ kitchenPage({
     return this.loadIngredients();
   },
 
+  onSync() {
+    return this.loadIngredients(true);
+  },
+
   onPullDownRefresh() {
     this.loadIngredients().finally(() => wx.stopPullDownRefresh());
   },
 
-  loadIngredients() {
+  loadIngredients(quiet = false) {
     return loadCachedRows(this, 'ingredients',
       () => db.list('ingredients'),
       (rows) => {
@@ -82,7 +86,7 @@ kitchenPage({
           counts: this.byZone.map((items) => items.length),
           ...this.filteredState(this.data.zone, this.data.selected, this.data.shelfIndex)
         };
-      }, '冰箱暂时连不上');
+      }, '冰箱暂时连不上', { quiet: quiet === true });
   },
 
   filteredState(zone, selected, index = 0) {

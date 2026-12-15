@@ -5,6 +5,7 @@ let enrollment = '';
 let hidden = false;
 let checked = false;
 let unavailable = false;
+const syncDelay = 10000;
 
 async function call(data) {
   const response = await wx.cloud.callFunction({ name: 'kitchen', data });
@@ -73,9 +74,31 @@ async function copyBinding() {
   }
 }
 
+function stopSync(page) {
+  clearTimeout(page.syncTimer);
+  page.visit = (page.visit || 0) + 1;
+  return page.visit;
+}
+
+function startSync(page, visit, sync) {
+  const visible = () => !hidden && page.visit === visit && !!scope &&
+    page.accessScope === scope && getCurrentPages().slice(-1)[0] === page;
+  if (!visible()) return;
+  page.syncTimer = setTimeout(async () => {
+    if (!visible()) return;
+    try {
+      if (!page.data.saving && !page.data.loading) await sync.call(page);
+    } catch (err) {
+      // The next check retries without taking the user out of their current view.
+    } finally {
+      startSync(page, visit, sync);
+    }
+  }, syncDelay);
+}
+
 // Gate every route, including deep links that bypass the two tabs.
 function kitchenPage(page, membersOnly = false) {
-  const { onLoad, onShow } = page;
+  const { onLoad, onShow, onSync, onHide, onUnload } = page;
   Page({
     ...page,
     data: { ...page.data, member: false, locked: false, checking: true },
@@ -83,8 +106,9 @@ function kitchenPage(page, membersOnly = false) {
       this.pageOptions = options;
     },
     async onShow() {
+      const visit = stopSync(this);
       await ready();
-      if (hidden || (this.accessScope !== undefined && this.accessScope !== scope)) return;
+      if (hidden || this.visit !== visit || (this.accessScope !== undefined && this.accessScope !== scope)) return;
       this.accessScope = scope;
       this.setData({ member: !!scope, checking: false, locked: false, unavailable, enrollment });
       if (membersOnly && !scope) return;
@@ -92,7 +116,19 @@ function kitchenPage(page, membersOnly = false) {
         this.initialized = true;
         if (onLoad) await onLoad.call(this, this.pageOptions || {});
       }
-      if (onShow) return onShow.call(this);
+      try {
+        if (this.visit === visit && onShow) return await onShow.call(this);
+      } finally {
+        if (onSync) startSync(this, visit, onSync);
+      }
+    },
+    onHide() {
+      stopSync(this);
+      if (onHide) onHide.call(this);
+    },
+    onUnload() {
+      stopSync(this);
+      if (onUnload) onUnload.call(this);
     },
     async checkAccess() {
       await refresh();

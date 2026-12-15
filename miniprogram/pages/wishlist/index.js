@@ -23,15 +23,19 @@ kitchenPage({
     return this.loadItems();
   },
 
+  onSync() {
+    return this.loadItems(true);
+  },
+
   onPullDownRefresh() {
     this.loadItems().then(() => wx.stopPullDownRefresh());
   },
 
-  loadItems() {
+  loadItems(quiet = false) {
     return loadCachedRows(this, 'wishlist',
       () => db.list('wishlist'),
       (rows) => ({ items: rows.map((item) => ({ ...item, image: mealImage(item.title) })) }),
-      '心愿单加载失败');
+      '心愿单加载失败', { quiet });
   },
 
   onTitleInput(e) {

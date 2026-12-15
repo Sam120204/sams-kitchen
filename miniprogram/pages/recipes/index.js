@@ -15,11 +15,13 @@ kitchenPage({
     return this.loadRecipes();
   },
 
+  onSync() { return this.loadRecipes(true); },
+
   onPullDownRefresh() {
     this.loadRecipes().finally(() => wx.stopPullDownRefresh());
   },
 
-  async loadRecipes() {
+  async loadRecipes(quiet = false) {
     const request = this.request = (this.request || 0) + 1;
     if (!this.cards) {
       this.cards = recipeCards(cachedRecipes());
@@ -28,11 +30,14 @@ kitchenPage({
     try {
       const custom = await refreshRecipes();
       if (request !== this.request) return;
+      const fingerprint = JSON.stringify(custom);
+      if (quiet && fingerprint === this.lastCustom && !this.data.error) return;
+      this.lastCustom = fingerprint;
       this.cards = recipeCards(custom);
       this.filter();
       this.setData({ error: '' });
     } catch (err) {
-      if (request === this.request) this.setData({ error: '自写菜谱暂未同步' });
+      if (!quiet && request === this.request) this.setData({ error: '自写菜谱暂未同步' });
     }
   }
 });

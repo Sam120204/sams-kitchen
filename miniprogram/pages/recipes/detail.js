@@ -19,20 +19,28 @@ kitchenPage({
     this.setData({ recipe, note: '', foods, sources });
   },
 
-  async onShow() {
+  onShow() { return this.loadNote(); },
+
+  onSync() { return this.loadNote(true); },
+
+  async loadNote(quiet = false) {
     if (!this.data.member || !this.data.recipe || this.data.editing) return;
     const id = this.data.recipe._id;
+    const request = this.noteRequest = (this.noteRequest || 0) + 1;
     try {
       const saved = await db.get('recipe_notes', id);
+      if (request !== this.noteRequest || this.data.editing) return;
       // Import legacy local notes only if no shared choice (including a clear) exists.
       let note = saved ? saved.note : '';
-      if (!saved) {
+      if (!saved && !quiet) {
         note = noteFrom(wx.getStorageSync('cookbook.note.' + id) || '');
         if (note) await db.saveNote(id, note);
       }
-      this.setData({ note, noteError: false });
+      if (request === this.noteRequest && (note !== this.data.note || this.data.noteError)) {
+        this.setData({ note, noteError: false });
+      }
     } catch (err) {
-      this.setData({ noteError: true });
+      if (!quiet && request === this.noteRequest) this.setData({ noteError: true });
     }
   },
 
@@ -48,6 +56,7 @@ kitchenPage({
     const text = this.data.draft.trim();
     const note = noteFrom(text);
     if (text && !note) return wx.showToast({ title: '请粘贴小红书分享链接', icon: 'none' });
+    this.noteRequest = (this.noteRequest || 0) + 1;
     try {
       await db.saveNote(this.data.recipe._id, note);
       this.setData({ note, editing: false, noteError: false });

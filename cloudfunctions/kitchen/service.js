@@ -111,6 +111,16 @@ async function handle(db, context, event) {
     return { ok: true };
   }
 
+  if (table === 'menu' && action === 'list') {
+    if (!validDay(start) || offset !== 0) return invalid;
+    const sharedId = 'd' + hash(scope + start);
+    const { data: shared } = await collection.where({ ...filter, date: start, _id: sharedId }).limit(1).get();
+    if (shared.length) return { data: shared.map(view), more: false };
+    // Keep menus saved before household sharing available until the first shared save.
+    const { data: legacy } = await collection.where({ ...filter, date: start }).orderBy('updatedAt', 'desc').limit(1).get();
+    return { data: legacy.map(view), more: false };
+  }
+
   if (action === 'list' || action === 'get') {
     if (action === 'get') {
       if (!validId(id)) return invalid;
@@ -118,13 +128,10 @@ async function handle(db, context, event) {
     } else if (table === 'calorie_logs') {
       if (!validDay(start) || !validDay(end) || end < start) return invalid;
       filter.date = db.command.gte(start).and(db.command.lte(end));
-    } else if (table === 'menu') {
-      if (!validDay(start)) return invalid;
-      filter.date = start;
     }
     if (!Number.isSafeInteger(offset) || offset < 0) return invalid;
     const [field, direction] = sorts[table] || ['createdAt', 'desc'];
-    const limit = action === 'get' || table === 'menu' ? 1 : 50;
+    const limit = action === 'get' ? 1 : 50;
     const { data } = await collection.where(filter).orderBy(field, direction).orderBy('_id', 'asc')
       .skip(offset).limit(limit).get();
     return { data: data.map(view), more: limit > 1 && data.length === limit };

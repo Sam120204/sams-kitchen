@@ -115,6 +115,10 @@ kitchenPage({
 
   onShow() { return this.loadAll(); },
 
+  onSync() {
+    if (!this.data.picking && !this.saving) return this.loadAll();
+  },
+
   onPullDownRefresh() {
     this.loadAll().finally(() => wx.stopPullDownRefresh());
   },
@@ -146,8 +150,12 @@ kitchenPage({
         try {
           const remote = await fetchDinner(date);
           if (request === this.request && this.plan === before) {
-            writeCache('dinner', remote);
-            this.showPlan(remote);
+            if (!!remote.suggested !== !!before.suggested || JSON.stringify(remote.items) !== JSON.stringify(before.items)) {
+              writeCache('dinner', remote);
+              this.showPlan(remote);
+            } else if (this.data.offline) {
+              this.setData({ offline: false });
+            }
           }
         } catch (err) {
           if (request === this.request && this.plan === before) this.setData({ offline: true });
@@ -155,7 +163,7 @@ kitchenPage({
       }
     }
     if (request !== this.request || !this.data.member) return;
-    if (this.data.picking || this.plan.items.some((item) => !item.recipeId.startsWith('builtin-'))) {
+    if (this.data.picking || this.plan.items.some((item) => !item.recipeId?.startsWith('builtin-'))) {
       await this.loadCatalog();
     }
   },
@@ -190,7 +198,7 @@ kitchenPage({
     } finally {
       this.saving = false;
     }
-    if (this.plan !== plan && this.plan.pending) return this.persist(this.plan);
+    if (this.plan !== plan && this.plan?.pending) return this.persist(this.plan);
   },
 
   choose(items) {

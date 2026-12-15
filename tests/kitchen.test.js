@@ -65,6 +65,34 @@ const home = { _id: 'household', active: true, appId: 'app', openids: ['one', 't
 const rows = { members: [home], recipe_notes: [], wishlist: [], calorie_logs: [], menu: [], recipes: [], shopping_list: [], ingredients: [] };
 const storage = new Map();
 let offline = false;
+function queryCollection(name, result = rows[name]) {
+  let docId;
+  return {
+    orderBy() { return this; },
+    where(query) {
+      return queryCollection(name, result.filter((row) => Object.keys(query).every((key) =>
+        typeof query[key] === 'function' ? query[key](row[key]) : row[key] === query[key])));
+    },
+    skip(n) { return queryCollection(name, result.slice(n)); },
+    limit(n) { return queryCollection(name, result.slice(0, n)); },
+    doc(id) { docId = id; return this; },
+    async set({ data }) {
+      const index = rows[name].findIndex((r) => r._id === docId);
+      rows[name][index < 0 ? rows[name].length : index] = { ...data, _id: docId };
+    },
+    async remove() {
+      rows[name] = rows[name].filter((r) => !result.includes(r));
+      return { stats: { removed: result.length } };
+    },
+    async get() {
+      if (offline) throw Error('offline');
+      return { data: result };
+    },
+    async update({ data }) { result.forEach((r) => Object.assign(r, data)); return { stats: { updated: result.length } }; },
+    async add({ data }) { rows[name].push({ ...data, _id: name + '-' + rows[name].length }); }
+  };
+}
+
 const db = {
   command: {
     in: (ids) => (value) => ids.includes(value),
@@ -72,31 +100,7 @@ const db = {
     lte: (end) => end
   },
   serverDate: () => new Date(),
-  collection(name) {
-    let result = rows[name];
-    let docId;
-    return {
-      orderBy() { return this; },
-      where(query) { result = result.filter((row) => Object.keys(query).every((key) => typeof query[key] === 'function' ? query[key](row[key]) : row[key] === query[key])); return this; },
-      skip(n) { result = result.slice(n); return this; },
-      limit(n) { result = result.slice(0, n); return this; },
-      doc(id) { docId = id; return this; },
-      async set({ data }) {
-        const index = rows[name].findIndex((r) => r._id === docId);
-        rows[name][index < 0 ? rows[name].length : index] = { ...data, _id: docId };
-      },
-      async remove() {
-        rows[name] = rows[name].filter((r) => !result.includes(r));
-        return { stats: { removed: result.length } };
-      },
-      async get() {
-        if (offline) throw Error('offline');
-        return { data: result };
-      },
-      async update({ data }) { result.forEach((r) => Object.assign(r, data)); return { stats: { updated: result.length } }; },
-      async add({ data }) { rows[name].push({ ...data, _id: name + '-' + rows[name].length }); }
-    };
-  }
+  collection: queryCollection
 };
 global.wx = {
   cloud: { async callFunction({ name, data }) {
@@ -325,7 +329,7 @@ test('legacy links cannot overwrite dinner or expose a private dish via forwardi
 
 test('cached lists paint immediately, ignore late reads and stay visible offline', async () => {
   const view = { data: {}, setData(patch) { Object.assign(this.data, patch); } };
-  const load = (fn, date) => loadCachedRows(view, 'test', fn, (rows) => ({ rows }), '失败', date);
+  const load = (fn, date) => loadCachedRows(view, 'test', fn, (rows) => ({ rows }), '失败', { date });
   await load(async () => [1], day);
   let resolveSlow;
   const pending = load(() => new Promise((resolve) => { resolveSlow = resolve; }), day);
@@ -771,6 +775,54 @@ test('both members target a single shared dinner and separate caches', async () 
   assert.notEqual((await handle(db, other, { action: 'session' })).scope, access.scope());
 });
 
+test('a saved shared dinner wins over an older record for the same date', async (t) => {
+  const previous = rows.menu;
+  t.after(() => { rows.menu = previous; });
+  const partner = { ...identity, OPENID: 'two' };
+  rows.menu = [{ _id: day, _openid: 'one', date: day, items: [{ recipeId: 'builtin-ribs', title: '旧菜单' }] }];
+  const read = (caller) => handle(db, caller, { action: 'list', table: 'menu', start: day });
+  assert.equal((await read(partner)).data[0]._id, day);
+  await handle(db, partner, { action: 'saveMenu', table: 'menu', data: { date: day, items: recommend(day) } });
+  assert.equal(rows.menu.length, 2);
+  for (const caller of [identity, partner]) {
+    const { data: [selected] } = await read(caller);
+    assert.notEqual(selected._id, day);
+    assert.deepEqual(selected.items, recommend(day));
+  }
+});
+
+test('the foreground timer picks up a partner dinner and stops when leaving the page', async (t) => {
+  const previous = rows.menu;
+  const getPages = global.getCurrentPages;
+  const menu = page('menu/index');
+  let tick;
+  t.mock.method(global, 'setTimeout', (callback, delay) => {
+    assert.equal(delay, 10000);
+    tick = callback;
+    return 1;
+  });
+  t.mock.method(global, 'clearTimeout', () => { tick = undefined; });
+  t.after(() => {
+    menu.onUnload();
+    global.getCurrentPages = getPages;
+    rows.menu = previous;
+    storage.clear();
+  });
+  storage.clear();
+  rows.menu = [];
+  global.getCurrentPages = () => [menu];
+  await menu.onShow();
+  const partner = { ...identity, OPENID: 'two' };
+  const next = recommend(day, menu.data.menuItems);
+  await handle(db, partner, { action: 'saveMenu', table: 'menu', data: { date: day, items: next } });
+  assert.notDeepEqual(menu.data.menuItems.map((item) => item.recipeId), next.map((item) => item.recipeId));
+  await tick();
+  assert.deepEqual(menu.data.menuItems.map((item) => item.recipeId), next.map((item) => item.recipeId));
+  assert.equal(typeof tick, 'function');
+  menu.onHide();
+  assert.equal(tick, undefined);
+});
+
 test('revocation locks previous pages, suppresses private cache, blocks deep links and presents read-only examples', async () => {
   const { readCache, writeCache } = require('../miniprogram/utils/cache');
   const current = page('menu/index');
@@ -864,6 +916,7 @@ test('background pages stay covered until the foreground identity check complete
     assert.equal(p.data.locked, false);
     assert.equal(p.data.member, true);
   } finally {
+    p.onUnload();
     global.getCurrentPages = () => [];
     await access.resume();
   }

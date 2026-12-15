@@ -26,17 +26,21 @@ kitchenPage({
     return this.loadItems();
   },
 
+  onSync() {
+    if (!this.data.generating) return this.loadItems(true);
+  },
+
   onPullDownRefresh() {
     this.loadItems().then(() => wx.stopPullDownRefresh());
   },
 
-  loadItems() {
+  loadItems(quiet = false) {
     return loadCachedRows(this, 'shopping',
       () => db.list('shopping_list'),
       (rows) => ({
         bought: rows.filter((item) => item.checked).length,
         items: rows.map((item) => ({ ...item, sticker: sticker(item.name) }))
-      }), '购物清单加载失败');
+      }), '购物清单加载失败', { quiet });
   },
 
   onNameInput(e) {

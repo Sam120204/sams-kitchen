@@ -27,12 +27,12 @@
     <view class="plates">
       <view wx:for="{{menuItems}}" wx:key="recipeId" class="dish">
         <navigator wx:if="{{item.url}}" class="dish-link" url="{{item.url}}" hover-class="pressed">
-          <image class="plate" src="{{item.image}}" />
+          <image class="plate" mode="aspectFit" src="{{item.image}}" />
           <view class="name">{{item.title}}</view>
           <text class="detail">{{item.summary || '点开看做法'}}</text>
         </navigator>
         <view wx:else class="dish-link">
-          <image class="plate" src="{{item.image}}" />
+          <image class="plate" mode="aspectFit" src="{{item.image}}" />
           <view class="name">{{item.title}}</view>
           <text class="detail">{{item.summary}}</text>
         </view>

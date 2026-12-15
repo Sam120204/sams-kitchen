@@ -23,23 +23,28 @@ function writeCache(key, value) {
 
 // Render the last successful read immediately, then refresh in place. A slow
 // request for a previous tab visit or log date must never paint over a new one.
-async function loadCachedRows(page, key, fetchRows, present, error, date = '') {
+async function loadCachedRows(page, key, fetchRows, present, error, { date = '', quiet = false } = {}) {
   const caller = access.scope();
   const request = page.cacheRequest = (page.cacheRequest || 0) + 1;
-  const saved = readCache(key);
+  const saved = quiet ? page.lastRows : readCache(key);
   const available = saved && saved.date === date && Array.isArray(saved.rows);
-  if (available) {
-    page.setData({ ...present(saved.rows), loading: false, error: '', stale: false });
-  } else {
-    page.setData({ loading: true, error: '', stale: false });
+  if (!quiet) {
+    if (available) {
+      page.setData({ ...present(saved.rows), loading: false, error: '', stale: false });
+    } else {
+      page.setData({ loading: true, error: '', stale: false });
+    }
   }
   try {
     const rows = await fetchRows();
     if (caller !== access.scope() || request !== page.cacheRequest) return;
-    writeCache(key, { date, rows });
+    const unchanged = available && JSON.stringify(rows) === JSON.stringify(saved.rows);
+    page.lastRows = { date, rows };
+    if (!unchanged) writeCache(key, page.lastRows);
+    if (quiet && unchanged && !page.data.stale && !page.data.error) return;
     page.setData({ ...present(rows), loading: false, error: '', stale: false });
   } catch (err) {
-    if (caller !== access.scope() || request !== page.cacheRequest) return;
+    if (caller !== access.scope() || request !== page.cacheRequest || quiet) return;
     page.setData({ loading: false, stale: !!available, error: available ? '' : error });
   }
 }

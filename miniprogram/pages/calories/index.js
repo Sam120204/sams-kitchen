@@ -33,6 +33,10 @@ kitchenPage({
     return this.loadLogs();
   },
 
+  onSync() {
+    return this.loadLogs(true);
+  },
+
   onPullDownRefresh() {
     this.loadLogs().finally(() => wx.stopPullDownRefresh());
   },
@@ -44,18 +48,20 @@ kitchenPage({
     return { logs, total: logs.reduce((sum, item) => sum + (Number(item.calories) || 0), 0) };
   },
 
-  loadLogs() {
+  loadLogs(quiet = false) {
     const { date, rangeIndex } = this.data;
     const period = periodFor(date, rangeIndex);
     const { start, end } = period;
-    this.setData({ period, today: todayStr(), canNext: end < todayStr() });
+    if (!quiet || this.data.today !== todayStr()) {
+      this.setData({ period, today: todayStr(), canNext: end < todayStr() });
+    }
     return loadCachedRows(this, 'calories',
       () => db.list('calorie_logs', start, end),
       (rows) => {
         this.rows = rows;
         const selected = this.data.date;
         return { ...this.detail(rows, selected), trend: summarize(rows, selected, rangeIndex) };
-      }, '饮食记录加载失败', start + '/' + end);
+      }, '饮食记录加载失败', { date: start + '/' + end, quiet });
   },
 
   selectDate(date, rangeIndex) {
