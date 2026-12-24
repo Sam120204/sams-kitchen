@@ -258,7 +258,7 @@ kitchenPage({
 
   // Sharing opens the kitchen. Only a verified member can load today's real meal.
   onShareAppMessage(event) {
-    const title = event && event.from === 'button' ? '今晚一起吃饭吧 🍚' : 'Sam 小厨房 · 今晚吃什么？';
+    const title = event && event.from === 'button' ? '今晚一起吃饭吧 🍚' : 'ZJY小厨房 · 今晚吃什么？';
     const message = { title, path: '/pages/menu/index', imageUrl: this.brandUrl || '/assets/kitchen-share.png' };
     if (this.brandUrl) return message;
     return { ...message, promise: this.prepareBrandCover()

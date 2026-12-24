@@ -426,7 +426,7 @@ test('generic forwarding keeps the dinner private, and a button share has a shor
   menu.onUnload();
   delete wx.canvasToTempFilePath;
   assert.equal(generic.path, '/pages/menu/index');
-  assert.equal(generic.title, 'Sam 小厨房 · 今晚吃什么？');
+  assert.equal(generic.title, 'ZJY小厨房 · 今晚吃什么？');
   const png = fs.readFileSync(path.join(__dirname, '../miniprogram/assets/kitchen-share.png'));
   assert.equal(png.readUInt32BE(16) * 4, png.readUInt32BE(20) * 5);
   const invite = menu.onShareAppMessage({ from: 'button' });

@@ -4,7 +4,7 @@
   <view class="between mast">
     <view>
       <view class="row">
-        <text class="headline">Sam 小厨房</text>
+        <text class="headline">ZJY小厨房</text>
         <image class="mascot" src="/assets/sam.png" aria-hidden="true" />
       </view>
       <text wx:if="{{!loading && !error}}" class="detail">共 {{total}} 样食材，{{urgentCount}} 样建议优先吃</text>
