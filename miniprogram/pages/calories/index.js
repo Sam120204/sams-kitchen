@@ -39,6 +39,9 @@ kitchenPage({
   },
 
   onShow() {
+    // Page data is created once per app launch, which may have been yesterday.
+    const { date, today, food } = this.data;
+    if (today !== todayStr() && date === today && !food) this.setData({ date: todayStr() });
     return this.loadLogs();
   },
 

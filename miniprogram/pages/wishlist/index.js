@@ -51,7 +51,7 @@ kitchenPage({
   },
 
   async onSave() {
-    if (!this.data.member) return;
+    if (!this.data.member || this.data.saving) return;
     const { editingId, title, refLink, note } = this.data;
     if (!title.trim()) {
       wx.showToast({ title: '请填写菜名', icon: 'none' });

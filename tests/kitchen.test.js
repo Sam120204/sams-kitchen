@@ -997,3 +997,78 @@ test('lettuce and frozen pancakes are searchable and match English receipts', ()
   assert.deepEqual(parseReceipt('GREEN ONION PANCAKES 5 PC\nROMAINE LETTUCE\nICEBERG LETTUCE').map((row) => row.name),
     ['手抓饼', '生菜', '生菜']);
 });
+
+test('a failed identity check keeps a verified member on the page, an explicit denial does not', async (t) => {
+  const { callFunction } = wx.cloud;
+  const relaunch = t.mock.method(wx, 'reLaunch', () => {});
+  const p = page('menu/index');
+  await p.onShow();
+  global.getCurrentPages = () => [p];
+  const resume = async () => {
+    access.suspend();
+    await Promise.all([access.resume(), p.onShow()]);
+  };
+  try {
+    for (const failure of [async () => { throw Error('network'); }, async () => ({ result: { error: 'UNAVAILABLE' } })]) {
+      wx.cloud.callFunction = failure;
+      await resume();
+      assert.equal(p.data.member, true);
+      assert.equal(p.data.locked, false);
+    }
+    assert.equal(relaunch.mock.callCount(), 0);
+    wx.cloud.callFunction = callFunction;
+    rows.members = [];
+    await resume();
+    assert.equal(access.scope(), '');
+    assert.equal(p.data.locked, true);
+    assert.equal(relaunch.mock.callCount(), 1);
+  } finally {
+    p.onUnload();
+    global.getCurrentPages = () => [];
+    wx.cloud.callFunction = callFunction;
+    rows.members = [home];
+    await access.refresh();
+  }
+});
+
+test('the food log opens on the current day after midnight without moving a draft', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 4, 1, 23, 50) });
+  const fresh = page('calories/index');
+  const draft = page('calories/index');
+  await draft.onShow();
+  draft.setData({ food: '夜宵' });
+  t.mock.timers.setTime(new Date(2026, 4, 2, 8).getTime());
+  await fresh.onShow();
+  assert.equal(fresh.data.date, '2026-05-02');
+  await draft.onShow();
+  assert.equal(draft.data.date, '2026-05-01');
+  fresh.onUnload();
+  draft.onUnload();
+});
+
+test('a double tap saves one recipe, wish or shopping item', async () => {
+  for (const [route, table, method, input] of [
+    ['recipes/edit', 'recipes', 'onSave', { title: '新菜' }],
+    ['wishlist/index', 'wishlist', 'onSave', { title: '新菜' }],
+    ['shopping/index', 'shopping_list', 'onAdd', { name: '番茄' }]
+  ]) {
+    rows[table] = [];
+    const p = page(route);
+    p.setData({ member: true, ...input });
+    await Promise.all([p[method](), p[method]()]);
+    assert.equal(rows[table].length, 1, route);
+  }
+});
+
+test('long recipe text and links are not cut at the 140 character input default', () => {
+  for (const [route, handlers] of [
+    ['recipes/edit', ['onSeasoningsInput', 'onStepsInput', 'onNotesInput', 'onRefLinkInput']],
+    ['wishlist/index', ['onLinkInput']]
+  ]) {
+    const wxml = fs.readFileSync(path.join(__dirname, '../miniprogram/pages', route + '.wxml'), 'utf8');
+    for (const handler of handlers) {
+      const tag = wxml.match(/<(?:input|textarea)[^>]*>/g).find((item) => item.includes('"' + handler + '"'));
+      assert.ok(Number((tag.match(/maxlength="(\d+)"/) || [])[1]) >= 2048, handler);
+    }
+  }
+});

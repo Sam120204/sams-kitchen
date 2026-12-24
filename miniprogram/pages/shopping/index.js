@@ -48,7 +48,7 @@ kitchenPage({
   },
 
   async onAdd() {
-    if (!this.data.member) return;
+    if (!this.data.member || this.data.saving) return;
     const name = this.data.name.trim();
     if (!name) {
       wx.showToast({ title: '请填写食材名称', icon: 'none' });

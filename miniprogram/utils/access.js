@@ -39,12 +39,15 @@ function resume() {
 function refresh() {
   if (pending) return pending;
   pending = call({ action: 'session' }).then((result) => {
-    enrollment = result.enrollment || '';
     unavailable = typeof result.member !== 'boolean';
+    if (unavailable && scope) return;
+    enrollment = result.enrollment || '';
     changeScope(result.member === true && typeof result.scope === 'string' ? result.scope : '');
   }, () => {
+    // A dropped connection is not a denial. Keep a member verified in this
+    // session on their page, so returning from another app never loses a draft.
     unavailable = true;
-    changeScope('');
+    if (!scope) changeScope('');
   }).finally(() => { pending = null; });
   return pending;
 }

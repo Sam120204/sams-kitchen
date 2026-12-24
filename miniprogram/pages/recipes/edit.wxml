@@ -34,19 +34,19 @@
       <view class="panel">
         <view class="field">
           <text class="label">调料用量</text>
-          <textarea class="textarea" value="{{seasonings}}" placeholder="盐 3 克，生抽 10 毫升" bindinput="onSeasoningsInput" />
+          <textarea class="textarea" value="{{seasonings}}" placeholder="盐 3 克，生抽 10 毫升" maxlength="10000" bindinput="onSeasoningsInput" />
         </view>
         <view class="field">
           <text class="label">做法</text>
-          <textarea class="textarea tall" value="{{steps}}" placeholder="分步骤记下做法" bindinput="onStepsInput" />
+          <textarea class="textarea tall" value="{{steps}}" placeholder="分步骤记下做法" maxlength="10000" bindinput="onStepsInput" />
         </view>
         <view class="field">
           <text class="label">试做心得</text>
-          <textarea class="textarea tall" value="{{notes}}" placeholder="这次味道怎么样？下次想怎么调整？" bindinput="onNotesInput" />
+          <textarea class="textarea tall" value="{{notes}}" placeholder="这次味道怎么样？下次想怎么调整？" maxlength="10000" bindinput="onNotesInput" />
         </view>
         <view class="field">
           <text class="label">参考链接</text>
-          <input class="input" value="{{refLink}}" placeholder="粘贴原菜谱链接（选填）" bindinput="onRefLinkInput" />
+          <input class="input" value="{{refLink}}" placeholder="粘贴原菜谱链接（选填）" maxlength="2048" bindinput="onRefLinkInput" />
         </view>
       </view>
       <view class="actions">

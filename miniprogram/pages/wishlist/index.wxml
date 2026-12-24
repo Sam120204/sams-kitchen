@@ -13,7 +13,7 @@
         <input class="input" value="{{note}}" aria-label="备注" placeholder="口味或做法（选填）" bindinput="onNoteInput" />
       </view>
       <view class="field">
-        <input class="input" value="{{refLink}}" aria-label="参考链接" placeholder="参考链接（选填）" bindinput="onLinkInput" />
+        <input class="input" value="{{refLink}}" aria-label="参考链接" placeholder="参考链接（选填）" maxlength="2048" bindinput="onLinkInput" />
       </view>
       <view class="actions">
         <button wx:if="{{editingId}}" class="btn soft" disabled="{{saving}}" bindtap="onCancelEdit">取消</button>
