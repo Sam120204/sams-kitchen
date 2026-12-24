@@ -113,6 +113,7 @@ kitchenPage({
   },
 
   async onSave() {
+    if (this.data.saving) return;
     const { id, title, tagsText, ingredients, seasonings, steps, notes, refLink } = this.data;
     if (!title.trim()) {
       wx.showToast({ title: '请填写菜名', icon: 'none' });
